@@ -1,0 +1,126 @@
+// Schema dữ liệu thống nhất: IndexedDB, localStorage, backup/export.
+import type { AudioAssetMeta, BeatGridConfig, FlowSession } from './flow';
+import type { AdlibEntry, AdlibDensityPreset } from './adlib';
+import type { Dialect, LexiconEntry, RhymeBankGroup } from './phonology';
+import type { LyricSection, StoryBeat } from './story';
+
+export const SCHEMA_VERSION = 1;
+export const DB_NAME = 'RhythmStudioDB';
+export const DB_VERSION = 1;
+
+export interface ProjectRecord {
+  id: string;
+  schemaVersion: number;
+  title: string;
+  theme: string;
+  mood: string;
+  dialect: Dialect;
+  createdAt: number;
+  updatedAt: number;
+  /** Nguồn sự thật DUY NHẤT của BPM / nhịp / offset / loop. */
+  beatGrid: BeatGridConfig;
+  /** Nguồn sự thật DUY NHẤT của beat đang gắn với project (id trong store audioBlobs). */
+  audioAssetId?: string;
+  storyEnabled: boolean;
+  storyBeats: StoryBeat[];
+  sections: LyricSection[];
+  flowSessions: FlowSession[];
+  adlibs: AdlibEntry[];
+  notes: string;
+}
+
+export interface AudioBlobRecord {
+  id: string;
+  meta: AudioAssetMeta;
+  blob: Blob;
+}
+
+export type VersionKind = 'manual' | 'auto' | 'pre_restore';
+
+export interface VersionSnapshot {
+  id: string;
+  projectId: string;
+  kind: VersionKind;
+  label: string;
+  note?: string;
+  branchLabel?: string;
+  createdAt: number;
+  payload: {
+    sections: LyricSection[];
+    storyBeats: StoryBeat[];
+    adlibs: AdlibEntry[];
+    // Tuyệt đối KHÔNG chứa Audio Blob.
+  };
+  stats: {
+    lineCount: number;
+    sectionCount: number;
+    adlibCount: number;
+    charCount: number;
+  };
+}
+
+export type AppView =
+  | 'dashboard'
+  | 'projects'
+  | 'workspace'
+  | 'rhyme-finder'
+  | 'flow-lab'
+  | 'adlib-studio'
+  | 'settings';
+
+export type RightPanelTab = 'rhyme-suggestions' | 'word-analysis' | 'rhyme-bank' | 'contextual';
+export type RhymeOverlayMode = 'all' | 'end' | 'multi' | 'off';
+
+/** localStorage key `rs_prefs_v1`. */
+export interface UserPrefs {
+  sidebarCollapsed: boolean;
+  rightPanelCollapsed: boolean;
+  activeRightTab: RightPanelTab;
+  defaultDialect: Dialect;
+  metronomeEnabled: boolean;
+  metronomeVolume: number;
+  metronomeSubdivisionClick: boolean;
+  adlibDensityPreset: AdlibDensityPreset;
+  editorFontSize: number;
+  rhymeOverlayMode: RhymeOverlayMode;
+  lastProjectId: string | null;
+  reduceMotion: boolean;
+}
+
+export interface BackupFileBase {
+  app: 'rhythm-studio';
+  schemaVersion: number;
+  exportedAt: number;
+}
+
+export interface AudioManifestEntry {
+  meta: AudioAssetMeta;
+  /** Backup không nhúng audio — người dùng chọn lại file khớp sha256. */
+  embedded: false;
+}
+
+export interface ProjectExportFile extends BackupFileBase {
+  kind: 'project';
+  project: ProjectRecord;
+  rhymeBanks: RhymeBankGroup[];
+  versions: VersionSnapshot[];
+  audioManifest: AudioManifestEntry[];
+}
+
+export interface FullBackupFile extends BackupFileBase {
+  kind: 'backup';
+  projects: ProjectRecord[];
+  customLexicon: LexiconEntry[];
+  rhymeBanks: RhymeBankGroup[];
+  adlibLibrary: import('./adlib').AdlibTemplate[];
+  versions: VersionSnapshot[];
+  prefs: UserPrefs;
+  audioManifest: AudioManifestEntry[];
+}
+
+export interface LyricsTxtOptions {
+  includeSectionHeaders: boolean;
+  includeBarNumbers: boolean;
+  includeNotes: boolean;
+  includeAdlibs: boolean;
+}

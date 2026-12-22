@@ -1,0 +1,45 @@
+:root {
+  /* Surfaces (RGB triplets cho Tailwind opacity modifier) */
+  --c-canvas: 11 13 17;      /* #0B0D11 */
+  --c-panel: 18 22 30;       /* #12161E */
+  --c-elevated: 26 32 44;    /* #1A202C */
+  --c-hover: 35 43 58;       /* #232B3A */
+  --c-line: 40 49 66;        /* #283142 */
+
+  /* Typography */
+  --c-ink: 243 245 249;      /* #F3F5F9 */
+  --c-ink-2: 163 177 198;    /* #A3B1C6 */
+  --c-ink-3: 107 122 144;    /* #6B7A90 */
+
+  /* Beat & Semantic Accents */
+  --c-beat: 245 158 11;      /* #F59E0B Warm Amber */
+  --c-ok: 16 185 129;        /* #10B981 Emerald */
+  --c-warn: 249 115 22;      /* #F97316 Orange */
+  --c-danger: 239 68 68;     /* #EF4444 Crimson */
+  --c-info: 56 189 248;      /* #38BDF8 Sky */
+
+  /* 8 Rhyme-Scheme Color Slots (WCAG AA trên nền tối) */
+  --rhyme-0: #38bdf8;
+  --rhyme-1: #f472b6;
+  --rhyme-2: #a78bfa;
+  --rhyme-3: #34d399;
+  --rhyme-4: #fbbf24;
+  --rhyme-5: #fb7185;
+  --rhyme-6: #2dd4bf;
+  --rhyme-7: #c084fc;
+
+  /* 7 Adlib Category Tokens */
+  --adlib-hype: #f59e0b;
+  --adlib-echo: #38bdf8;
+  --adlib-response: #a78bfa;
+  --adlib-emphasis: #fb7185;
+  --adlib-background: #94a3b8;
+  --adlib-atmospheric: #2dd4bf;
+  --adlib-breath-pause: #64748b;
+
+  /* Layout metrics */
+  --topbar-h: 48px;
+  --sidebar-w: 236px;
+  --sidebar-rail-w: 58px;
+  --rightpanel-w: 350px;
+}
