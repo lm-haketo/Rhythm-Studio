@@ -32,7 +32,7 @@ export function Modal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-md"
       role="dialog"
       aria-modal="true"
       aria-label={title}
@@ -41,7 +41,7 @@ export function Modal({
       }}
     >
       <div
-        className={`flex max-h-[88vh] w-full flex-col overflow-hidden rounded-studio border border-line bg-panel shadow-studio ${maxWidthClass}`}
+        className={`ux-modal-in ux-surface-glass flex max-h-[88vh] w-full flex-col overflow-hidden rounded-studio border border-line/90 ${maxWidthClass}`}
       >
         <div className="flex items-start justify-between gap-3 border-b border-line px-5 py-3.5">
           <div>

@@ -18,7 +18,7 @@ export function ToastBar() {
     <div
       role="status"
       aria-live="polite"
-      className={`fixed bottom-16 right-4 z-50 flex max-w-sm items-center gap-3 rounded-lg border px-3.5 py-2.5 text-xs shadow-studio md:bottom-4 ${TONE[toast.kind]}`}
+      className={`ux-toast-in ux-surface-glass fixed bottom-16 right-4 z-50 flex max-w-sm items-center gap-3 rounded-lg border px-3.5 py-2.5 text-xs md:bottom-4 ${TONE[toast.kind]}`}
     >
       <span className="leading-snug">{toast.text}</span>
       <button

@@ -61,38 +61,40 @@ export function App() {
       <div className="flex min-h-0 flex-1 overflow-hidden">
         <LeftSidebar />
 
-        <main className="min-w-0 flex-1 overflow-y-auto bg-canvas">
-          {activeView === 'dashboard' && <DashboardPage />}
-          {activeView === 'projects' && <ProjectsPage />}
-          {activeView === 'workspace' && (
-            <FeatureSlot
-              feature="workspace"
-              exportName="WorkspacePage"
-              fallbackLabel="Phòng viết lời & Story Structure"
-            />
-          )}
-          {activeView === 'rhyme-finder' && (
-            <FeatureSlot
-              feature="rhyme-finder"
-              exportName="RhymeFinderPage"
-              fallbackLabel="Tìm vần tiếng Việt"
-            />
-          )}
-          {activeView === 'flow-lab' && (
-            <FeatureSlot
-              feature="flow-lab"
-              exportName="FlowLabPage"
-              fallbackLabel="Flow Lab & Timeline"
-            />
-          )}
-          {activeView === 'adlib-studio' && (
-            <FeatureSlot
-              feature="adlib-studio"
-              exportName="AdlibStudioPage"
-              fallbackLabel="Adlib Studio"
-            />
-          )}
-          {activeView === 'settings' && <SettingsPage />}
+        <main className="min-w-0 flex-1 overflow-y-auto bg-transparent">
+          <div key={activeView} className="ux-view-enter h-full">
+            {activeView === 'dashboard' && <DashboardPage />}
+            {activeView === 'projects' && <ProjectsPage />}
+            {activeView === 'workspace' && (
+              <FeatureSlot
+                feature="workspace"
+                exportName="WorkspacePage"
+                fallbackLabel="Phòng viết lời & Story Structure"
+              />
+            )}
+            {activeView === 'rhyme-finder' && (
+              <FeatureSlot
+                feature="rhyme-finder"
+                exportName="RhymeFinderPage"
+                fallbackLabel="Tìm vần tiếng Việt"
+              />
+            )}
+            {activeView === 'flow-lab' && (
+              <FeatureSlot
+                feature="flow-lab"
+                exportName="FlowLabPage"
+                fallbackLabel="Flow Lab & Timeline"
+              />
+            )}
+            {activeView === 'adlib-studio' && (
+              <FeatureSlot
+                feature="adlib-studio"
+                exportName="AdlibStudioPage"
+                fallbackLabel="Adlib Studio"
+              />
+            )}
+            {activeView === 'settings' && <SettingsPage />}
+          </div>
         </main>
 
         <RightPanel />

@@ -14,7 +14,7 @@ import { DIALECT_LABEL } from '../../shared/defaults';
 import { clampBpm, formatPosition } from '../../shared/timing';
 import type { Dialect } from '../../shared/types/phonology';
 import { useFlowStore, useProjectStore, useUiStore } from '../../state';
-import { Button } from '../ui';
+import { Button, LiveEqualizer, SlidingPillTabs } from '../ui';
 
 const DIALECTS: Dialect[] = ['north', 'central', 'south'];
 
@@ -69,7 +69,7 @@ export function TopStudioBar() {
   };
 
   return (
-    <header className="flex h-12 shrink-0 items-center justify-between gap-2 border-b border-line bg-panel px-3">
+    <header className="flex h-12 shrink-0 items-center justify-between gap-2 border-b border-line bg-panel/85 px-3 backdrop-blur-md">
       {/* Trái: Menu mobile + Brand + Tên bài */}
       <div className="flex min-w-0 items-center gap-2">
         <Button
@@ -83,8 +83,14 @@ export function TopStudioBar() {
         </Button>
 
         <div className="flex items-center gap-2">
-          <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-beat/15 text-beat">
-            <Disc3 className="h-4 w-4" />
+          <div
+            className={`flex h-7 w-7 items-center justify-center rounded-lg border transition-all duration-300 ${
+              transport.isPlaying
+                ? 'border-beat/45 bg-beat/20 text-beat shadow-[0_0_16px_-4px_rgba(245,158,11,0.55)]'
+                : 'border-beat/20 bg-beat/10 text-beat'
+            }`}
+          >
+            <Disc3 className={`h-4 w-4 ${transport.isPlaying ? 'ux-spin-slow' : ''}`} />
           </div>
           <span className="hidden text-sm font-bold tracking-tight text-ink sm:inline">
             Rhythm Studio
@@ -105,19 +111,21 @@ export function TopStudioBar() {
       </div>
 
       {/* Giữa: Mini Transport DAW */}
-      <div className="flex items-center gap-1.5 rounded-lg border border-line bg-canvas/80 px-2 py-1">
+      <div className="flex items-center gap-1.5 rounded-lg border border-line/90 bg-canvas/85 px-2 py-1 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]">
         <button
           type="button"
           onClick={() => void togglePlay()}
           aria-label={transport.isPlaying ? 'Tạm dừng' : 'Phát nhịp'}
-          className={`flex h-6 w-6 items-center justify-center rounded-md transition-colors ${
+          className={`flex h-6 w-6 items-center justify-center rounded-md transition-all duration-200 active:scale-90 ${
             transport.isPlaying
-              ? 'bg-beat text-canvas'
+              ? 'bg-beat text-canvas shadow-[0_0_14px_-2px_rgba(245,158,11,0.75)]'
               : 'bg-elevated text-ink hover:bg-hover'
           }`}
         >
           {transport.isPlaying ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
         </button>
+
+        <LiveEqualizer active={transport.isPlaying} />
         <button
           type="button"
           onClick={stop}
@@ -184,26 +192,19 @@ export function TopStudioBar() {
 
       {/* Phải: Phương ngữ + Trạng thái lưu + Nút lưu phiên bản + Toggle Right Panel */}
       <div className="flex items-center gap-1.5">
-        <div
-          className="hidden items-center rounded-lg border border-line bg-canvas p-0.5 lg:flex"
+        <SlidingPillTabs
           role="group"
-          aria-label="Chọn phương ngữ phát âm"
-        >
-          {DIALECTS.map((d) => (
-            <button
-              key={d}
-              type="button"
-              onClick={() => handleDialectChange(d)}
-              className={`rounded-md px-2 py-0.5 text-[11px] font-medium transition-colors ${
-                currentDialect === d
-                  ? 'bg-elevated text-ink shadow-sm'
-                  : 'text-ink-3 hover:text-ink-2'
-              }`}
-            >
-              {DIALECT_LABEL[d].replace('Miền ', '')}
-            </button>
-          ))}
-        </div>
+          ariaLabel="Chọn phương ngữ phát âm"
+          size="sm"
+          className="hidden lg:inline-flex"
+          value={currentDialect}
+          onChange={handleDialectChange}
+          items={DIALECTS.map((d) => ({
+            id: d,
+            label: DIALECT_LABEL[d],
+            shortLabel: DIALECT_LABEL[d].replace('Miền ', ''),
+          }))}
+        />
 
         {activeProject && (
           <span

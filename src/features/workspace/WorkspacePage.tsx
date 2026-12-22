@@ -74,7 +74,7 @@ export function WorkspacePage() {
     await saveVersion('manual', `Phiên bản ${new Date().toLocaleString('vi-VN')}`);
   };
 
-  return <main className="flex h-full min-h-0 flex-col bg-canvas text-ink">
+  return <div className="flex h-full min-h-0 flex-col bg-canvas text-ink">
     <header className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-4 py-3">
       <div><h1 className="text-lg font-semibold">Phòng viết</h1><p className="text-xs text-ink-3">{project.title} · Storytelling Workspace</p></div>
       <div className="flex items-center gap-2"><Badge tone={saveStatus === 'error' ? 'danger' : saveStatus === 'saving' ? 'warn' : 'ok'}>{saveStatus === 'saving' ? 'Đang lưu…' : saveStatus === 'error' ? 'Lỗi lưu' : 'Đã lưu cục bộ'}</Badge><Button size="sm" onClick={() => void saveManual()}><Save size={14}/> Lưu phiên bản</Button></div>
@@ -103,7 +103,7 @@ export function WorkspacePage() {
       </aside>
     </div>
     {lastDraft && <div className="fixed bottom-4 right-4 max-w-sm rounded-lg border border-line bg-panel p-3 shadow-lg"><button className="float-right text-xs" onClick={()=>setLastDraft('')}>Đóng</button><p className="text-xs text-ink-2">Gợi ý nối ý (không phải lời viết sẵn)</p><p className="mt-1 text-sm">{lastDraft}</p></div>}
-  </main>;
+  </div>;
 }
 
 export function ContextualSuggestionsPanel({ onDraft }: { onDraft?: (value: string) => void }) {

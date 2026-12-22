@@ -24,6 +24,9 @@
     @apply bg-canvas text-ink font-sans antialiased selection:bg-beat/30 selection:text-ink;
     font-weight: 400;
     text-rendering: optimizeLegibility;
+    background-image:
+      radial-gradient(900px 420px at 15% -10%, rgba(245, 158, 11, 0.055), transparent 65%),
+      radial-gradient(760px 380px at 90% 0%, rgba(56, 189, 248, 0.045), transparent 60%);
   }
 
   :focus-visible {
@@ -60,6 +63,283 @@
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
+
+  .ux-beam-layer {
+    display: none !important;
+  }
+}
+
+/* ==========================================================================
+   Lucian UX/UI Motion System & Studio Surfaces (MIT-inspired, 0 external deps)
+   ========================================================================== */
+
+@keyframes ux-rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes ux-view-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes ux-modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes ux-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes ux-shine {
+  0%,
+  55% {
+    transform: translateX(-140%) skewX(-18deg);
+  }
+  100% {
+    transform: translateX(240%) skewX(-18deg);
+  }
+}
+
+@keyframes ux-grad-flow {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+@keyframes ux-beam-x {
+  0% {
+    transform: translateX(-120px);
+    opacity: 0;
+  }
+  12%,
+  82% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translateX(calc(100% + 120px));
+    opacity: 0;
+  }
+}
+
+@keyframes ux-beam-y {
+  0% {
+    transform: translateY(-90px);
+    opacity: 0;
+  }
+  15%,
+  80% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: translateY(calc(100% + 90px));
+    opacity: 0;
+  }
+}
+
+@keyframes ux-eq-bar {
+  0%,
+  100% {
+    transform: scaleY(0.28);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes ux-spin-slow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.ux-view-enter {
+  animation: ux-view-enter 0.24s var(--ux-ease) both;
+}
+
+.ux-rise {
+  animation: ux-rise 0.45s var(--ux-ease) both;
+}
+
+.ux-modal-in {
+  animation: ux-modal-in 0.26s var(--ux-spring) both;
+}
+
+.ux-toast-in {
+  animation: ux-toast-in 0.24s var(--ux-spring) both;
+}
+
+.ux-spin-slow {
+  animation: ux-spin-slow 5.5s linear infinite;
+}
+
+.ux-surface-glass {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.015)),
+    rgb(var(--c-panel) / 0.82);
+  backdrop-filter: blur(14px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.07),
+    0 18px 40px -28px var(--ux-shadow-strong);
+}
+
+/* Lucian #252 / #425: Shimmering pill & CTA specular */
+.ux-shimmer-pill {
+  position: relative;
+  overflow: hidden;
+}
+
+.ux-shimmer-pill::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.22),
+    transparent
+  );
+  animation: ux-shine 4.8s var(--ux-ease) infinite;
+  pointer-events: none;
+}
+
+/* Lucian #263: Flowing gradient headline */
+.ux-grad-text {
+  background: linear-gradient(115deg, #f3f5f9 0%, #fbbf24 38%, #38bdf8 72%, #f3f5f9 100%);
+  background-size: 220% 220%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: ux-grad-flow 9s ease infinite;
+}
+
+/* Lucian #226: Grid-beam hero background */
+.ux-grid-hero {
+  position: relative;
+  overflow: hidden;
+  --mx: -260px;
+  --my: -260px;
+}
+
+.ux-grid-hero-dim,
+.ux-grid-hero-lit {
+  position: absolute;
+  inset: 0;
+  background-size: 36px 36px;
+  background-position: -1px -1px;
+  pointer-events: none;
+}
+
+.ux-grid-hero-dim {
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.055) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.055) 1px, transparent 1px);
+  -webkit-mask-image: radial-gradient(85% 85% at 50% 45%, #000, transparent);
+  mask-image: radial-gradient(85% 85% at 50% 45%, #000, transparent);
+}
+
+.ux-grid-hero-lit {
+  background-image:
+    linear-gradient(rgba(245, 158, 11, 0.42) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(56, 189, 248, 0.36) 1px, transparent 1px);
+  -webkit-mask-image: radial-gradient(130px 130px at var(--mx) var(--my), #000, transparent);
+  mask-image: radial-gradient(130px 130px at var(--mx) var(--my), #000, transparent);
+  transition: opacity 0.35s var(--ux-ease);
+}
+
+.ux-beam-h {
+  position: absolute;
+  left: 0;
+  height: 1px;
+  width: 110px;
+  background: linear-gradient(90deg, transparent, rgba(245, 158, 11, 0.85), rgba(56, 189, 248, 0.65), transparent);
+  animation: ux-beam-x 6.2s linear infinite;
+}
+
+.ux-beam-v {
+  position: absolute;
+  top: 0;
+  width: 1px;
+  height: 84px;
+  background: linear-gradient(180deg, transparent, rgba(56, 189, 248, 0.8), rgba(245, 158, 11, 0.55), transparent);
+  animation: ux-beam-y 7.4s linear infinite;
+}
+
+/* Lucian #228: Cursor-lit glowing card borders */
+.ux-spotlight-card {
+  position: relative;
+  border-radius: 14px;
+  padding: 1px;
+  background:
+    radial-gradient(
+      190px circle at var(--cx, -300px) var(--cy, -300px),
+      rgba(245, 158, 11, calc(var(--o, 0) * 0.88)),
+      rgba(56, 189, 248, calc(var(--o, 0) * 0.42)) 45%,
+      transparent 75%
+    ),
+    rgba(255, 255, 255, 0.08);
+  transition: transform 0.35s var(--ux-spring), background 0.25s var(--ux-ease);
+}
+
+.ux-spotlight-card:hover {
+  transform: translateY(-2px);
+}
+
+.ux-spotlight-inner {
+  position: relative;
+  height: 100%;
+  border-radius: 13px;
+  background:
+    radial-gradient(
+      240px circle at var(--cx, -300px) var(--cy, -300px),
+      rgba(245, 158, 11, calc(var(--o, 0) * 0.11)),
+      transparent 62%
+    ),
+    rgb(var(--c-panel));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+/* Equalizer bars */
+.ux-eq-bar {
+  transform-origin: bottom;
+  animation: ux-eq-bar 0.72s ease-in-out infinite;
 }

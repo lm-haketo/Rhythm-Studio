@@ -1,7 +1,7 @@
 import { Bookmark, BookOpen, Compass, Sparkles, X } from 'lucide-react';
 import type { RightPanelTab } from '../../shared/types/project';
 import { useUiStore } from '../../state';
-import { Button } from '../ui';
+import { Button, SlidingPillTabs } from '../ui';
 import { FeatureSlot } from './FeatureSlot';
 
 const TABS: Array<{ id: RightPanelTab; label: string; short: string; icon: typeof Sparkles }> = [
@@ -17,30 +17,24 @@ function RightPanelInner({ onClose }: { onClose?: () => void }) {
 
   return (
     <div className="flex h-full flex-col bg-panel">
-      <div className="flex items-center justify-between border-b border-line px-2 py-1.5">
-        <div className="flex flex-1 items-center gap-1 overflow-x-auto" role="tablist">
-          {TABS.map((t) => {
-            const Icon = t.icon;
-            const active = activeTab === t.id;
-            return (
-              <button
-                key={t.id}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                onClick={() => setActiveRightTab(t.id)}
-                title={t.label}
-                className={`flex shrink-0 items-center gap-1 rounded-md px-2 py-1.5 text-xs font-medium transition-colors ${
-                  active
-                    ? 'bg-elevated text-beat shadow-sm'
-                    : 'text-ink-2 hover:bg-hover/70 hover:text-ink'
-                }`}
-              >
-                <Icon className="h-3.5 w-3.5" />
-                <span>{t.short}</span>
-              </button>
-            );
-          })}
+      <div className="flex items-center justify-between gap-1.5 border-b border-line px-2 py-1.5">
+        <div className="min-w-0 flex-1 overflow-x-auto">
+          <SlidingPillTabs
+            role="tablist"
+            ariaLabel="Công cụ trợ lý bên phải"
+            size="sm"
+            value={activeTab}
+            onChange={setActiveRightTab}
+            items={TABS.map((t) => {
+              const Icon = t.icon;
+              return {
+                id: t.id,
+                label: t.label,
+                shortLabel: t.short,
+                icon: <Icon className="h-3.5 w-3.5" />,
+              };
+            })}
+          />
         </div>
         {onClose && (
           <Button variant="ghost" size="icon" aria-label="Đóng bảng gợi ý" onClick={onClose}>

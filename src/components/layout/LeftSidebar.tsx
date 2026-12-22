@@ -69,13 +69,19 @@ function SidebarContent({
                 onClick={() => onSelect(item.id)}
                 title={collapsed ? item.label : undefined}
                 aria-current={active ? 'page' : undefined}
-                className={`flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm font-medium transition-colors ${
+                className={`group relative flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm font-medium transition-all duration-200 ease-[var(--ux-ease)] ${
                   active
-                    ? 'bg-beat/15 text-beat'
-                    : 'text-ink-2 hover:bg-hover/80 hover:text-ink'
-                } ${collapsed ? 'justify-center px-0' : ''}`}
+                    ? 'bg-beat/15 text-beat shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]'
+                    : 'text-ink-2 hover:translate-x-0.5 hover:bg-hover/80 hover:text-ink'
+                } ${collapsed ? 'justify-center px-0 hover:translate-x-0' : ''}`}
               >
-                <Icon className="h-4 w-4 shrink-0" />
+                {active && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-full bg-beat shadow-[0_0_10px_rgba(245,158,11,0.8)]"
+                  />
+                )}
+                <Icon className="h-4 w-4 shrink-0 transition-transform duration-200 group-hover:scale-110" />
                 {!collapsed && <span className="truncate">{item.label}</span>}
               </button>
             );
@@ -123,7 +129,7 @@ export function LeftSidebar() {
     <>
       {/* Desktop / Tablet Sidebar */}
       <aside
-        className={`hidden shrink-0 border-r border-line transition-[width] duration-150 md:block ${
+        className={`hidden shrink-0 border-r border-line transition-[width] duration-300 ease-[var(--ux-ease)] md:block ${
           collapsed ? 'w-[58px]' : 'w-[58px] lg:w-[232px]'
         }`}
       >

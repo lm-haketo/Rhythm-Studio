@@ -55,7 +55,7 @@ export function AdlibStudioPage() {
     await saveTemplate(template);
     setMessage('Đã lưu vào thư viện cá nhân.');
   };
-  return <main className="min-h-full bg-canvas text-ink">
+  return <div className="min-h-full bg-canvas text-ink">
     <header className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-4 py-3"><div><h1 className="text-lg font-semibold">Adlib Studio</h1><p className="text-xs text-ink-3">Gợi ý để thử — không tự chèn vào lyrics gốc.</p></div><div className="flex items-center gap-2"><label className="text-xs text-ink-2">Mật độ<select className="ml-2 rounded bg-elevated px-2 py-1" value={density} onChange={(e)=>setDensity(e.target.value as typeof density)}><option value="minimal">Tối giản</option><option value="balanced">Cân bằng</option><option value="energetic">Năng lượng</option></select></label><Button size="sm" onClick={()=>compute(project)}><Sparkles size={14}/> Phân tích</Button></div></header>
     <div className="grid gap-4 p-4 xl:grid-cols-[minmax(0,1fr)_320px]">
       <section className="min-w-0"><div className="mb-3 flex flex-wrap gap-1" role="group" aria-label="Lọc loại adlib"><button className={`rounded px-2 py-1 text-xs ${filter==='all'?'bg-beat/15 text-beat':'bg-panel text-ink-2'}`} onClick={()=>setFilter('all')}>Tất cả</button>{CATEGORIES.map((c)=><button key={c} className={`rounded px-2 py-1 text-xs ${filter===c?'bg-beat/15 text-beat':'bg-panel text-ink-2'}`} onClick={()=>setFilter(c)}>{ADLIB_CATEGORY_LABEL[c]}</button>)}</div>
@@ -65,5 +65,5 @@ export function AdlibStudioPage() {
       <aside className="space-y-3"><section className="rounded-lg border border-line bg-panel p-3"><h2 className="mb-2 text-sm font-semibold">Thêm thủ công</h2><label className="mb-2 block text-xs text-ink-2">Nội dung<input className="mt-1 h-9 w-full rounded border border-line bg-surface px-2 text-sm" value={newText} onChange={(e)=>setNewText(e.target.value)} placeholder="vd: Đúng rồi!"/></label><label className="mb-3 block text-xs text-ink-2">Loại<select className="mt-1 h-9 w-full rounded border border-line bg-surface px-2" value={newCategory} onChange={(e)=>setNewCategory(e.target.value as AdlibCategory)}>{CATEGORIES.map((c)=><option key={c} value={c}>{ADLIB_CATEGORY_LABEL[c]}</option>)}</select></label><Button size="sm" onClick={()=>void addManual()}><Plus size={14}/> Thêm adlib</Button>{message&&<p role="status" className="mt-2 text-xs text-ok">{message}</p>}</section>
         <section className="rounded-lg border border-line bg-panel p-3"><h2 className="mb-2 text-sm font-semibold">Thư viện cá nhân</h2>{library.filter((x)=>!x.isBuiltIn).slice(0,8).map((item)=><button key={item.id} className="mb-1 flex w-full items-center justify-between rounded bg-surface px-2 py-1.5 text-left text-xs hover:bg-hover" onClick={()=>{setNewText(item.text);setNewCategory(item.category)}}><span>{item.text}</span><span className="text-ink-3">{ADLIB_CATEGORY_LABEL[item.category]}</span></button>)}{!library.some((x)=>!x.isBuiltIn)&&<p className="text-xs text-ink-3">Lưu cue từ Timeline để tạo thư viện riêng.</p>}</section></aside>
     </div>
-  </main>;
+  </div>;
 }
