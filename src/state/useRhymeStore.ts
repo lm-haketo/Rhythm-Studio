@@ -71,7 +71,7 @@ export const useRhymeStore = create<RhymeState>((set, get) => ({
     toneFilter: 'any',
     minScore: 55,
     excludeIdentical: true,
-    limit: 60,
+    limit: 200,
   },
   results: [],
   isSearching: false,

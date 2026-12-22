@@ -35,7 +35,7 @@ export const SECTION_LABEL: Record<SectionType, string> = {
 
 export const DEFAULT_PREFS: UserPrefs = {
   sidebarCollapsed: false,
-  rightPanelCollapsed: false,
+  rightPanelCollapsed: true,
   activeRightTab: 'rhyme-suggestions',
   defaultDialect: 'north',
   metronomeEnabled: false,
