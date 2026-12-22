@@ -286,3 +286,81 @@ export function LiveEqualizer({ active }: { active: boolean }) {
     </span>
   );
 }
+
+/**
+ * Lucian UX/UI #002 — Magnetic Arrow CTA Button.
+ * Hút nhẹ theo con trỏ bằng CSS transform trực tiếp, vòng tròn màu loang khi hover.
+ */
+export function MagneticArrowButton({
+  onClick,
+  children,
+  className = '',
+}: {
+  onClick?: () => void;
+  children: ReactNode;
+  className?: string;
+}) {
+  const wrapRef = useRef<HTMLDivElement>(null);
+
+  const handleMove = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
+    const el = wrapRef.current;
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    const dx = ((e.clientX - (r.left + r.width / 2)) / r.width) * 10;
+    const dy = ((e.clientY - (r.top + r.height / 2)) / r.height) * 6;
+    el.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0)`;
+  }, []);
+
+  const handleLeave = useCallback(() => {
+    if (wrapRef.current) {
+      wrapRef.current.style.transform = 'translate3d(0, 0, 0)';
+    }
+  }, []);
+
+  return (
+    <div
+      ref={wrapRef}
+      onPointerMove={handleMove}
+      onPointerLeave={handleLeave}
+      style={{ transition: 'transform 0.55s var(--ux-spring, cubic-bezier(0.34,1.45,0.64,1))' }}
+      className="inline-block"
+    >
+      <button type="button" onClick={onClick} className={`u002-btn ${className}`}>
+        <span className="u002-fill" aria-hidden="true" />
+        <span>{children}</span>
+        <span className="u002-arrow" aria-hidden="true">
+          <svg width="15" height="15" viewBox="0 0 16 16" fill="none">
+            <path
+              d="M3.5 8h9m0 0L9 4.5M12.5 8L9 11.5"
+              stroke="currentColor"
+              strokeWidth="1.75"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+        </span>
+      </button>
+    </div>
+  );
+}
+
+/**
+ * Lucian UX/UI #237 — Line-by-line Mask Reveal Headline.
+ */
+export function MaskRevealLine({
+  delayMs = 0,
+  className = '',
+  children,
+}: {
+  delayMs?: number;
+  className?: string;
+  children: ReactNode;
+}) {
+  return (
+    <span className={`u237-ln ${className}`}>
+      <span className="u237-in" style={delayMs ? { animationDelay: `${delayMs}ms` } : undefined}>
+        {children}
+      </span>
+    </span>
+  );
+}

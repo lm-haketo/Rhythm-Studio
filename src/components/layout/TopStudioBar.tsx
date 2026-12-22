@@ -86,7 +86,7 @@ export function TopStudioBar() {
             className={`flex h-7 w-7 items-center justify-center rounded-lg transition-colors duration-200 ${
               transport.isPlaying
                 ? 'bg-beat/20 text-beat'
-                : 'bg-beat/12 text-beat'
+                : 'bg-white/[0.06] text-ink'
             }`}
           >
             <Disc3

@@ -81,19 +81,19 @@ function SidebarContent({
                   aria-current={active ? 'page' : undefined}
                   className={`group relative flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-sm font-medium transition-all duration-150 ${
                     active
-                      ? 'border border-beat/30 bg-gradient-to-r from-beat/15 via-beat/10 to-transparent text-beat shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]'
+                      ? 'border border-white/10 bg-elevated text-ink shadow-[inset_0_1px_0_rgba(255,255,255,0.05)]'
                       : 'border border-transparent text-ink-2 hover:bg-white/[0.05] hover:text-ink'
                   } ${collapsed ? 'justify-center px-0' : ''}`}
                 >
                   {active && !collapsed && (
                     <span
-                      className="absolute left-0 top-1/2 h-5 w-1 -translate-y-1/2 rounded-r-full bg-beat shadow-[0_0_8px_rgba(245,158,11,0.8)]"
+                      className="absolute left-0 top-1/2 h-4 w-[3px] -translate-y-1/2 rounded-r-full bg-ink"
                       aria-hidden="true"
                     />
                   )}
                   <Icon
                     className={`h-4 w-4 shrink-0 transition-colors ${
-                      active ? 'text-beat' : 'text-ink-3 group-hover:text-ink'
+                      active ? 'text-ink' : 'text-ink-3 group-hover:text-ink'
                     }`}
                     aria-hidden="true"
                   />
