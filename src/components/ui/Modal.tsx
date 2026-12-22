@@ -32,7 +32,7 @@ export function Modal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-md"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-md"
       role="dialog"
       aria-modal="true"
       aria-label={title}
@@ -41,15 +41,15 @@ export function Modal({
       }}
     >
       <div
-        className={`ux-modal-in ux-surface-glass flex max-h-[88vh] w-full flex-col overflow-hidden rounded-studio border border-line/90 ${maxWidthClass}`}
+        className={`studio-glass flex max-h-[88vh] w-full flex-col overflow-hidden rounded-2xl ${maxWidthClass}`}
       >
-        <div className="flex items-start justify-between gap-3 border-b border-line px-5 py-3.5">
+        <div className="flex items-start justify-between gap-3 border-b border-white/[0.08] px-5 py-4">
           <div>
-            <h2 className="text-base font-semibold text-ink">{title}</h2>
+            <h2 className="text-base font-semibold tracking-tight text-ink">{title}</h2>
             {subtitle && <p className="mt-0.5 text-xs text-ink-2">{subtitle}</p>}
           </div>
           <Button variant="ghost" size="icon" aria-label="Đóng hộp thoại" onClick={onClose}>
-            <X className="h-4 w-4" />
+            <X className="h-4 w-4" aria-hidden="true" />
           </Button>
         </div>
         <div className="overflow-y-auto px-5 py-4">{children}</div>

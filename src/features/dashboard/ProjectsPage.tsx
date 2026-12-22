@@ -43,31 +43,35 @@ export function ProjectsPage() {
     <div className="mx-auto max-w-5xl space-y-5 p-4 sm:p-6">
       <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
         <div>
-          <h1 className="text-lg font-bold text-ink">Dự án của tôi</h1>
-          <p className="text-xs text-ink-2">
+          <p className="studio-label">Thư viện cục bộ</p>
+          <h1 className="mt-0.5 text-xl font-bold tracking-tight text-ink">Dự án của tôi</h1>
+          <p className="mt-0.5 text-xs text-ink-2">
             Quản lý, nhân bản, xuất lời TXT hoặc sao lưu JSON từng bài.
           </p>
         </div>
         <Button variant="primary" onClick={() => setNewOpen(true)}>
-          <Plus className="h-4 w-4" />
+          <Plus className="h-4 w-4" aria-hidden="true" />
           Tạo dự án mới
         </Button>
       </div>
 
       <div className="relative">
-        <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-3" />
+        <Search
+          className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-3"
+          aria-hidden="true"
+        />
         <input
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Tìm theo tên bài, chủ đề hoặc tông cảm xúc..."
-          className="w-full rounded-lg border border-line bg-panel py-2 pl-9 pr-3 text-sm text-ink placeholder:text-ink-3"
+          className="studio-input py-2.5 pl-10"
         />
       </div>
 
       {filtered.length === 0 ? (
         <EmptyState
-          icon={<FolderOpen className="h-8 w-8" />}
+          icon={<FolderOpen className="h-6 w-6" aria-hidden="true" />}
           title={projects.length === 0 ? 'Chưa có dự án nào' : 'Không tìm thấy dự án phù hợp'}
           description={
             projects.length === 0
@@ -77,7 +81,7 @@ export function ProjectsPage() {
           action={
             projects.length === 0 ? (
               <Button variant="primary" onClick={() => setNewOpen(true)}>
-                <Plus className="h-4 w-4" />
+                <Plus className="h-4 w-4" aria-hidden="true" />
                 Tạo dự án mới
               </Button>
             ) : undefined
@@ -91,8 +95,8 @@ export function ProjectsPage() {
             return (
               <div
                 key={p.id}
-                className={`flex flex-col justify-between gap-3 rounded-studio border p-4 sm:flex-row sm:items-center ${
-                  isActive ? 'border-beat/50 bg-elevated/60' : 'border-line bg-panel'
+                className={`studio-card flex flex-col justify-between gap-3 rounded-2xl p-4 transition-colors sm:flex-row sm:items-center ${
+                  isActive ? 'border-beat/45 shadow-[0_0_0_1px_rgba(245,158,11,0.18)]' : ''
                 }`}
               >
                 <div className="min-w-0 flex-1">
@@ -100,19 +104,19 @@ export function ProjectsPage() {
                     <button
                       type="button"
                       onClick={() => void handleOpen(p.id)}
-                      className="truncate text-left text-sm font-semibold text-ink hover:text-beat"
+                      className="truncate text-left text-sm font-semibold text-ink transition-colors hover:text-beat"
                     >
                       {p.title}
                     </button>
                     {isActive && <Badge tone="beat">Đang mở</Badge>}
                     <Badge>{DIALECT_LABEL[p.dialect]}</Badge>
-                    <span className="font-mono text-xs text-ink-3">
+                    <span className="studio-readout rounded-md px-1.5 py-0.5 text-[11px] text-ink-2">
                       {p.beatGrid.bpm} BPM · {p.beatGrid.timeSignature.numerator}/
                       {p.beatGrid.timeSignature.denominator}
                     </span>
                   </div>
-                  {p.theme && <p className="mt-1 truncate text-xs text-ink-2">{p.theme}</p>}
-                  <p className="mt-1 text-[11px] text-ink-3">
+                  {p.theme && <p className="mt-1.5 truncate text-xs text-ink-2">{p.theme}</p>}
+                  <p className="mt-1.5 font-mono text-[11px] text-ink-3">
                     {p.sections.length} phần · {lineCount} dòng · {p.adlibs.length} adlib · Cập nhật{' '}
                     {new Date(p.updatedAt).toLocaleString('vi-VN')}
                   </p>
@@ -136,7 +140,7 @@ export function ProjectsPage() {
                       showToast(`Đã xuất lời "${p.title}.txt"`, 'ok');
                     }}
                   >
-                    <FileText className="h-3.5 w-3.5" />
+                    <FileText className="h-3.5 w-3.5" aria-hidden="true" />
                     TXT
                   </Button>
                   <Button
@@ -149,7 +153,7 @@ export function ProjectsPage() {
                       );
                     }}
                   >
-                    <Download className="h-3.5 w-3.5" />
+                    <Download className="h-3.5 w-3.5" aria-hidden="true" />
                     JSON
                   </Button>
                   <Button
@@ -163,7 +167,7 @@ export function ProjectsPage() {
                       });
                     }}
                   >
-                    <Copy className="h-3.5 w-3.5" />
+                    <Copy className="h-3.5 w-3.5" aria-hidden="true" />
                   </Button>
                   <Button
                     variant="ghost"
@@ -173,7 +177,7 @@ export function ProjectsPage() {
                     className="hover:text-danger"
                     onClick={() => void handleDelete(p.id, p.title)}
                   >
-                    <Trash2 className="h-3.5 w-3.5" />
+                    <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                   </Button>
                 </div>
               </div>

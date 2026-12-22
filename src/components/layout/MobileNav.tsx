@@ -17,7 +17,8 @@ export function MobileNav() {
   return (
     <nav
       aria-label="Điều hướng nhanh trên di động"
-      className="flex h-14 shrink-0 items-center justify-around border-t border-line bg-panel px-1 md:hidden"
+      className="flex h-[58px] shrink-0 items-center justify-around border-t border-white/[0.08] bg-panel/95 px-1 backdrop-blur-md md:hidden"
+      style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
     >
       {ITEMS.map((item) => {
         const Icon = item.icon;
@@ -28,11 +29,17 @@ export function MobileNav() {
             type="button"
             onClick={() => setView(item.id)}
             aria-current={active ? 'page' : undefined}
-            className={`flex flex-1 flex-col items-center justify-center gap-0.5 py-1 text-[11px] font-medium ${
-              active ? 'text-beat' : 'text-ink-3'
+            className={`relative flex flex-1 flex-col items-center justify-center gap-0.5 rounded-lg py-1.5 text-[11px] font-medium transition-colors ${
+              active ? 'text-beat' : 'text-ink-3 hover:text-ink-2'
             }`}
           >
-            <Icon className="h-4 w-4" />
+            {active && (
+              <span
+                className="absolute top-0 h-0.5 w-6 rounded-full bg-beat shadow-[0_0_8px_rgba(245,158,11,0.85)]"
+                aria-hidden="true"
+              />
+            )}
+            <Icon className="h-4 w-4" aria-hidden="true" />
             <span>{item.label}</span>
           </button>
         );

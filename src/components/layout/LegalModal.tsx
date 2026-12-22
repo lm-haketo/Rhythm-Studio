@@ -18,30 +18,28 @@ export function LegalModal() {
       subtitle={`Rhythm Studio · Phiên bản tài liệu ${LEGAL_VERSION} · Chạy 100% cục bộ`}
       maxWidthClass="max-w-2xl"
     >
-      <div className="mb-4 flex gap-2 border-b border-line pb-3">
-        <button
-          type="button"
-          onClick={() => openLegalModal('privacy')}
-          className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
-            tab === 'privacy' ? 'bg-beat text-canvas' : 'bg-elevated text-ink-2 hover:text-ink'
-          }`}
-        >
-          Chính sách quyền riêng tư (Luật 91/2025/QH15)
-        </button>
-        <button
-          type="button"
-          onClick={() => openLegalModal('terms')}
-          className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
-            tab === 'terms' ? 'bg-beat text-canvas' : 'bg-elevated text-ink-2 hover:text-ink'
-          }`}
-        >
-          Điều khoản & Bản quyền
-        </button>
+      <div className="mb-4 flex flex-wrap gap-1.5 border-b border-white/[0.08] pb-3">
+        <div className="studio-tab-rail">
+          <button
+            type="button"
+            onClick={() => openLegalModal('privacy')}
+            className={tab === 'privacy' ? 'studio-tab-active' : 'studio-tab'}
+          >
+            Chính sách quyền riêng tư (Luật 91/2025/QH15)
+          </button>
+          <button
+            type="button"
+            onClick={() => openLegalModal('terms')}
+            className={tab === 'terms' ? 'studio-tab-active' : 'studio-tab'}
+          >
+            Điều khoản & Bản quyền
+          </button>
+        </div>
       </div>
 
       <div className="space-y-4 text-sm leading-relaxed text-ink-2">
         {sections.map((sec) => (
-          <section key={sec.id}>
+          <section key={sec.id} className="rounded-xl border border-white/[0.06] bg-canvas/50 p-3.5">
             <h3 className="text-sm font-semibold text-ink">{sec.title}</h3>
             {sec.paragraphs.map((p, idx) => (
               <p key={idx} className="mt-1.5 text-xs leading-relaxed text-ink-2">
@@ -58,7 +56,7 @@ export function LegalModal() {
           </section>
         ))}
 
-        <div className="rounded-lg border border-line bg-canvas/70 p-3 text-xs text-ink-3">
+        <div className="studio-well rounded-xl p-3 text-xs text-ink-3">
           {DICTIONARY_ATTRIBUTION}
         </div>
       </div>

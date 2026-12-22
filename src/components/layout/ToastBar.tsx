@@ -1,11 +1,18 @@
 import { X } from 'lucide-react';
 import { useUiStore } from '../../state';
 
-const TONE = {
-  info: 'border-info/40 bg-elevated text-ink',
-  ok: 'border-ok/50 bg-elevated text-ink',
-  warn: 'border-warn/50 bg-elevated text-ink',
-  danger: 'border-danger/50 bg-elevated text-ink',
+const LED = {
+  info: 'bg-info text-info',
+  ok: 'bg-ok text-ok',
+  warn: 'bg-warn text-warn',
+  danger: 'bg-danger text-danger',
+} as const;
+
+const BORDER = {
+  info: 'border-info/35',
+  ok: 'border-ok/40',
+  warn: 'border-warn/40',
+  danger: 'border-danger/45',
 } as const;
 
 export function ToastBar() {
@@ -18,16 +25,17 @@ export function ToastBar() {
     <div
       role="status"
       aria-live="polite"
-      className={`ux-toast-in ux-surface-glass fixed bottom-16 right-4 z-50 flex max-w-sm items-center gap-3 rounded-lg border px-3.5 py-2.5 text-xs md:bottom-4 ${TONE[toast.kind]}`}
+      className={`studio-glass fixed bottom-16 right-4 z-50 flex max-w-sm items-center gap-3 rounded-xl px-3.5 py-2.5 text-xs text-ink md:bottom-4 ${BORDER[toast.kind]}`}
     >
+      <span className={`studio-led ${LED[toast.kind]}`} aria-hidden="true" />
       <span className="leading-snug">{toast.text}</span>
       <button
         type="button"
         onClick={clearToast}
         aria-label="Đóng thông báo"
-        className="text-ink-3 hover:text-ink"
+        className="ml-auto rounded p-0.5 text-ink-3 transition-colors hover:bg-white/10 hover:text-ink"
       >
-        <X className="h-3.5 w-3.5" />
+        <X className="h-3.5 w-3.5" aria-hidden="true" />
       </button>
     </div>
   );

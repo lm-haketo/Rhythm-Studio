@@ -7,6 +7,7 @@ export default {
   theme: {
     extend: {
       colors: {
+        well: c('well'),
         canvas: c('canvas'),
         panel: c('panel'),
         elevated: c('elevated'),

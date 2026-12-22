@@ -11,13 +11,13 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 const VARIANT: Record<ButtonVariant, string> = {
   primary:
-    'bg-gradient-to-b from-beat to-amber-500 text-canvas font-semibold shadow-[inset_0_1px_0_rgba(255,255,255,0.45),0_8px_22px_-10px_rgba(245,158,11,0.65)] hover:-translate-y-[1px] hover:brightness-105 hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.55),0_12px_26px_-10px_rgba(245,158,11,0.85)] active:translate-y-0 active:scale-[0.97]',
+    'bg-gradient-to-b from-beat to-[#D97706] text-[#0A0D12] font-semibold shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_4px_14px_-4px_rgba(245,158,11,0.55)] hover:brightness-110 active:brightness-95',
   secondary:
-    'bg-elevated/90 text-ink border border-line shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] hover:-translate-y-[1px] hover:bg-hover hover:border-white/20 active:translate-y-0 active:scale-[0.97]',
+    'bg-elevated/90 text-ink border border-white/10 shadow-[inset_0_1px_0_rgba(255,255,255,0.07)] hover:bg-hover hover:border-white/20 active:bg-elevated',
   ghost:
-    'text-ink-2 hover:text-ink hover:bg-hover/70 active:scale-[0.97]',
+    'text-ink-2 hover:text-ink hover:bg-white/[0.06] active:bg-white/[0.04]',
   danger:
-    'bg-danger/15 text-danger border border-danger/40 hover:bg-danger/25 hover:border-danger/60 active:scale-[0.97]',
+    'bg-danger/15 text-[#FCA5A5] border border-danger/40 hover:bg-danger/25 hover:border-danger/60 active:bg-danger/20',
 };
 
 const SIZE: Record<ButtonSize, string> = {
@@ -36,7 +36,7 @@ export function Button({
   return (
     <button
       type={type}
-      className={`inline-flex items-center justify-center font-medium transition-all duration-200 ease-[var(--ux-ease)] disabled:opacity-45 disabled:pointer-events-none ${VARIANT[variant]} ${SIZE[size]} ${className}`}
+      className={`inline-flex items-center justify-center font-medium transition-all duration-150 disabled:opacity-40 disabled:pointer-events-none ${VARIANT[variant]} ${SIZE[size]} ${className}`}
       {...rest}
     />
   );

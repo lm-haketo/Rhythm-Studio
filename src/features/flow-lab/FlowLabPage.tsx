@@ -35,7 +35,10 @@ function buildInitialTokensFromSection(
   for (const line of section.lines) {
     const syllables = tokenizeVietnameseLine(line.text, true);
     const span = line.barSpan > 0 ? line.barSpan : 1;
-    const step = syllables.length > 0 ? Math.max(24, Math.floor((span * ticksPerBar) / Math.max(1, syllables.length))) : 48;
+    const step =
+      syllables.length > 0
+        ? Math.max(24, Math.floor((span * ticksPerBar) / Math.max(1, syllables.length)))
+        : 48;
 
     syllables.forEach((syl, idx) => {
       tokens.push({
@@ -234,26 +237,27 @@ export function FlowLabPage() {
     ensureSessionAndUpdate((s) => {
       const nextIdx = s.variations.length + 1;
       const letter = String.fromCharCode(64 + nextIdx);
-      const newVar: FlowVariation = duplicateCurrent && activeVariation
-        ? {
-            ...structuredClone(activeVariation),
-            id: uid('var'),
-            name: `Take ${letter} (Nhân bản)`,
-            updatedAt: Date.now(),
-          }
-        : {
-            id: uid('var'),
-            name: `Take ${letter}`,
-            sourceLineIds: activeSection?.lines.map((l) => l.id) ?? [],
-            tokens: activeSection
-              ? buildInitialTokensFromSection(
-                  activeSection,
-                  getTicksPerBar(grid.timeSignature),
-                )
-              : [],
-            rests: [],
-            updatedAt: Date.now(),
-          };
+      const newVar: FlowVariation =
+        duplicateCurrent && activeVariation
+          ? {
+              ...structuredClone(activeVariation),
+              id: uid('var'),
+              name: `Take ${letter} (Nhân bản)`,
+              updatedAt: Date.now(),
+            }
+          : {
+              id: uid('var'),
+              name: `Take ${letter}`,
+              sourceLineIds: activeSection?.lines.map((l) => l.id) ?? [],
+              tokens: activeSection
+                ? buildInitialTokensFromSection(
+                    activeSection,
+                    getTicksPerBar(grid.timeSignature),
+                  )
+                : [],
+              rests: [],
+              updatedAt: Date.now(),
+            };
       return {
         ...s,
         activeVariationId: newVar.id,
@@ -289,7 +293,6 @@ export function FlowLabPage() {
     }));
   };
 
-  // Thống kê A/B cho variation đang chọn
   const variationStats = useMemo(() => {
     if (!activeVariation || activeVariation.tokens.length === 0) {
       return { count: 0, rests: 0, primaryStresses: 0, avgSyllablesPerSec: 0 };
@@ -308,23 +311,26 @@ export function FlowLabPage() {
   }, [activeVariation, grid]);
 
   return (
-    <div className="p-4 sm:p-6 space-y-4 max-w-7xl mx-auto">
-      {/* Header & Transport Controls */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
+    <div className="p-4 sm:p-6 space-y-5 max-w-7xl mx-auto">
+      {/* Header & Hardware Transport Pod */}
+      <header className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-lg font-bold text-ink">Flow Lab &amp; Beat Studio</h1>
-          <p className="text-xs text-ink-2">
+          <span className="studio-label block">Phòng Thử Nhịp &amp; Beat</span>
+          <h1 className="text-xl font-bold tracking-tight text-ink">
+            Flow Lab &amp; Beat Studio
+          </h1>
+          <p className="text-xs text-ink-2 mt-0.5">
             Thử nghiệm nhịp điệu trên lưới beat PPQ=96, so sánh A/B variations và đồng bộ beat local.
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2.5">
           {project.sections.length > 0 && (
             <select
               aria-label="Chọn section"
               value={activeSection?.id ?? ''}
               onChange={(e) => setActiveFocus(e.target.value)}
-              className="rounded-lg border border-line bg-panel px-2.5 py-1.5 text-xs text-ink focus:border-beat focus:outline-none"
+              className="studio-input w-auto py-1.5 text-xs"
             >
               {project.sections.map((sec) => (
                 <option key={sec.id} value={sec.id}>
@@ -334,7 +340,7 @@ export function FlowLabPage() {
             </select>
           )}
 
-          <div className="flex items-center gap-1.5 rounded-lg border border-line bg-panel px-2.5 py-1">
+          <div className="studio-well flex items-center gap-2 rounded-xl px-2.5 py-1.5">
             <Button
               variant="primary"
               size="sm"
@@ -342,80 +348,95 @@ export function FlowLabPage() {
               aria-label={transport.isPlaying ? 'Tạm dừng' : 'Phát'}
             >
               {transport.isPlaying ? (
-                <Pause className="h-3.5 w-3.5" />
+                <Pause className="h-3.5 w-3.5" aria-hidden="true" />
               ) : (
-                <Play className="h-3.5 w-3.5" />
+                <Play className="h-3.5 w-3.5" aria-hidden="true" />
               )}
               {transport.isPlaying ? 'Tạm dừng' : 'Phát'}
             </Button>
             <Button variant="ghost" size="sm" onClick={stop} aria-label="Dừng hẳn">
-              <Square className="h-3.5 w-3.5" />
+              <Square className="h-3.5 w-3.5" aria-hidden="true" />
             </Button>
-            <span className="ml-1 font-mono text-xs text-beat tabular-nums">
-              {transport.position.bar}.{transport.position.beat}.
-              {String(transport.position.tickInBeat).padStart(2, '0')}
-            </span>
+            <div className="studio-readout flex items-center gap-2 rounded-md px-2.5 py-1 text-xs text-beat">
+              <span
+                className={`studio-led ${
+                  transport.isPlaying ? 'bg-beat text-beat' : 'bg-ink-3 text-ink-3'
+                }`}
+              />
+              <span>
+                {transport.position.bar}.{transport.position.beat}.
+                {String(transport.position.tickInBeat).padStart(2, '0')}
+              </span>
+            </div>
           </div>
         </div>
-      </div>
+      </header>
 
-      {/* Beat & Timing Settings */}
+      {/* Beat & Timing Console */}
       <BeatAudioPanel grid={grid} />
 
       {/* A/B Variations & 6 Flow Pattern Presets */}
-      <div className="rounded-studio border border-line bg-panel p-4 space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex flex-wrap items-center gap-1.5">
-            <span className="text-xs font-semibold text-ink-2 mr-1">A/B Variations:</span>
-            {(session?.variations ?? []).map((v) => (
-              <div key={v.id} className="inline-flex items-center">
-                <button
-                  type="button"
-                  onClick={() =>
-                    ensureSessionAndUpdate((s) => ({ ...s, activeVariationId: v.id }))
-                  }
-                  className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
-                    v.id === activeVariation?.id
-                      ? 'bg-beat text-canvas font-semibold'
-                      : 'bg-elevated text-ink-2 hover:text-ink'
-                  }`}
-                >
-                  {v.name}
-                </button>
-                {(session?.variations.length ?? 0) > 1 && (
+      <section className="studio-card rounded-studio p-5 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="studio-label mr-1">A/B Variations</span>
+            <div className="studio-tab-rail flex-wrap">
+              {(session?.variations ?? []).map((v) => (
+                <div key={v.id} className="inline-flex items-center">
                   <button
                     type="button"
-                    aria-label={`Xóa ${v.name}`}
-                    onClick={() => handleDeleteVariation(v.id)}
-                    className="ml-0.5 rounded p-1 text-ink-3 hover:text-danger"
+                    onClick={() =>
+                      ensureSessionAndUpdate((s) => ({ ...s, activeVariationId: v.id }))
+                    }
+                    className={
+                      v.id === activeVariation?.id ? 'studio-tab-active' : 'studio-tab'
+                    }
                   >
-                    <Trash2 className="h-3 w-3" />
+                    {v.name}
                   </button>
-                )}
-              </div>
-            ))}
+                  {(session?.variations.length ?? 0) > 1 && (
+                    <button
+                      type="button"
+                      aria-label={`Xóa ${v.name}`}
+                      onClick={() => handleDeleteVariation(v.id)}
+                      className="ml-0.5 rounded p-1 text-ink-3 hover:text-danger transition-colors"
+                    >
+                      <Trash2 className="h-3 w-3" aria-hidden="true" />
+                    </button>
+                  )}
+                </div>
+              ))}
+            </div>
             <Button variant="secondary" size="sm" onClick={() => handleAddVariation(false)}>
-              <Plus className="h-3.5 w-3.5" />
+              <Plus className="h-3.5 w-3.5" aria-hidden="true" />
               Take mới
             </Button>
             {activeVariation && (
               <Button variant="ghost" size="sm" onClick={() => handleAddVariation(true)}>
-                <Copy className="h-3.5 w-3.5" />
+                <Copy className="h-3.5 w-3.5" aria-hidden="true" />
                 Nhân bản để so sánh
               </Button>
             )}
           </div>
 
-          <div className="flex items-center gap-2 text-xs font-mono text-ink-2 tabular-nums">
-            <Badge tone="neutral">{variationStats.count} âm</Badge>
-            <Badge tone="info">{variationStats.avgSyllablesPerSec} âm/s</Badge>
-            <Badge tone="beat">{variationStats.primaryStresses} nhấn chính</Badge>
-            <Badge tone="ok">{variationStats.rests} khoảng nghỉ</Badge>
+          <div className="flex flex-wrap items-center gap-2">
+            <Badge tone="neutral" className="font-mono tabular-nums">
+              {variationStats.count} âm
+            </Badge>
+            <Badge tone="info" className="font-mono tabular-nums">
+              {variationStats.avgSyllablesPerSec} âm/s
+            </Badge>
+            <Badge tone="beat" className="font-mono tabular-nums">
+              {variationStats.primaryStresses} nhấn chính
+            </Badge>
+            <Badge tone="ok" className="font-mono tabular-nums">
+              {variationStats.rests} khoảng nghỉ
+            </Badge>
           </div>
         </div>
 
         {/* 6 Flow Patterns */}
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
+        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-6">
           {PATTERN_IDS.map((pid) => {
             const preset = FLOW_PATTERN_PRESETS[pid];
             const isActive = activeVariation?.patternId === pid;
@@ -425,15 +446,13 @@ export function FlowLabPage() {
                 type="button"
                 onClick={() => handleApplyPattern(pid)}
                 title={preset.tipVi}
-                className={`rounded-lg border p-2.5 text-left transition-colors ${
-                  isActive
-                    ? 'border-beat bg-beat/15'
-                    : 'border-line bg-canvas/60 hover:border-ink-3'
+                className={`studio-card-interactive rounded-xl p-3 text-left ${
+                  isActive ? 'border-beat/80 ring-1 ring-beat/40' : ''
                 }`}
               >
                 <div className="flex items-center justify-between gap-1">
                   <span className="text-xs font-semibold text-ink">{preset.nameVi}</span>
-                  <Sparkles className="h-3 w-3 text-beat shrink-0" />
+                  <Sparkles className="h-3 w-3 text-beat shrink-0" aria-hidden="true" />
                 </div>
                 <p className="mt-1 text-[11px] leading-snug text-ink-3 line-clamp-2">
                   {preset.descriptionVi}
@@ -442,7 +461,7 @@ export function FlowLabPage() {
             );
           })}
         </div>
-      </div>
+      </section>
 
       {/* Flow Timeline Drag & Drop */}
       <FlowTimelineGrid

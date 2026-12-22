@@ -55,7 +55,7 @@ export function NewProjectModal({ open, onClose }: { open: boolean; onClose: () 
     >
       <form onSubmit={(e) => void handleSubmit(e)} className="space-y-4">
         <div>
-          <label htmlFor="new-prj-title" className="mb-1 block text-xs font-medium text-ink-2">
+          <label htmlFor="new-prj-title" className="studio-label mb-1.5 block">
             Tên bài hát / dự án
           </label>
           <input
@@ -65,12 +65,12 @@ export function NewProjectModal({ open, onClose }: { open: boolean; onClose: () 
             onChange={(e) => setTitle(e.target.value)}
             placeholder="Ví dụ: Đêm Sài Gòn không ngủ..."
             autoFocus
-            className="w-full rounded-lg border border-line bg-canvas px-3 py-2 text-sm text-ink placeholder:text-ink-3"
+            className="studio-input"
           />
         </div>
 
         <div>
-          <label htmlFor="new-prj-theme" className="mb-1 block text-xs font-medium text-ink-2">
+          <label htmlFor="new-prj-theme" className="studio-label mb-1.5 block">
             Chủ đề / ý tưởng cốt lõi (tùy chọn)
           </label>
           <input
@@ -79,20 +79,20 @@ export function NewProjectModal({ open, onClose }: { open: boolean; onClose: () 
             value={theme}
             onChange={(e) => setTheme(e.target.value)}
             placeholder="Kể về hành trình đi xa nhà, giữ lửa ước mơ..."
-            className="w-full rounded-lg border border-line bg-canvas px-3 py-2 text-sm text-ink placeholder:text-ink-3"
+            className="studio-input"
           />
         </div>
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div>
-            <label htmlFor="new-prj-mood" className="mb-1 block text-xs font-medium text-ink-2">
+            <label htmlFor="new-prj-mood" className="studio-label mb-1.5 block">
               Tông cảm xúc
             </label>
             <select
               id="new-prj-mood"
               value={mood}
               onChange={(e) => setMood(e.target.value)}
-              className="w-full rounded-lg border border-line bg-canvas px-3 py-2 text-sm text-ink"
+              className="studio-input"
             >
               {MOODS.map((m) => (
                 <option key={m} value={m}>
@@ -103,14 +103,14 @@ export function NewProjectModal({ open, onClose }: { open: boolean; onClose: () 
           </div>
 
           <div>
-            <label htmlFor="new-prj-dialect" className="mb-1 block text-xs font-medium text-ink-2">
+            <label htmlFor="new-prj-dialect" className="studio-label mb-1.5 block">
               Phương ngữ gieo vần
             </label>
             <select
               id="new-prj-dialect"
               value={dialect}
               onChange={(e) => setDialect(e.target.value as Dialect)}
-              className="w-full rounded-lg border border-line bg-canvas px-3 py-2 text-sm text-ink"
+              className="studio-input"
             >
               {(['north', 'central', 'south'] as Dialect[]).map((d) => (
                 <option key={d} value={d}>
@@ -123,7 +123,7 @@ export function NewProjectModal({ open, onClose }: { open: boolean; onClose: () 
 
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label htmlFor="new-prj-bpm" className="mb-1 block text-xs font-medium text-ink-2">
+            <label htmlFor="new-prj-bpm" className="studio-label mb-1.5 block">
               BPM (60–200)
             </label>
             <input
@@ -133,19 +133,19 @@ export function NewProjectModal({ open, onClose }: { open: boolean; onClose: () 
               max={200}
               value={bpm}
               onChange={(e) => setBpm(Number(e.target.value))}
-              className="w-full rounded-lg border border-line bg-canvas px-3 py-2 font-mono text-sm text-ink"
+              className="studio-input font-mono tabular-nums"
             />
           </div>
 
           <div>
-            <label htmlFor="new-prj-sig" className="mb-1 block text-xs font-medium text-ink-2">
+            <label htmlFor="new-prj-sig" className="studio-label mb-1.5 block">
               Nhịp (Time Signature)
             </label>
             <select
               id="new-prj-sig"
               value={sigIdx}
               onChange={(e) => setSigIdx(Number(e.target.value))}
-              className="w-full rounded-lg border border-line bg-canvas px-3 py-2 font-mono text-sm text-ink"
+              className="studio-input font-mono"
             >
               {TIME_SIGS.map((s, i) => (
                 <option key={s.label} value={i}>
@@ -156,7 +156,7 @@ export function NewProjectModal({ open, onClose }: { open: boolean; onClose: () 
           </div>
         </div>
 
-        <label className="flex cursor-pointer items-start gap-2.5 rounded-lg border border-line bg-canvas/60 p-3">
+        <label className="studio-well flex cursor-pointer items-start gap-2.5 rounded-xl p-3.5 transition-colors hover:border-beat/35">
           <input
             type="checkbox"
             checked={storyEnabled}
@@ -170,7 +170,7 @@ export function NewProjectModal({ open, onClose }: { open: boolean; onClose: () 
           </span>
         </label>
 
-        <div className="flex justify-end gap-2 pt-2">
+        <div className="flex justify-end gap-2 border-t border-white/[0.08] pt-3">
           <Button variant="ghost" onClick={onClose}>
             Hủy
           </Button>

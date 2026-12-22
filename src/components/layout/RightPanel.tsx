@@ -1,7 +1,7 @@
 import { Bookmark, BookOpen, Compass, Sparkles, X } from 'lucide-react';
 import type { RightPanelTab } from '../../shared/types/project';
 import { useUiStore } from '../../state';
-import { Button, SlidingPillTabs } from '../ui';
+import { Button } from '../ui';
 import { FeatureSlot } from './FeatureSlot';
 
 const TABS: Array<{ id: RightPanelTab; label: string; short: string; icon: typeof Sparkles }> = [
@@ -16,29 +16,35 @@ function RightPanelInner({ onClose }: { onClose?: () => void }) {
   const setActiveRightTab = useUiStore((s) => s.setActiveRightTab);
 
   return (
-    <div className="flex h-full flex-col bg-panel">
-      <div className="flex items-center justify-between gap-1.5 border-b border-line px-2 py-1.5">
-        <div className="min-w-0 flex-1 overflow-x-auto">
-          <SlidingPillTabs
-            role="tablist"
-            ariaLabel="Công cụ trợ lý bên phải"
-            size="sm"
-            value={activeTab}
-            onChange={setActiveRightTab}
-            items={TABS.map((t) => {
-              const Icon = t.icon;
-              return {
-                id: t.id,
-                label: t.label,
-                shortLabel: t.short,
-                icon: <Icon className="h-3.5 w-3.5" />,
-              };
-            })}
-          />
+    <div className="flex h-full flex-col bg-panel/95">
+      <div className="flex items-center justify-between gap-2 border-b border-white/[0.08] px-2.5 py-2">
+        <div className="studio-tab-rail flex-1 overflow-x-auto" role="tablist">
+          {TABS.map((t) => {
+            const Icon = t.icon;
+            const active = activeTab === t.id;
+            return (
+              <button
+                key={t.id}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => setActiveRightTab(t.id)}
+                title={t.label}
+                className={`flex flex-1 shrink-0 items-center justify-center gap-1 rounded-md px-2 py-1.5 text-[11px] font-semibold transition-all duration-150 ${
+                  active
+                    ? 'bg-elevated text-beat shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]'
+                    : 'text-ink-2 hover:text-ink'
+                }`}
+              >
+                <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span>{t.short}</span>
+              </button>
+            );
+          })}
         </div>
         {onClose && (
           <Button variant="ghost" size="icon" aria-label="Đóng bảng gợi ý" onClick={onClose}>
-            <X className="h-4 w-4" />
+            <X className="h-4 w-4" aria-hidden="true" />
           </Button>
         )}
       </div>
@@ -88,7 +94,7 @@ export function RightPanel() {
       {!collapsed && (
         <aside
           aria-label="Bảng gợi ý & Kho vần"
-          className="hidden w-[350px] shrink-0 border-l border-line xl:block"
+          className="hidden w-[356px] shrink-0 border-l border-white/[0.07] xl:block"
         >
           <RightPanelInner />
         </aside>
@@ -97,12 +103,12 @@ export function RightPanel() {
       {/* Tablet & Mobile Drawer / Bottom Sheet */}
       {mobileOpen && (
         <div
-          className="fixed inset-0 z-40 flex items-end justify-end bg-black/70 sm:items-stretch xl:hidden"
+          className="fixed inset-0 z-40 flex items-end justify-end bg-black/75 backdrop-blur-sm sm:items-stretch xl:hidden"
           onMouseDown={(e) => {
             if (e.target === e.currentTarget) setMobileOpen(false);
           }}
         >
-          <div className="h-[78vh] w-full rounded-t-2xl border-t border-line shadow-studio sm:h-full sm:w-[370px] sm:rounded-none sm:border-l sm:border-t-0">
+          <div className="studio-glass h-[80vh] w-full overflow-hidden rounded-t-2xl sm:h-full sm:w-[376px] sm:rounded-none sm:border-l sm:border-t-0">
             <RightPanelInner onClose={() => setMobileOpen(false)} />
           </div>
         </div>

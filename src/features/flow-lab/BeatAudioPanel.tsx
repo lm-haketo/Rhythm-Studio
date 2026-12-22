@@ -89,13 +89,18 @@ export function BeatAudioPanel({ grid }: { grid: BeatGridConfig }) {
   const sigKey = `${grid.timeSignature.numerator}/${grid.timeSignature.denominator}`;
 
   return (
-    <div className="rounded-studio border border-line bg-panel p-4 space-y-4">
+    <section className="studio-card rounded-studio p-5 space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2">
-          <Music className="h-4 w-4 text-beat" />
-          <h2 className="text-sm font-semibold text-ink">Beat &amp; Timing Settings</h2>
+        <div className="flex flex-wrap items-center gap-2.5 min-w-0">
+          <span
+            className={`studio-led ${
+              loadedAudioMeta ? 'bg-ok text-ok' : 'bg-ink-3 text-ink-3'
+            }`}
+          />
+          <Music className="h-4 w-4 text-beat shrink-0" aria-hidden="true" />
+          <h2 className="text-sm font-semibold text-ink">Beat &amp; Timing Console</h2>
           {loadedAudioMeta ? (
-            <Badge tone="ok">
+            <Badge tone="ok" className="max-w-[260px] truncate">
               {loadedAudioMeta.name} ({(loadedAudioMeta.sizeBytes / (1024 * 1024)).toFixed(1)} MB)
             </Badge>
           ) : (
@@ -117,7 +122,7 @@ export function BeatAudioPanel({ grid }: { grid: BeatGridConfig }) {
             disabled={isDecodingAudio}
             onClick={() => fileInputRef.current?.click()}
           >
-            <Upload className="h-3.5 w-3.5" />
+            <Upload className="h-3.5 w-3.5" aria-hidden="true" />
             {isDecodingAudio ? 'Đang giải mã...' : 'Tải beat (MP3/WAV/OGG/M4A)'}
           </Button>
           {loadedAudioMeta && (
@@ -127,22 +132,26 @@ export function BeatAudioPanel({ grid }: { grid: BeatGridConfig }) {
               aria-label="Gỡ beat khỏi dự án"
               onClick={() => void detachProjectAudio()}
             >
-              <Trash2 className="h-3.5 w-3.5 text-danger" />
+              <Trash2 className="h-3.5 w-3.5 text-danger" aria-hidden="true" />
             </Button>
           )}
         </div>
       </div>
 
       {audioError && (
-        <div className="rounded-md border border-danger/40 bg-danger/10 px-3 py-2 text-xs text-danger">
+        <div
+          role="alert"
+          className="rounded-lg border border-danger/40 bg-danger/10 px-3 py-2 text-xs text-danger"
+        >
           {audioError}
         </div>
       )}
 
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+      {/* Hardware Console Wells */}
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-6">
         {/* BPM + Tap Tempo */}
-        <div className="space-y-1">
-          <label className="block text-[11px] font-medium text-ink-2" htmlFor="flow-bpm">
+        <div className="studio-well rounded-xl p-3 space-y-1.5">
+          <label className="studio-label block" htmlFor="flow-bpm">
             BPM (60–200)
           </label>
           <div className="flex items-center gap-1.5">
@@ -154,22 +163,23 @@ export function BeatAudioPanel({ grid }: { grid: BeatGridConfig }) {
               step={0.5}
               value={grid.bpm}
               onChange={(e) => commitGrid({ bpm: Number(e.target.value) })}
-              className="w-20 rounded-md border border-line bg-canvas px-2 py-1 font-mono text-xs text-ink tabular-nums focus:border-beat focus:outline-none"
+              className="studio-readout w-20 rounded-md px-2 py-1 text-xs font-semibold text-beat focus:border-beat focus:outline-none"
             />
             <Button variant="secondary" size="sm" onClick={handleTap} title="Chạm theo nhịp beat">
               Tap
             </Button>
           </div>
           {tapConfidence !== null && (
-            <span className="block text-[10px] text-ink-3">
+            <span className="flex items-center gap-1.5 text-[10px] text-ink-3">
+              <span className="studio-led bg-ok text-ok" />
               Độ ổn định: {Math.round(tapConfidence * 100)}%
             </span>
           )}
         </div>
 
         {/* Nhịp */}
-        <div className="space-y-1">
-          <label className="block text-[11px] font-medium text-ink-2" htmlFor="flow-timesig">
+        <div className="studio-well rounded-xl p-3 space-y-1.5">
+          <label className="studio-label block" htmlFor="flow-timesig">
             Nhịp (Time Sig)
           </label>
           <select
@@ -184,7 +194,7 @@ export function BeatAudioPanel({ grid }: { grid: BeatGridConfig }) {
                 });
               }
             }}
-            className="w-full rounded-md border border-line bg-canvas px-2 py-1 font-mono text-xs text-ink focus:border-beat focus:outline-none"
+            className="studio-input py-1.5 font-mono text-xs"
           >
             {TIME_SIGS.map((t) => (
               <option key={t.label} value={t.label}>
@@ -195,18 +205,16 @@ export function BeatAudioPanel({ grid }: { grid: BeatGridConfig }) {
         </div>
 
         {/* Subdivision */}
-        <div className="space-y-1">
-          <span className="block text-[11px] font-medium text-ink-2">Lưới chia (Snap)</span>
-          <div className="flex rounded-md border border-line bg-canvas p-0.5">
+        <div className="studio-well rounded-xl p-3 space-y-1.5">
+          <span className="studio-label block">Lưới chia (Snap)</span>
+          <div className="studio-tab-rail w-full">
             {SUBDIVISIONS.map((sub) => (
               <button
                 key={sub}
                 type="button"
                 onClick={() => commitGrid({ subdivision: sub })}
-                className={`flex-1 rounded px-1.5 py-1 font-mono text-[11px] transition-colors ${
-                  grid.subdivision === sub
-                    ? 'bg-beat text-canvas font-semibold'
-                    : 'text-ink-2 hover:text-ink'
+                className={`flex-1 font-mono ${
+                  grid.subdivision === sub ? 'studio-tab-active' : 'studio-tab'
                 }`}
               >
                 {sub}
@@ -216,30 +224,33 @@ export function BeatAudioPanel({ grid }: { grid: BeatGridConfig }) {
         </div>
 
         {/* Beat Offset (ms) */}
-        <div className="space-y-1">
-          <label className="block text-[11px] font-medium text-ink-2" htmlFor="flow-offset">
+        <div className="studio-well rounded-xl p-3 space-y-1.5">
+          <label className="studio-label block" htmlFor="flow-offset">
             Beat Offset (ms)
           </label>
-          <div className="flex items-center gap-1">
-            <input
-              id="flow-offset"
-              type="number"
-              step={10}
-              min={0}
-              value={Math.round(grid.beatOffsetSec * 1000)}
-              onChange={(e) =>
-                commitGrid({ beatOffsetSec: Math.max(0, Number(e.target.value) / 1000) })
-              }
-              className="w-full rounded-md border border-line bg-canvas px-2 py-1 font-mono text-xs text-ink tabular-nums focus:border-beat focus:outline-none"
-            />
-          </div>
+          <input
+            id="flow-offset"
+            type="number"
+            step={10}
+            min={0}
+            value={Math.round(grid.beatOffsetSec * 1000)}
+            onChange={(e) =>
+              commitGrid({ beatOffsetSec: Math.max(0, Number(e.target.value) / 1000) })
+            }
+            className="studio-readout w-full rounded-md px-2.5 py-1.5 text-xs text-ink focus:border-beat focus:outline-none"
+          />
         </div>
 
         {/* PlaybackRate */}
-        <div className="space-y-1">
-          <label className="block text-[11px] font-medium text-ink-2" htmlFor="flow-rate">
-            Tốc độ ({grid.playbackRate.toFixed(2)}x)
-          </label>
+        <div className="studio-well rounded-xl p-3 space-y-1.5">
+          <div className="flex items-center justify-between">
+            <label className="studio-label" htmlFor="flow-rate">
+              Tốc độ
+            </label>
+            <span className="font-mono text-[11px] font-semibold text-beat tabular-nums">
+              {grid.playbackRate.toFixed(2)}x
+            </span>
+          </div>
           <input
             id="flow-rate"
             type="range"
@@ -254,18 +265,18 @@ export function BeatAudioPanel({ grid }: { grid: BeatGridConfig }) {
         </div>
 
         {/* Metronome */}
-        <div className="space-y-1">
-          <span className="block text-[11px] font-medium text-ink-2">Metronome</span>
-          <div className="flex items-center gap-2">
+        <div className="studio-well rounded-xl p-3 space-y-1.5">
+          <span className="studio-label block">Metronome</span>
+          <div className="flex items-center justify-between gap-2">
             <Button
               variant={prefs.metronomeEnabled ? 'primary' : 'secondary'}
               size="sm"
               onClick={() => setMetronome(!prefs.metronomeEnabled)}
             >
-              <Volume2 className="h-3.5 w-3.5" />
+              <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
               {prefs.metronomeEnabled ? 'Bật' : 'Tắt'}
             </Button>
-            <label className="flex items-center gap-1 text-[11px] text-ink-2 cursor-pointer">
+            <label className="flex items-center gap-1.5 text-[11px] text-ink-2 cursor-pointer">
               <input
                 type="checkbox"
                 checked={prefs.metronomeSubdivisionClick}
@@ -281,6 +292,6 @@ export function BeatAudioPanel({ grid }: { grid: BeatGridConfig }) {
           </div>
         </div>
       </div>
-    </div>
+    </section>
   );
 }

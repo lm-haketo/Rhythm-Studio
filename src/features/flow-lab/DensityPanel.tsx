@@ -1,6 +1,7 @@
 import { AlertTriangle, ArrowRightToLine } from 'lucide-react';
 import { Badge, Button } from '../../components/ui';
 import { analyzeLineDensity } from '../../engines/flow-audio';
+import { DENSITY_COLORS } from '../../shared/tokens';
 import type { BeatGridConfig, DensityLevel } from '../../shared/types/flow';
 import type { LyricSection } from '../../shared/types/story';
 
@@ -25,9 +26,10 @@ export function DensityPanel({
   const nonEmptyLines = section.lines.filter((l) => l.text.trim().length > 0);
 
   return (
-    <div className="rounded-studio border border-line bg-panel p-4 space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div>
+    <section className="studio-card rounded-studio p-5 space-y-3.5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="space-y-0.5">
+          <span className="studio-label block">Telemetry &amp; Mật độ âm tiết</span>
           <h3 className="text-sm font-semibold text-ink">
             Phân tích mật độ chữ — {section.title}
           </h3>
@@ -41,17 +43,17 @@ export function DensityPanel({
           disabled={nonEmptyLines.length === 0}
           onClick={() => onLoadSectionToTimeline(section)}
         >
-          <ArrowRightToLine className="h-3.5 w-3.5" />
+          <ArrowRightToLine className="h-3.5 w-3.5" aria-hidden="true" />
           Nạp lời section vào Flow Timeline
         </Button>
       </div>
 
       {nonEmptyLines.length === 0 ? (
-        <p className="text-xs text-ink-3">
-          Section này chưa có lời. Hãy viết lyrics ở Workspace để phân tích mật độ âm tiết.
-        </p>
+        <div className="studio-well rounded-xl px-4 py-5 text-center text-xs text-ink-3">
+          Section này chưa có lời. Hãy viết lyrics ở Phòng viết lời để phân tích mật độ âm tiết.
+        </div>
       ) : (
-        <div className="max-h-52 overflow-y-auto space-y-1.5 pr-1">
+        <div className="max-h-60 overflow-y-auto space-y-2 pr-1">
           {nonEmptyLines.map((line, idx) => {
             const report = analyzeLineDensity(
               line.id,
@@ -60,28 +62,40 @@ export function DensityPanel({
               grid,
             );
             const meta = DENSITY_BADGE[report.level];
+            const barPct = Math.min(100, Math.round((report.syllablesPerSecond / 10) * 100));
             return (
               <div
                 key={line.id}
-                className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-line/70 bg-canvas/70 px-3 py-1.5 text-xs"
+                className="studio-well flex flex-wrap items-center justify-between gap-3 rounded-lg px-3.5 py-2.5 text-xs"
               >
-                <div className="min-w-0 flex-1 truncate text-ink">
-                  <span className="mr-2 font-mono text-[11px] text-ink-3">
-                    #{idx + 1}
-                  </span>
-                  {line.text}
+                <div className="min-w-0 flex-1 space-y-1">
+                  <div className="truncate text-ink">
+                    <span className="mr-2 font-mono text-[11px] text-ink-3">
+                      #{idx + 1}
+                    </span>
+                    {line.text}
+                  </div>
+                  <div className="h-1 w-full max-w-[220px] overflow-hidden rounded-full bg-elevated">
+                    <div
+                      className="h-full rounded-full transition-all duration-150"
+                      style={{
+                        width: `${barPct}%`,
+                        backgroundColor: DENSITY_COLORS[report.level],
+                      }}
+                    />
+                  </div>
                 </div>
-                <div className="flex items-center gap-2 shrink-0">
-                  <span className="font-mono text-[11px] text-ink-2 tabular-nums">
-                    {report.syllableCount} âm / {report.allocatedBars} bar ({report.syllablesPerSecond} âm/s)
+                <div className="flex flex-wrap items-center gap-2 shrink-0">
+                  <span className="studio-readout rounded px-2 py-0.5 text-[11px] text-ink-2">
+                    {report.syllableCount} âm / {report.allocatedBars} bar · {report.syllablesPerSecond} âm/s
                   </span>
                   <Badge tone={meta.tone}>{meta.label}</Badge>
                   {report.hasBreathWarning && (
                     <span
-                      className="inline-flex items-center gap-1 text-[11px] text-warn"
+                      className="inline-flex items-center gap-1 rounded-md border border-warn/40 bg-warn/10 px-2 py-0.5 text-[11px] text-warn"
                       title="Chuỗi âm tiết dài không có khoảng nghỉ — nên chèn dấu lấy hơi"
                     >
-                      <AlertTriangle className="h-3.5 w-3.5" />
+                      <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" />
                       Hơi
                     </span>
                   )}
@@ -91,6 +105,6 @@ export function DensityPanel({
           })}
         </div>
       )}
-    </div>
+    </section>
   );
 }
