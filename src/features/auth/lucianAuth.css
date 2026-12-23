@@ -941,12 +941,16 @@
    ============================================================================ */
 .u411 {
   position: relative;
+  display: block;
   width: 100%;
-  display: grid;
+  min-width: 0;
 }
 
 .u411-s {
   width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow: hidden;
   padding: 12px;
   border-radius: 22px;
   background: #ffffff;
@@ -958,6 +962,8 @@
 .u411-row {
   display: flex;
   align-items: center;
+  width: 100%;
+  min-width: 0;
 }
 
 .u411-r {
@@ -1120,9 +1126,57 @@
 }
 
 .u411-nm {
+  flex: 1;
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* ============================================================================
+   #404 Password strength meter
+   ============================================================================ */
+.u404-meter {
+  margin-top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.u404-bars {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  height: 4px;
+}
+
+.u404-seg {
+  border-radius: 999px;
+  background: var(--ux-surface-3);
+  transition: background-color 0.25s var(--ux-ease);
+}
+
+.u404-bars[data-score='1'] .u404-seg:nth-child(1) {
+  background: var(--ux-danger);
+}
+
+.u404-bars[data-score='2'] .u404-seg:nth-child(-n + 2) {
+  background: var(--ux-warn);
+}
+
+.u404-bars[data-score='3'] .u404-seg:nth-child(-n + 3) {
+  background: var(--ux-accent-2);
+}
+
+.u404-bars[data-score='4'] .u404-seg {
+  background: var(--ux-mint);
+}
+
+.u404-label {
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--ux-ink-3);
 }
 
 .u411-v {
