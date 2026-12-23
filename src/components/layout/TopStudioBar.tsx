@@ -1,19 +1,23 @@
 import {
+  Cloud,
   Disc3,
   History,
+  LogIn,
   Menu,
   PanelRight,
   Pause,
   Play,
   Square,
+  UserCheck,
   Volume2,
   VolumeX,
 } from 'lucide-react';
 import { DIALECT_LABEL } from '../../shared/defaults';
 import { clampBpm, formatPosition } from '../../shared/timing';
 import type { Dialect } from '../../shared/types/phonology';
-import { useFlowStore, useProjectStore, useUiStore } from '../../state';
-import { Button, LiveEqualizer, SlidingPillTabs } from '../ui';
+import { useAuthStore, useFlowStore, useProjectStore, useUiStore } from '../../state';
+import { Button } from '../ui';
+import { ThemeRevealToggle } from './ThemeRevealToggle';
 
 const DIALECTS: Dialect[] = ['north', 'central', 'south'];
 
@@ -30,6 +34,7 @@ export function TopStudioBar() {
   const toggleRightPanel = useUiStore((s) => s.toggleRightPanel);
   const setMobileSidebarOpen = useUiStore((s) => s.setMobileSidebarOpen);
   const setMobileRightOpen = useUiStore((s) => s.setMobileRightOpen);
+  const setView = useUiStore((s) => s.setView);
   const showToast = useUiStore((s) => s.showToast);
 
   const transport = useFlowStore((s) => s.transport);
@@ -37,6 +42,10 @@ export function TopStudioBar() {
   const stop = useFlowStore((s) => s.stop);
   const setMetronome = useFlowStore((s) => s.setMetronome);
   const syncBeatGrid = useFlowStore((s) => s.syncBeatGrid);
+
+  const user = useAuthStore((s) => s.user);
+  const syncStatus = useAuthStore((s) => s.syncStatus);
+  const openAuthModal = useAuthStore((s) => s.openAuthModal);
 
   const currentDialect: Dialect = activeProject?.dialect ?? prefs.defaultDialect;
   const beatGrid = activeProject?.beatGrid ?? transport.beatGrid;
@@ -68,7 +77,7 @@ export function TopStudioBar() {
   };
 
   return (
-    <header className="relative z-20 flex h-12 shrink-0 items-center justify-between gap-3 border-b border-white/[0.07] bg-panel/90 px-3.5 backdrop-blur-md">
+    <header className="relative z-20 flex h-[52px] shrink-0 items-center justify-between gap-2 border-b border-line bg-panel/95 px-3 backdrop-blur-md">
       {/* Trái: Menu mobile + Brand + Tên bài */}
       <div className="flex min-w-0 items-center gap-2.5">
         <Button
@@ -82,17 +91,8 @@ export function TopStudioBar() {
         </Button>
 
         <div className="flex items-center gap-2">
-          <div
-            className={`flex h-7 w-7 items-center justify-center rounded-lg transition-colors duration-200 ${
-              transport.isPlaying
-                ? 'bg-beat/20 text-beat'
-                : 'bg-white/[0.06] text-ink'
-            }`}
-          >
-            <Disc3
-              className={`h-4 w-4 ${transport.isPlaying ? 'ux-spin-slow' : ''}`}
-              aria-hidden="true"
-            />
+          <div className="flex h-7 w-7 items-center justify-center rounded-lg border border-beat/35 bg-beat/15 text-beat">
+            <Disc3 className="h-4 w-4" aria-hidden="true" />
           </div>
           <span className="hidden text-sm font-bold tracking-tight text-ink sm:inline">
             Rhythm Studio
@@ -101,9 +101,9 @@ export function TopStudioBar() {
 
         {activeProject && (
           <div className="hidden min-w-0 items-center gap-2 sm:flex">
-            <span className="text-ink-3/60" aria-hidden="true">/</span>
+            <span className="h-4 w-px bg-line" aria-hidden="true" />
             <span
-              className="max-w-[140px] truncate text-xs font-medium text-ink-2 md:max-w-[210px]"
+              className="max-w-[130px] truncate rounded-md border border-line bg-elevated px-2 py-0.5 text-xs font-medium text-ink-2 md:max-w-[190px]"
               title={activeProject.title}
             >
               {activeProject.title}
@@ -112,116 +112,116 @@ export function TopStudioBar() {
         )}
       </div>
 
-      {/* Giữa: 1 viên thuốc Transport gọn gàng, không hộp lồng hộp */}
-      <div className="flex h-8 items-center gap-1 rounded-full border border-white/[0.08] bg-white/[0.03] px-1.5">
+      {/* Giữa: Hardware DAW Transport Console Well */}
+      <div className="studio-well flex items-center gap-1.5 rounded-xl px-2 py-1">
         <button
           type="button"
           onClick={() => void togglePlay()}
           aria-label={transport.isPlaying ? 'Tạm dừng' : 'Phát nhịp'}
-          className={`flex h-6 w-6 items-center justify-center rounded-full transition-all duration-150 active:scale-90 ${
+          className={`flex h-7 w-7 items-center justify-center rounded-lg transition-all duration-150 ${
             transport.isPlaying
-              ? 'bg-beat text-canvas'
-              : 'bg-white/[0.09] text-ink hover:bg-white/[0.16]'
+              ? 'bg-beat text-[#0A0D12] shadow-sm'
+              : 'border border-line bg-panel text-ink hover:border-beat/50 hover:text-beat'
           }`}
         >
           {transport.isPlaying ? (
-            <Pause className="h-3 w-3" aria-hidden="true" />
+            <Pause className="h-3.5 w-3.5" aria-hidden="true" />
           ) : (
-            <Play className="h-3 w-3 translate-x-[0.5px]" aria-hidden="true" />
+            <Play className="h-3.5 w-3.5" aria-hidden="true" />
           )}
         </button>
         <button
           type="button"
           onClick={stop}
           aria-label="Dừng về đầu"
-          className="flex h-6 w-6 items-center justify-center rounded-full text-ink-3 transition-colors hover:bg-white/[0.07] hover:text-ink"
+          className="flex h-7 w-7 items-center justify-center rounded-lg text-ink-2 transition-colors hover:bg-hover hover:text-ink"
         >
-          <Square className="h-2.5 w-2.5" aria-hidden="true" />
+          <Square className="h-3 w-3" aria-hidden="true" />
         </button>
 
-        <LiveEqualizer active={transport.isPlaying} />
+        <div className="mx-0.5 hidden h-4 w-px bg-line sm:block" aria-hidden="true" />
 
-        <div className="mx-0.5 hidden h-3.5 w-px bg-white/[0.08] sm:block" aria-hidden="true" />
-
-        {/* BPM phẳng */}
-        <div className="hidden items-center gap-0.5 font-mono text-xs tabular-nums sm:flex">
+        {/* BPM LCD Readout */}
+        <div className="hidden items-center gap-1 font-mono text-xs tabular-nums sm:flex">
           <button
             type="button"
             onClick={() => handleBpmStep(-1)}
             aria-label="Giảm 1 BPM"
-            className="flex h-5 w-5 items-center justify-center rounded-full text-ink-3 transition-colors hover:bg-white/[0.08] hover:text-ink"
+            className="flex h-6 w-5 items-center justify-center rounded text-ink-2 transition-colors hover:bg-hover hover:text-ink"
           >
             -
           </button>
-          <span className="min-w-[54px] text-center font-semibold text-ink">
-            {beatGrid.bpm}{' '}
-            <span className="text-[10px] font-medium tracking-wider text-ink-3">BPM</span>
-          </span>
+          <div className="flex min-w-[68px] items-baseline justify-center gap-1 rounded-md border border-line bg-panel px-2 py-0.5">
+            <span className="font-semibold text-beat">{beatGrid.bpm}</span>
+            <span className="text-[9px] font-semibold tracking-wider text-ink-3">BPM</span>
+          </div>
           <button
             type="button"
             onClick={() => handleBpmStep(1)}
             aria-label="Tăng 1 BPM"
-            className="flex h-5 w-5 items-center justify-center rounded-full text-ink-3 transition-colors hover:bg-white/[0.08] hover:text-ink"
+            className="flex h-6 w-5 items-center justify-center rounded text-ink-2 transition-colors hover:bg-hover hover:text-ink"
           >
             +
           </button>
         </div>
 
-        <div className="mx-0.5 hidden h-3.5 w-px bg-white/[0.08] md:block" aria-hidden="true" />
-
-        <span className="hidden px-1 font-mono text-[11px] font-medium text-ink-2 md:inline">
+        <span className="hidden rounded-md border border-line bg-panel px-1.5 py-0.5 font-mono text-[11px] font-medium text-ink-2 md:inline">
           {beatGrid.timeSignature.numerator}/{beatGrid.timeSignature.denominator}
         </span>
 
         <span
-          className="hidden min-w-[48px] px-1 text-center font-mono text-[11px] tabular-nums text-ink-3 lg:inline"
+          className="hidden min-w-[60px] rounded-md bg-panel px-1.5 py-0.5 text-center font-mono text-[11px] tabular-nums text-info lg:inline"
           title="Bar.Beat.Tick"
         >
           {formatPosition(transport.currentTick, beatGrid.timeSignature)}
         </span>
-
-        <div className="mx-0.5 hidden h-3.5 w-px bg-white/[0.08] md:block" aria-hidden="true" />
 
         <button
           type="button"
           onClick={() => setMetronome(!prefs.metronomeEnabled)}
           aria-label={prefs.metronomeEnabled ? 'Tắt máy đếm nhịp' : 'Bật máy đếm nhịp'}
           aria-pressed={prefs.metronomeEnabled}
-          className={`flex h-6 items-center gap-1 rounded-full px-2 text-[11px] font-medium transition-colors duration-150 ${
+          className={`flex h-7 items-center gap-1.5 rounded-lg px-2 text-[11px] font-semibold transition-all duration-150 ${
             prefs.metronomeEnabled
-              ? 'bg-beat/15 text-beat'
-              : 'text-ink-3 hover:bg-white/[0.06] hover:text-ink'
+              ? 'border border-beat/40 bg-beat/15 text-beat'
+              : 'text-ink-2 hover:bg-hover hover:text-ink'
           }`}
         >
           {prefs.metronomeEnabled ? (
-            <Volume2 className="h-3 w-3" aria-hidden="true" />
+            <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
           ) : (
-            <VolumeX className="h-3 w-3" aria-hidden="true" />
+            <VolumeX className="h-3.5 w-3.5" aria-hidden="true" />
           )}
           <span className="hidden xl:inline">Nhịp</span>
         </button>
       </div>
 
-      {/* Phải: Phương ngữ SlidingPillTabs + LED lưu + Lưu bản + Toggle Right Panel */}
-      <div className="flex items-center gap-2">
-        <SlidingPillTabs
+      {/* Phải: Phương ngữ + LED lưu + Nút lưu phiên bản + Sáng/Tối (#219) + Tài khoản + Toggle Right Panel */}
+      <div className="flex items-center gap-1.5">
+        <div
+          className="studio-tab-rail hidden xl:inline-flex"
           role="group"
-          ariaLabel="Chọn phương ngữ phát âm"
-          size="sm"
-          className="hidden h-8 rounded-full border-white/[0.08] bg-white/[0.03] px-1 lg:inline-flex"
-          pillClassName="rounded-full bg-white/[0.11] ring-0 shadow-none"
-          value={currentDialect}
-          onChange={handleDialectChange}
-          items={DIALECTS.map((d) => ({
-            id: d,
-            label: DIALECT_LABEL[d],
-            shortLabel: DIALECT_LABEL[d].replace('Miền ', ''),
-          }))}
-        />
+          aria-label="Chọn phương ngữ phát âm"
+        >
+          {DIALECTS.map((d) => (
+            <button
+              key={d}
+              type="button"
+              onClick={() => handleDialectChange(d)}
+              className={`rounded-md px-2 py-0.5 text-[11px] font-medium transition-all duration-150 ${
+                currentDialect === d
+                  ? 'border border-line bg-panel text-beat shadow-sm'
+                  : 'text-ink-3 hover:text-ink-2'
+              }`}
+            >
+              {DIALECT_LABEL[d].replace('Miền ', '')}
+            </button>
+          ))}
+        </div>
 
         {activeProject && (
           <span
-            className="hidden items-center gap-1.5 px-1 text-[11px] text-ink-3 xl:inline-flex"
+            className="hidden items-center gap-1.5 rounded-md border border-line bg-elevated px-2 py-1 text-[11px] text-ink-3 2xl:inline-flex"
             title="Lưu cục bộ trên thiết bị"
           >
             <span
@@ -239,16 +239,48 @@ export function TopStudioBar() {
         )}
 
         <Button
-          variant="ghost"
+          variant="secondary"
           size="sm"
           onClick={() => void handleQuickSnapshot()}
           disabled={!activeProject}
           title="Lưu nhanh một mốc phiên bản"
-          className="hidden h-8 rounded-full px-2.5 sm:inline-flex"
+          className="hidden md:inline-flex"
         >
           <History className="h-3.5 w-3.5" aria-hidden="true" />
-          <span className="hidden md:inline">Lưu bản</span>
+          <span className="hidden lg:inline">Lưu bản</span>
         </Button>
+
+        <ThemeRevealToggle />
+
+        {user ? (
+          <button
+            type="button"
+            onClick={() => setView('settings')}
+            aria-label={`Tài khoản ${user.displayName || user.email || 'đã đăng nhập'}`}
+            title={`Đang đồng bộ: ${user.email || 'Tài khoản'}`}
+            className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-ok/35 bg-ok/10 px-2.5 text-xs font-medium text-ink transition-colors hover:border-ok/60"
+          >
+            {syncStatus === 'syncing' ? (
+              <Cloud className="h-3.5 w-3.5 animate-pulse text-beat" aria-hidden="true" />
+            ) : (
+              <UserCheck className="h-3.5 w-3.5 text-ok" aria-hidden="true" />
+            )}
+            <span className="hidden max-w-[96px] truncate sm:inline">
+              {user.displayName || user.email?.split('@')[0] || 'Tài khoản'}
+            </span>
+          </button>
+        ) : (
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={() => openAuthModal('signin')}
+            aria-label="Đăng nhập tài khoản"
+            data-testid="open-auth-btn"
+          >
+            <LogIn className="h-3.5 w-3.5" aria-hidden="true" />
+            <span className="hidden sm:inline">Đăng nhập</span>
+          </Button>
+        )}
 
         <Button
           variant="ghost"

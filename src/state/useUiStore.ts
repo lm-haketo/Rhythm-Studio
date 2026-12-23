@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { DEFAULT_PREFS } from '../shared/defaults';
 import { uid } from '../shared/unicode';
-import type { AppView, RightPanelTab, UserPrefs } from '../shared/types/project';
+import type { AppView, RightPanelTab, ThemeMode, UserPrefs } from '../shared/types/project';
 import { loadPrefs, savePrefs } from '../storage/prefs';
 
 export interface ToastMessage {
@@ -34,6 +34,22 @@ function writeHashView(view: AppView): void {
   }
 }
 
+export function applyThemeToDom(theme: ThemeMode): void {
+  if (typeof document === 'undefined') return;
+  const root = document.documentElement;
+  root.setAttribute('data-theme', theme);
+  root.classList.toggle('dark', theme === 'dark');
+  root.style.colorScheme = theme;
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) {
+    meta.setAttribute('content', theme === 'dark' ? '#07080D' : '#F4F2EE');
+  }
+}
+
+type DocWithViewTransition = Document & {
+  startViewTransition?: (cb: () => void) => { ready: Promise<void> };
+};
+
 export interface UiState {
   activeView: AppView;
   prefs: UserPrefs;
@@ -47,6 +63,8 @@ export interface UiState {
   syncFromHash: () => void;
   updatePrefs: (partial: Partial<UserPrefs>) => void;
   resetPrefs: () => void;
+  setTheme: (theme: ThemeMode, origin?: { x: number; y: number }) => void;
+  toggleTheme: (origin?: { x: number; y: number }) => void;
   toggleSidebar: () => void;
   toggleRightPanel: () => void;
   setActiveRightTab: (tab: RightPanelTab) => void;
@@ -59,10 +77,12 @@ export interface UiState {
 }
 
 let toastTimer: ReturnType<typeof setTimeout> | null = null;
+const initialPrefs = loadPrefs();
+applyThemeToDom(initialPrefs.theme);
 
 export const useUiStore = create<UiState>((set, get) => ({
   activeView: readHashView(),
-  prefs: loadPrefs(),
+  prefs: initialPrefs,
   mobileSidebarOpen: false,
   mobileRightOpen: false,
   legalModalOpen: false,
@@ -81,13 +101,60 @@ export const useUiStore = create<UiState>((set, get) => ({
   updatePrefs(partial) {
     const next = { ...get().prefs, ...partial };
     savePrefs(next);
+    if (partial.theme) applyThemeToDom(partial.theme);
     set({ prefs: next });
   },
 
   resetPrefs() {
     const next = { ...DEFAULT_PREFS };
     savePrefs(next);
+    applyThemeToDom(next.theme);
     set({ prefs: next });
+  },
+
+  setTheme(theme, origin) {
+    if (get().prefs.theme === theme) return;
+    const commit = () => {
+      const next = { ...get().prefs, theme };
+      savePrefs(next);
+      applyThemeToDom(theme);
+      set({ prefs: next });
+    };
+
+    const doc = typeof document !== 'undefined' ? (document as DocWithViewTransition) : null;
+    const reduceMotion =
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
+    if (!doc?.startViewTransition || reduceMotion || !origin) {
+      commit();
+      return;
+    }
+
+    const x = origin.x;
+    const y = origin.y;
+    const maxR = Math.hypot(
+      Math.max(x, window.innerWidth - x),
+      Math.max(y, window.innerHeight - y),
+    );
+    const transition = doc.startViewTransition(commit);
+    void transition.ready.then(() => {
+      document.documentElement.animate(
+        {
+          clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${maxR}px at ${x}px ${y}px)`],
+        },
+        {
+          duration: 480,
+          easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+          pseudoElement: '::view-transition-new(root)',
+        },
+      );
+    });
+  },
+
+  toggleTheme(origin) {
+    const next: ThemeMode = get().prefs.theme === 'dark' ? 'light' : 'dark';
+    get().setTheme(next, origin);
   },
 
   toggleSidebar() {

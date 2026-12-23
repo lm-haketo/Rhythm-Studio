@@ -26,6 +26,7 @@ export function sanitizePrefs(raw: unknown): UserPrefs {
   const pick = <T extends string>(v: unknown, allowed: readonly T[], fb: T): T =>
     typeof v === 'string' && (allowed as readonly string[]).includes(v) ? (v as T) : fb;
   return {
+    theme: pick(r.theme, ['dark', 'light'] as const, d.theme),
     sidebarCollapsed: r.sidebarCollapsed === true,
     rightPanelCollapsed: r.rightPanelCollapsed === true,
     activeRightTab: pick(r.activeRightTab, ['rhyme-suggestions', 'word-analysis', 'rhyme-bank', 'contextual'] as const, d.activeRightTab),

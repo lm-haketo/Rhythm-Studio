@@ -1,20 +1,23 @@
-:root {
-  /* Surfaces (RGB triplets cho Tailwind opacity modifier — Lucian Warm Obsidian) */
-  --c-well: 6 7 11;          /* #06070B — recessed console well */
-  --c-canvas: 7 8 13;        /* #07080D — Lucian dark canvas */
-  --c-panel: 19 20 28;       /* #13141C — Lucian surface */
-  --c-elevated: 26 27 37;    /* #1A1B25 — Lucian surface-2 */
-  --c-hover: 37 38 50;       /* #252632 — Lucian surface-3 */
-  --c-line: 40 41 54;        /* #282936 — hairline */
+/* ==========================================================================
+   Rhythm Studio — Lucian Dual Theme Tokens (Dark Obsidian & Light Warm Paper)
+   ========================================================================== */
 
-  /* Typography (Lucian Warm Ivory Paper — WCAG AA >= 4.5:1) */
-  --c-ink: 244 240 232;      /* #F4F0E8 */
-  --c-ink-2: 180 176 168;    /* #B4B0A8 */
-  --c-ink-3: 132 129 124;    /* #84817C */
+:root,
+[data-theme='dark'] {
+  color-scheme: dark;
 
-  /* Motion & Layout metrics */
-  --ux-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --ux-spring: cubic-bezier(0.34, 1.45, 0.64, 1);
+  /* Surfaces (RGB triplets cho Tailwind opacity modifier) */
+  --c-canvas: 7 8 13;        /* #07080D — Lucian obsidian canvas */
+  --c-well: 11 12 18;        /* #0B0C12 — recessed hardware well */
+  --c-panel: 19 20 28;       /* #13141C — primary shell surface */
+  --c-elevated: 26 27 37;    /* #1A1B25 — raised card / active pill */
+  --c-hover: 37 38 50;       /* #252632 — interactive hover */
+  --c-line: 42 43 56;        /* #2A2B38 — crisp structural border */
+
+  /* Typography (WCAG AA >= 4.5:1) */
+  --c-ink: 244 240 232;      /* #F4F0E8 — warm alabaster ink */
+  --c-ink-2: 180 176 168;    /* #B4B0A8 — warm secondary ink */
+  --c-ink-3: 138 135 129;    /* #8A8781 — muted metadata (>= 4.6:1 on panel) */
 
   /* Beat & Semantic Accents */
   --c-beat: 245 158 11;      /* #F59E0B Warm Amber */
@@ -23,7 +26,17 @@
   --c-danger: 239 68 68;     /* #EF4444 Crimson */
   --c-info: 56 189 248;      /* #38BDF8 Electric Sky */
 
-  /* 8 Rhyme-Scheme Color Slots (WCAG AA trên nền tối) */
+  /* Surface depth & glass helpers */
+  --surface-rim: rgba(255, 255, 255, 0.06);
+  --surface-rim-hover: rgba(255, 255, 255, 0.11);
+  --surface-shadow: 0 10px 28px -16px rgba(0, 0, 0, 0.85);
+  --surface-shadow-hover: 0 14px 32px -14px rgba(0, 0, 0, 0.92);
+  --well-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.55);
+  --glass-bg: rgba(19, 20, 28, 0.88);
+  --glass-border: rgba(255, 255, 255, 0.09);
+  --scrim-bg: rgba(4, 5, 8, 0.78);
+
+  /* 8 Rhyme-Scheme Color Slots (Dark) */
   --rhyme-0: #38bdf8;
   --rhyme-1: #f472b6;
   --rhyme-2: #a78bfa;
@@ -33,7 +46,7 @@
   --rhyme-6: #2dd4bf;
   --rhyme-7: #c084fc;
 
-  /* 7 Adlib Category Tokens */
+  /* 7 Adlib Category Tokens (Dark) */
   --adlib-hype: #f59e0b;
   --adlib-echo: #38bdf8;
   --adlib-response: #a78bfa;
@@ -48,4 +61,57 @@
   --sidebar-w: 236px;
   --sidebar-rail-w: 60px;
   --rightpanel-w: 356px;
+}
+
+[data-theme='light'] {
+  color-scheme: light;
+
+  /* Lucian Warm Paper Editorial Light Mode */
+  --c-canvas: 244 242 238;   /* #F4F2EE — warm archival paper */
+  --c-well: 234 231 225;     /* #EAE7E1 — recessed paper well */
+  --c-panel: 255 255 255;    /* #FFFFFF — crisp studio sheet */
+  --c-elevated: 248 246 242; /* #F8F6F2 — raised paper card */
+  --c-hover: 234 231 225;    /* #EAE7E1 — tactile hover */
+  --c-line: 222 218 211;     /* #DEDAD3 — hairline ink border */
+
+  /* Typography (WCAG AA >= 4.5:1 on white/paper) */
+  --c-ink: 22 21 27;         /* #16151B — rich editorial charcoal */
+  --c-ink-2: 87 83 95;       /* #57535F — secondary graphite */
+  --c-ink-3: 112 108 122;    /* #706C7A — muted (~5.1:1 on white) */
+
+  /* Beat & Semantic Accents (tuned for high contrast on paper) */
+  --c-beat: 217 119 6;       /* #D97706 — rich amber */
+  --c-ok: 5 150 105;         /* #059669 — deep emerald */
+  --c-warn: 234 88 12;       /* #EA580C — burnt orange */
+  --c-danger: 220 38 38;     /* #DC2626 — editorial crimson */
+  --c-info: 2 132 199;       /* #0284C7 — crisp cobalt sky */
+
+  /* Surface depth & glass helpers */
+  --surface-rim: rgba(255, 255, 255, 0.9);
+  --surface-rim-hover: rgba(255, 255, 255, 1);
+  --surface-shadow: 0 6px 20px -12px rgba(22, 21, 27, 0.14), 0 1px 2px rgba(22, 21, 27, 0.06);
+  --surface-shadow-hover: 0 12px 26px -12px rgba(22, 21, 27, 0.2), 0 2px 4px rgba(22, 21, 27, 0.08);
+  --well-shadow: inset 0 1px 3px rgba(22, 21, 27, 0.08);
+  --glass-bg: rgba(255, 255, 255, 0.9);
+  --glass-border: rgba(22, 21, 27, 0.1);
+  --scrim-bg: rgba(22, 21, 27, 0.45);
+
+  /* 8 Rhyme-Scheme Color Slots (Light — saturated & legible on paper) */
+  --rhyme-0: #0284c7;
+  --rhyme-1: #db2777;
+  --rhyme-2: #7c3aed;
+  --rhyme-3: #059669;
+  --rhyme-4: #d97706;
+  --rhyme-5: #e11d48;
+  --rhyme-6: #0d9488;
+  --rhyme-7: #9333ea;
+
+  /* 7 Adlib Category Tokens (Light) */
+  --adlib-hype: #d97706;
+  --adlib-echo: #0284c7;
+  --adlib-response: #7c3aed;
+  --adlib-emphasis: #e11d48;
+  --adlib-background: #475569;
+  --adlib-atmospheric: #0d9488;
+  --adlib-breath-pause: #64748b;
 }

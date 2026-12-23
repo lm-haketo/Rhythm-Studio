@@ -18,7 +18,7 @@ export function LegalModal() {
       subtitle={`Rhythm Studio · Phiên bản tài liệu ${LEGAL_VERSION} · Chạy 100% cục bộ`}
       maxWidthClass="max-w-2xl"
     >
-      <div className="mb-4 flex flex-wrap gap-1.5 border-b border-white/[0.08] pb-3">
+      <div className="mb-4 flex flex-wrap gap-1.5 border-b border-line pb-3">
         <div className="studio-tab-rail">
           <button
             type="button"
@@ -39,7 +39,7 @@ export function LegalModal() {
 
       <div className="space-y-4 text-sm leading-relaxed text-ink-2">
         {sections.map((sec) => (
-          <section key={sec.id} className="rounded-xl border border-white/[0.06] bg-canvas/50 p-3.5">
+          <section key={sec.id} className="studio-well rounded-xl p-3.5">
             <h3 className="text-sm font-semibold text-ink">{sec.title}</h3>
             {sec.paragraphs.map((p, idx) => (
               <p key={idx} className="mt-1.5 text-xs leading-relaxed text-ink-2">

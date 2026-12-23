@@ -52,7 +52,7 @@ function SidebarContent({
     <div className="flex h-full flex-col justify-between bg-panel/95">
       <div className="p-2.5">
         {showClose && (
-          <div className="mb-3 flex items-center justify-between border-b border-white/[0.07] px-2 pb-2.5">
+          <div className="mb-3 flex items-center justify-between border-b border-line px-2 pb-2.5">
             <span className="text-sm font-bold tracking-tight text-ink">Rhythm Studio</span>
             <Button variant="ghost" size="icon" aria-label="Đóng menu" onClick={onClose}>
               <X className="h-4 w-4" aria-hidden="true" />
@@ -72,7 +72,7 @@ function SidebarContent({
             return (
               <div key={item.id}>
                 {isSystemFirst && (
-                  <div className="my-2.5 border-t border-white/[0.07]" aria-hidden="true" />
+                  <div className="my-2.5 border-t border-line" aria-hidden="true" />
                 )}
                 <button
                   type="button"
@@ -81,8 +81,8 @@ function SidebarContent({
                   aria-current={active ? 'page' : undefined}
                   className={`group relative flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-sm font-medium transition-all duration-150 ${
                     active
-                      ? 'border border-white/10 bg-elevated text-ink shadow-[inset_0_1px_0_rgba(255,255,255,0.05)]'
-                      : 'border border-transparent text-ink-2 hover:bg-white/[0.05] hover:text-ink'
+                      ? 'border border-line bg-elevated text-ink shadow-sm'
+                      : 'border border-transparent text-ink-2 hover:bg-hover hover:text-ink'
                   } ${collapsed ? 'justify-center px-0' : ''}`}
                 >
                   {active && !collapsed && (
@@ -105,17 +105,17 @@ function SidebarContent({
         </nav>
       </div>
 
-      <div className="border-t border-white/[0.07] p-2.5">
+      <div className="border-t border-line p-2.5">
         <button
           type="button"
           onClick={() => openLegalModal('privacy')}
-          title="Quyền riêng tư & Pháp lý (100% cục bộ)"
-          className={`flex w-full items-center gap-2 rounded-xl border border-ok/20 bg-ok/[0.06] px-2.5 py-2 text-xs font-medium text-ink-2 transition-colors hover:border-ok/40 hover:bg-ok/10 hover:text-ink ${
+          title="Quyền riêng tư & Pháp lý"
+          className={`flex w-full items-center gap-2 rounded-xl border border-ok/25 bg-ok/10 px-2.5 py-2 text-xs font-medium text-ink-2 transition-colors hover:border-ok/45 hover:text-ink ${
             collapsed ? 'justify-center px-0' : ''
           }`}
         >
           <ShieldCheck className="h-4 w-4 shrink-0 text-ok" aria-hidden="true" />
-          {!collapsed && <span className="truncate">100% Cục bộ · Pháp lý</span>}
+          {!collapsed && <span className="truncate">Quyền riêng tư · Pháp lý</span>}
         </button>
 
         {onToggleCollapse && (
@@ -123,7 +123,7 @@ function SidebarContent({
             type="button"
             onClick={onToggleCollapse}
             aria-label={collapsed ? 'Mở rộng thanh bên trái' : 'Thu gọn thanh bên trái'}
-            className="mt-1.5 hidden w-full items-center justify-center gap-1.5 rounded-lg py-1.5 text-xs text-ink-3 transition-colors hover:bg-white/[0.05] hover:text-ink-2 lg:flex"
+            className="mt-1.5 hidden w-full items-center justify-center gap-1.5 rounded-lg py-1.5 text-xs text-ink-3 transition-colors hover:bg-hover hover:text-ink-2 lg:flex"
           >
             {collapsed ? (
               <ChevronRight className="h-4 w-4" aria-hidden="true" />
@@ -149,7 +149,7 @@ export function LeftSidebar() {
     <>
       {/* Desktop / Tablet Sidebar */}
       <aside
-        className={`hidden shrink-0 border-r border-white/[0.07] transition-[width] duration-150 md:block ${
+        className={`hidden shrink-0 border-r border-line transition-[width] duration-150 md:block ${
           collapsed ? 'w-[60px]' : 'w-[60px] lg:w-[236px]'
         }`}
       >
@@ -174,7 +174,7 @@ export function LeftSidebar() {
             if (e.target === e.currentTarget) setMobileOpen(false);
           }}
         >
-          <div className="h-full w-64 border-r border-white/10 shadow-studio">
+          <div className="h-full w-64 border-r border-line shadow-studio">
             <SidebarContent
               collapsed={false}
               onSelect={setView}

@@ -1,19 +1,25 @@
 import { expect, test } from '@playwright/test';
 
-const ALLOWED_ORIGINS = ['http://127.0.0.1:4173', 'http://localhost:4173'];
+const ALLOWED_ORIGINS = [
+  'http://127.0.0.1:4173',
+  'http://localhost:4173',
+  'https://identitytoolkit.googleapis.com',
+  'https://securetoken.googleapis.com',
+  'https://firestore.googleapis.com',
+];
 
-test.describe('Rhythm Studio — E2E, Security, Privacy, A11y & Responsive', () => {
-  test('luồng người dùng đầy đủ: 0 outbound request, tạo dự án, chống XSS, điều hướng, pháp lý, reload persistence', async ({
+test.describe('Rhythm Studio — E2E, Light/Dark Theme, Auth Modal, Security & Responsive', () => {
+  test('luồng khách (local-first): tạo dự án, chống XSS, điều hướng, pháp lý, reload persistence & 0 CDN/tracker request', async ({
     page,
   }) => {
-    const externalRequests: string[] = [];
+    const unauthorizedRequests: string[] = [];
     const pageErrors: string[] = [];
 
     page.on('request', (req) => {
       const url = req.url();
       if (url.startsWith('data:') || url.startsWith('blob:')) return;
       if (!ALLOWED_ORIGINS.some((origin) => url.startsWith(origin))) {
-        externalRequests.push(url);
+        unauthorizedRequests.push(url);
       }
     });
     page.on('pageerror', (err) => pageErrors.push(err.message));
@@ -65,12 +71,81 @@ test.describe('Rhythm Studio — E2E, Security, Privacy, A11y & Responsive', () 
     await nav.getByRole('button', { name: 'Dự án của tôi' }).click();
     await expect(page.locator('main').first()).toContainText('Đêm Sài Gòn');
 
-    // 5. Xác nhận 0 outbound request & 0 lỗi runtime JS
-    expect(externalRequests, `Phát hiện request ra ngoài: ${externalRequests.join(', ')}`).toEqual([]);
+    // 5. Xác nhận 0 request trái phép (CDN/font ngoài/tracker) & 0 lỗi runtime JS
+    expect(unauthorizedRequests, `Phát hiện request ngoài danh sách cho phép: ${unauthorizedRequests.join(', ')}`).toEqual([]);
     expect(pageErrors, `Phát hiện pageerror: ${pageErrors.join(' | ')}`).toEqual([]);
   });
 
-  test('kiểm tra Responsive (Desktop 1440, Tablet 768, Mobile 390) không vỡ layout ngang', async ({
+  test('chuyển đổi Sáng/Tối (#219), giữ nguyên sau reload & mở Auth Modal (#403/#404/#405)', async ({
+    page,
+  }) => {
+    const pageErrors: string[] = [];
+    page.on('pageerror', (err) => pageErrors.push(err.message));
+
+    await page.goto('/');
+
+    // 1. Mặc định dark -> chuyển sang light -> reload giữ nguyên light -> chuyển lại dark
+    const html = page.locator('html');
+    await expect(html).toHaveAttribute('data-theme', 'dark');
+
+    const themeToggle = page.getByTestId('theme-toggle');
+    await themeToggle.click();
+    await expect(html).toHaveAttribute('data-theme', 'light');
+
+    await page.reload();
+    await expect(html).toHaveAttribute('data-theme', 'light');
+
+    await page.getByTestId('theme-toggle').click();
+    await expect(html).toHaveAttribute('data-theme', 'dark');
+
+    // 2. Mở Auth Modal (#403 Đăng nhập)
+    await page.getByTestId('open-auth-btn').click();
+    const authDialog = page.getByRole('dialog', { name: 'Đăng nhập' });
+    await expect(authDialog).toBeVisible();
+
+    // Kiểm tra nút hiện/ẩn mật khẩu & validation email lỗi
+    const pwdInput = authDialog.locator('input[type="password"]');
+    await pwdInput.fill('Secret123');
+    await authDialog.getByRole('button', { name: 'Hiện mật khẩu' }).click();
+    await expect(authDialog.locator('input[type="text"]').last()).toHaveValue('Secret123');
+    await authDialog.getByRole('button', { name: 'Ẩn mật khẩu' }).click();
+
+    await authDialog.locator('input[type="email"]').fill('khong-hop-le');
+    await authDialog.locator('button[type="submit"]').click();
+    await expect(authDialog.getByRole('alert')).toContainText(/email hợp lệ/i);
+
+    // 3. Chuyển sang Đăng ký (#404 — password strength 4/4 + consent checkbox 91/2025/QH15)
+    await authDialog.getByRole('button', { name: 'Tạo tài khoản' }).click();
+    const signUpDialog = page.getByRole('dialog', { name: 'Tạo tài khoản' });
+    await expect(signUpDialog).toBeVisible();
+
+    const submitSignUp = signUpDialog.locator('button[type="submit"]');
+    await expect(submitSignUp).toBeDisabled();
+
+    await signUpDialog.locator('input[type="email"]').fill('artist@rhythm.vn');
+    await signUpDialog.locator('input[type="password"]').fill('RapStudio2026!');
+    await expect(signUpDialog.getByLabel('Độ mạnh mật khẩu 4 trên 4')).toBeVisible();
+    // Vẫn bị khóa khi chưa tick checkbox đồng ý
+    await expect(submitSignUp).toBeDisabled();
+
+    await signUpDialog.locator('input[type="checkbox"]').check();
+    await expect(submitSignUp).toBeEnabled();
+
+    // 4. Chuyển sang Quên mật khẩu (#405)
+    await signUpDialog.getByRole('button', { name: 'Quay lại đăng nhập' }).click();
+    await page.getByRole('dialog', { name: 'Đăng nhập' }).getByRole('button', { name: /Quên mật khẩu/i }).click();
+    const resetDialog = page.getByRole('dialog', { name: 'Khôi phục mật khẩu' });
+    await expect(resetDialog).toBeVisible();
+    await expect(resetDialog).toContainText(/không tiết lộ trạng thái đăng ký/i);
+
+    // Đóng modal an toàn
+    await resetDialog.getByRole('button', { name: /Đóng/i }).click();
+    await expect(resetDialog).toBeHidden();
+
+    expect(pageErrors, `Phát hiện pageerror: ${pageErrors.join(' | ')}`).toEqual([]);
+  });
+
+  test('kiểm tra Responsive (Desktop 1440, Tablet 768, Mobile 390) không vỡ layout ngang ở cả Sáng & Tối', async ({
     page,
   }) => {
     const viewports = [
@@ -79,15 +154,23 @@ test.describe('Rhythm Studio — E2E, Security, Privacy, A11y & Responsive', () 
       { name: 'mobile', width: 390, height: 844 },
     ];
 
-    for (const vp of viewports) {
-      await page.setViewportSize({ width: vp.width, height: vp.height });
+    for (const theme of ['dark', 'light'] as const) {
       await page.goto('/');
-      await page.waitForTimeout(150);
+      const current = await page.locator('html').getAttribute('data-theme');
+      if (current !== theme) {
+        await page.getByTestId('theme-toggle').click();
+        await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+      }
 
-      const overflow = await page.evaluate(
-        () => document.documentElement.scrollWidth - window.innerWidth,
-      );
-      expect(overflow, `Horizontal overflow on ${vp.name}: ${overflow}px`).toBeLessThanOrEqual(2);
+      for (const vp of viewports) {
+        await page.setViewportSize({ width: vp.width, height: vp.height });
+        await page.waitForTimeout(120);
+
+        const overflow = await page.evaluate(
+          () => document.documentElement.scrollWidth - window.innerWidth,
+        );
+        expect(overflow, `Horizontal overflow on ${theme}/${vp.name}: ${overflow}px`).toBeLessThanOrEqual(2);
+      }
     }
   });
 });

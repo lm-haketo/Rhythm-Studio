@@ -17,7 +17,7 @@ export function MobileNav() {
   return (
     <nav
       aria-label="Điều hướng nhanh trên di động"
-      className="flex h-[58px] shrink-0 items-center justify-around border-t border-white/[0.08] bg-panel/95 px-1 backdrop-blur-md md:hidden"
+      className="flex h-[58px] shrink-0 items-center justify-around border-t border-line bg-panel/95 px-1 backdrop-blur-md md:hidden"
       style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
     >
       {ITEMS.map((item) => {

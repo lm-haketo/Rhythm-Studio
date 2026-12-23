@@ -1,22 +1,23 @@
 <!doctype html>
-<html lang="vi" class="dark">
+<html lang="vi" data-theme="dark" class="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="color-scheme" content="dark" />
-    <meta name="theme-color" content="#0B0D11" />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="theme-color" content="#07080D" />
     <meta name="referrer" content="no-referrer" />
     <!--CSP-->
+    <script src="./theme-init.js"></script>
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
     <title>Rhythm Studio — Phòng Sáng Tác Rap Tiếng Việt</title>
     <meta
       name="description"
-      content="Rhythm Studio: phòng sáng tác rap tiếng Việt chạy hoàn toàn trên trình duyệt. Tìm vần, thử flow theo beat, đặt adlib, kể chuyện bằng lời — dữ liệu không rời khỏi máy bạn."
+      content="Rhythm Studio: phòng sáng tác rap tiếng Việt. Tìm vần chuẩn ngữ âm 3 miền, thử flow theo beat, đặt adlib, kể chuyện bằng lời — chế độ Khách cục bộ hoặc đồng bộ đám mây tùy chọn."
     />
   </head>
   <body>
     <div id="root"></div>
-    <noscript>Rhythm Studio cần JavaScript để chạy. Mọi dữ liệu được xử lý trên máy của bạn.</noscript>
+    <noscript>Rhythm Studio cần JavaScript để chạy.</noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

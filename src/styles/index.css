@@ -21,9 +21,19 @@
   }
 
   body {
-    @apply bg-canvas text-ink font-sans antialiased selection:bg-ink/20 selection:text-ink;
+    @apply bg-canvas text-ink font-sans antialiased selection:bg-beat/25 selection:text-ink;
     font-weight: 400;
     text-rendering: optimizeLegibility;
+    background-image:
+      radial-gradient(60% 40% at 15% 0%, rgb(var(--c-beat) / 0.055), transparent 70%),
+      radial-gradient(50% 35% at 88% 4%, rgb(var(--c-info) / 0.04), transparent 68%);
+    background-attachment: fixed;
+  }
+
+  [data-theme='light'] body {
+    background-image:
+      radial-gradient(60% 40% at 15% 0%, rgb(var(--c-beat) / 0.06), transparent 72%),
+      radial-gradient(50% 35% at 88% 4%, rgb(var(--c-info) / 0.045), transparent 70%);
   }
 
   :focus-visible {
@@ -32,32 +42,56 @@
   }
 }
 
+/* ==========================================================================
+   Lucian #219 — Circular-Reveal Theme View Transition
+   ========================================================================== */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+  z-index: 1;
+}
+
+::view-transition-new(root) {
+  z-index: 9999;
+}
+
+/* ==========================================================================
+   Studio Surface & Control Primitives (Dual-Theme Safe)
+   ========================================================================== */
 @layer components {
-  /* Recessed DAW console well (transport, timeline, command search) */
   .studio-well {
     background: rgb(var(--c-well));
-    border: 1px solid rgb(255 255 255 / 0.07);
-    box-shadow: inset 0 2px 6px rgb(0 0 0 / 0.55);
+    border: 1px solid rgb(var(--c-line));
+    box-shadow: var(--well-shadow);
   }
 
-  /* Elevated surface with subtle hairline */
   .studio-card {
     background: rgb(var(--c-panel));
-    border: 1px solid rgb(255 255 255 / 0.07);
+    border: 1px solid rgb(var(--c-line));
+    box-shadow: inset 0 1px 0 var(--surface-rim), var(--surface-shadow);
   }
 
   .studio-card-interactive {
     background: rgb(var(--c-panel));
-    border: 1px solid rgb(255 255 255 / 0.07);
+    border: 1px solid rgb(var(--c-line));
+    box-shadow: inset 0 1px 0 var(--surface-rim), var(--surface-shadow);
     transition:
-      border-color 150ms var(--ux-ease, cubic-bezier(0.2, 0.8, 0.2, 1)),
-      background-color 150ms var(--ux-ease, cubic-bezier(0.2, 0.8, 0.2, 1)),
-      transform 150ms var(--ux-ease, cubic-bezier(0.2, 0.8, 0.2, 1));
+      border-color 150ms var(--ease-studio),
+      box-shadow 180ms var(--ease-studio),
+      background-color 150ms var(--ease-studio),
+      transform 150ms var(--ease-studio);
   }
 
   .studio-card-interactive:hover {
-    border-color: rgb(255 255 255 / 0.16);
-    background: rgb(var(--c-elevated));
+    border-color: rgb(var(--c-beat) / 0.55);
+    box-shadow:
+      inset 0 1px 0 var(--surface-rim-hover),
+      var(--surface-shadow-hover),
+      0 0 0 1px rgb(var(--c-beat) / 0.14);
     transform: translateY(-1px);
   }
 
@@ -65,36 +99,30 @@
     transform: translateY(0);
   }
 
-  /* Frosted dark glass for modals, popovers, sticky headers */
   .studio-glass {
-    background: rgb(var(--c-panel) / 0.86);
+    background: var(--glass-bg);
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
-    border: 1px solid rgb(255 255 255 / 0.1);
-    box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.08),
-      0 20px 50px -16px rgb(0 0 0 / 0.85);
+    border: 1px solid var(--glass-border);
+    box-shadow: inset 0 1px 0 var(--surface-rim), var(--surface-shadow-hover);
   }
 
-  /* Monospace LCD hardware readout */
   .studio-readout {
     @apply font-mono tabular-nums;
     background: rgb(var(--c-well));
-    border: 1px solid rgb(255 255 255 / 0.08);
-    box-shadow: inset 0 1px 4px rgb(0 0 0 / 0.65);
+    border: 1px solid rgb(var(--c-line));
+    box-shadow: var(--well-shadow);
   }
 
-  /* Crisp uppercase hardware console label */
   .studio-label {
     @apply text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-3;
   }
 
-  /* Segmented switch rail */
   .studio-tab-rail {
     @apply inline-flex items-center gap-1 rounded-lg p-1;
     background: rgb(var(--c-well));
-    border: 1px solid rgb(255 255 255 / 0.07);
-    box-shadow: inset 0 1px 3px rgb(0 0 0 / 0.5);
+    border: 1px solid rgb(var(--c-line));
+    box-shadow: var(--well-shadow);
   }
 
   .studio-tab {
@@ -102,25 +130,21 @@
   }
 
   .studio-tab-active {
-    @apply rounded-md bg-elevated px-2.5 py-1 text-xs font-semibold text-beat;
-    box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.09),
-      0 1px 3px rgb(0 0 0 / 0.45);
+    @apply rounded-md bg-panel px-2.5 py-1 text-xs font-semibold text-beat;
+    border: 1px solid rgb(var(--c-line));
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
   }
 
-  /* Hardware LED indicator */
   .studio-led {
     @apply inline-block h-1.5 w-1.5 shrink-0 rounded-full;
     box-shadow: 0 0 8px currentColor;
   }
 
-  /* Tactile keyboard shortcut cap */
   .studio-kbd {
     @apply inline-flex items-center justify-center rounded border border-line bg-elevated px-1.5 py-0.5 font-mono text-[10px] font-medium text-ink-2;
-    box-shadow: inset 0 -1px 0 rgb(0 0 0 / 0.45);
+    box-shadow: inset 0 -1px 0 rgb(var(--c-line));
   }
 
-  /* Unified recessed input / select */
   .studio-input {
     @apply w-full rounded-lg px-3 py-2 text-sm text-ink placeholder:text-ink-3 transition-colors;
     background: rgb(var(--c-well));
@@ -128,129 +152,199 @@
   }
 
   .studio-input:hover {
-    border-color: rgb(var(--c-ink-3) / 0.65);
+    border-color: rgb(var(--c-ink-3) / 0.7);
   }
 
   .studio-input:focus {
     outline: none;
-    border-color: rgb(var(--c-beat) / 0.85);
+    border-color: rgb(var(--c-beat) / 0.9);
     box-shadow: 0 0 0 3px rgb(var(--c-beat) / 0.16);
   }
-}
 
-/* ==========================================================================
-   Lucian UX/UI Prompt Motion Elements (#002 Magnetic Arrow, #237 Mask Reveal)
-   ========================================================================== */
+  /* ========================================================================
+     Lucian #403 / #404 / #405 — Auth Floating-Label, Error Shake & Strength
+     ======================================================================== */
+  .u403-f {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .u403-f input {
+    width: 100%;
+    padding: 20px 38px 8px 12px;
+    font-size: 14px;
+    color: rgb(var(--c-ink));
+    background: rgb(var(--c-well));
+    border: 1px solid rgb(var(--c-line));
+    border-radius: 10px;
+    outline: none;
+    transition: border-color 180ms var(--ease-studio), box-shadow 180ms var(--ease-studio);
+  }
+
+  .u403-f input:focus {
+    border-color: rgb(var(--c-beat));
+    box-shadow: 0 0 0 3px rgb(var(--c-beat) / 0.15);
+  }
+
+  .u403-f label {
+    position: absolute;
+    left: 12px;
+    top: 14px;
+    font-size: 13px;
+    color: rgb(var(--c-ink-3));
+    pointer-events: none;
+    transform-origin: left top;
+    transition: transform 160ms var(--ease-studio), color 160ms var(--ease-studio);
+  }
+
+  .u403-f input:focus + label,
+  .u403-f input:not(:placeholder-shown) + label {
+    transform: translateY(-9px) scale(0.78);
+    color: rgb(var(--c-beat));
+  }
+
+  .u403-f[data-error='true'] input {
+    border-color: rgb(var(--c-danger));
+    box-shadow: 0 0 0 3px rgb(var(--c-danger) / 0.14);
+  }
+
+  .u403-f[data-error='true'] label {
+    color: rgb(var(--c-danger));
+  }
+
+  .u403-f::after {
+    content: '';
+    position: absolute;
+    left: 10px;
+    right: 10px;
+    bottom: 0;
+    height: 2px;
+    border-radius: 2px;
+    background: rgb(var(--c-danger));
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 240ms var(--ease-studio);
+  }
+
+  .u403-f[data-error='true']::after {
+    transform: scaleX(1);
+  }
+
+  .u403-shake {
+    animation: u403-shake-kf 340ms var(--ease-studio);
+  }
+
+  .u404-bar {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    height: 4px;
+  }
+
+  .u404-bar > span {
+    border-radius: 999px;
+    background: rgb(var(--c-line));
+    transition: background-color 220ms var(--ease-studio), transform 220ms var(--ease-studio);
+  }
+
+  /* Lucian #002 — Magnetic Arrow CTA Button (Dual-theme) */
+  .u002-btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    height: 44px;
+    padding: 0 20px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    overflow: hidden;
+    background: rgb(var(--c-ink));
+    color: rgb(var(--c-canvas));
+    border: 1px solid rgb(var(--c-ink));
+    transition: color 220ms var(--ease-studio), border-color 220ms var(--ease-studio);
+  }
+
+  .u002-btn > span {
+    position: relative;
+    z-index: 1;
+  }
+
+  .u002-fill {
+    position: absolute;
+    inset: 0;
+    z-index: 0 !important;
+    background: rgb(var(--c-beat));
+    transform: translateY(100%);
+    transition: transform 280ms var(--ease-studio);
+  }
+
+  .u002-btn:hover {
+    color: #0a0d12;
+    border-color: rgb(var(--c-beat));
+  }
+
+  .u002-btn:hover .u002-fill {
+    transform: translateY(0%);
+  }
+
+  .u002-arrow {
+    display: inline-flex;
+    transition: transform 220ms var(--ease-studio);
+  }
+
+  .u002-btn:hover .u002-arrow {
+    transform: translateX(3px);
+  }
+
+  /* Lucian #237 — Mask Reveal Headline */
+  .u237-ln {
+    display: inline-block;
+    overflow: hidden;
+    vertical-align: bottom;
+  }
+
+  .u237-in {
+    display: inline-block;
+    animation: u237-reveal 560ms var(--ease-studio) both;
+  }
+}
 
 @keyframes u237-reveal {
   from {
-    transform: translateY(108%) rotate(3deg);
+    opacity: 0;
+    transform: translateY(85%);
   }
   to {
-    transform: translateY(0) rotate(0deg);
+    opacity: 1;
+    transform: translateY(0%);
   }
 }
 
-@keyframes ux-eq-bar {
+@keyframes u403-shake-kf {
   0%,
   100% {
-    transform: scaleY(0.28);
+    transform: translateX(0);
   }
-  50% {
-    transform: scaleY(1);
+  20% {
+    transform: translateX(-6px);
   }
-}
-
-@keyframes ux-spin-slow {
-  from {
-    transform: rotate(0deg);
+  40% {
+    transform: translateX(6px);
   }
-  to {
-    transform: rotate(360deg);
+  60% {
+    transform: translateX(-4px);
   }
-}
-
-.u237-ln {
-  display: block;
-  overflow: hidden;
-  padding-bottom: 0.08em;
-}
-
-.u237-in {
-  display: inline-block;
-  transform-origin: 0 100%;
-  animation: u237-reveal 0.85s cubic-bezier(0.2, 0.9, 0.2, 1) both;
-}
-
-.u002-btn {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: 12px;
-  height: 44px;
-  padding: 0 8px 0 20px;
-  border: 0;
-  border-radius: 999px;
-  background: rgb(var(--c-ink));
-  color: rgb(var(--c-canvas));
-  font-size: 13.5px;
-  font-weight: 600;
-  letter-spacing: -0.015em;
-  overflow: hidden;
-  isolation: isolate;
-  box-shadow: 0 16px 32px -18px rgba(0, 0, 0, 0.75);
-  transition:
-    transform 0.55s var(--ux-spring, cubic-bezier(0.34, 1.45, 0.64, 1)),
-    box-shadow 0.45s var(--ux-ease, cubic-bezier(0.2, 0.8, 0.2, 1));
-}
-
-.u002-btn:active {
-  transform: scale(0.96);
-}
-
-.u002-fill {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: rgb(var(--c-beat));
-  clip-path: circle(14px at calc(100% - 22px) 50%);
-  transition: clip-path 0.65s var(--ux-ease, cubic-bezier(0.2, 0.8, 0.2, 1));
-}
-
-.u002-btn:hover .u002-fill,
-.u002-btn:focus-visible .u002-fill {
-  clip-path: circle(160% at calc(100% - 22px) 50%);
-}
-
-.u002-arrow {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 28px;
-  height: 28px;
-  border-radius: 999px;
-  color: rgb(var(--c-canvas));
-  transition: transform 0.5s var(--ux-spring, cubic-bezier(0.34, 1.45, 0.64, 1));
-}
-
-.u002-btn:hover .u002-arrow {
-  transform: translateX(2px);
-}
-
-.ux-eq-bar {
-  transform-origin: bottom;
-  animation: ux-eq-bar 0.72s ease-in-out infinite;
-}
-
-.ux-spin-slow {
-  animation: ux-spin-slow 5.5s linear infinite;
+  80% {
+    transform: translateX(4px);
+  }
 }
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
 
-/* Thanh cuộn tối giản phong cách DAW */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;

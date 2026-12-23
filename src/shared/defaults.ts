@@ -34,6 +34,7 @@ export const SECTION_LABEL: Record<SectionType, string> = {
 };
 
 export const DEFAULT_PREFS: UserPrefs = {
+  theme: 'dark',
   sidebarCollapsed: false,
   rightPanelCollapsed: true,
   activeRightTab: 'rhyme-suggestions',

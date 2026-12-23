@@ -273,7 +273,7 @@ export function FlowTimelineGrid({
               <div
                 key={barIdx}
                 className={`absolute top-0 bottom-0 ${
-                  barIdx % 2 === 1 ? 'bg-white/[0.015]' : ''
+                  barIdx % 2 === 1 ? 'bg-elevated/35' : ''
                 }`}
                 style={{
                   left: barIdx * ticksPerBar * pxPerTick,
@@ -352,7 +352,7 @@ export function FlowTimelineGrid({
                       ? 'border-beat bg-beat/20 shadow-[0_0_0_1px_#F59E0B,0_4px_14px_-4px_rgba(245,158,11,0.45)]'
                       : isOverlap
                         ? 'border-danger bg-danger/15 shadow-[0_0_0_1px_#EF4444]'
-                        : 'border-white/10 bg-elevated hover:border-beat/50 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]'
+                        : 'border-line bg-elevated hover:border-beat/50 shadow-sm'
                   }`}
                   style={{
                     left: token.startTick * pxPerTick,

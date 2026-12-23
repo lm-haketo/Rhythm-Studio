@@ -170,7 +170,7 @@ export function NewProjectModal({ open, onClose }: { open: boolean; onClose: () 
           </span>
         </label>
 
-        <div className="flex justify-end gap-2 border-t border-white/[0.08] pt-3">
+        <div className="flex justify-end gap-2 border-t border-line pt-3">
           <Button variant="ghost" onClick={onClose}>
             Hủy
           </Button>

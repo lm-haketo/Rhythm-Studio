@@ -33,7 +33,7 @@ export function ToastBar() {
         type="button"
         onClick={clearToast}
         aria-label="Đóng thông báo"
-        className="ml-auto rounded p-0.5 text-ink-3 transition-colors hover:bg-white/10 hover:text-ink"
+        className="ml-auto rounded p-0.5 text-ink-3 transition-colors hover:bg-hover hover:text-ink"
       >
         <X className="h-3.5 w-3.5" aria-hidden="true" />
       </button>

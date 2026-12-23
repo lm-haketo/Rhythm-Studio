@@ -2,11 +2,18 @@ import { useEffect, useRef, useState } from 'react';
 import {
   AlertTriangle,
   BookOpen,
+  Cloud,
   Database,
   Download,
+  LogIn,
+  LogOut,
+  Moon,
+  RefreshCw,
   ShieldCheck,
+  Sun,
   Trash2,
   Upload,
+  UserCheck,
 } from 'lucide-react';
 import { DIALECT_LABEL } from '../../shared/defaults';
 import {
@@ -23,10 +30,10 @@ import {
   restoreBackupFromText,
   type RestoreMode,
 } from '../../storage/backup';
-import { useProjectStore, useRhymeStore, useUiStore } from '../../state';
+import { useAuthStore, useProjectStore, useRhymeStore, useUiStore } from '../../state';
 import { Badge, Button, Modal } from '../../components/ui';
 
-type SettingsTab = 'general' | 'data' | 'dictionary' | 'legal';
+type SettingsTab = 'general' | 'account' | 'data' | 'dictionary' | 'legal';
 
 export function SettingsPage() {
   const [tab, setTab] = useState<SettingsTab>('general');
@@ -38,6 +45,7 @@ export function SettingsPage() {
 
   const prefs = useUiStore((s) => s.prefs);
   const updatePrefs = useUiStore((s) => s.updatePrefs);
+  const setTheme = useUiStore((s) => s.setTheme);
   const resetPrefs = useUiStore((s) => s.resetPrefs);
   const showToast = useUiStore((s) => s.showToast);
 
@@ -46,6 +54,13 @@ export function SettingsPage() {
   const stats = useRhymeStore((s) => s.stats);
   const customEntries = useRhymeStore((s) => s.customEntries);
   const loadCustomWords = useRhymeStore((s) => s.loadCustomWords);
+
+  const user = useAuthStore((s) => s.user);
+  const syncStatus = useAuthStore((s) => s.syncStatus);
+  const lastSyncedAt = useAuthStore((s) => s.lastSyncedAt);
+  const openAuthModal = useAuthStore((s) => s.openAuthModal);
+  const signOut = useAuthStore((s) => s.signOut);
+  const syncAllFromCloud = useAuthStore((s) => s.syncAllFromCloud);
 
   useEffect(() => {
     void audioRepo.totalBytes().then(setAudioBytes);
@@ -84,6 +99,18 @@ export function SettingsPage() {
     showToast('Đã xóa vĩnh viễn toàn bộ dữ liệu cục bộ trên thiết bị này.', 'info');
   };
 
+  const handleManualSync = async () => {
+    await syncAllFromCloud();
+    await hydrate();
+    await loadCustomWords();
+    showToast('Đã đồng bộ dữ liệu với Cloud Firestore.', 'ok');
+  };
+
+  const handleSignOut = async () => {
+    await signOut();
+    showToast('Đã đăng xuất. Ứng dụng chuyển về chế độ Khách cục bộ.', 'info');
+  };
+
   const formatMb = (bytes: number) => `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
 
   return (
@@ -92,7 +119,7 @@ export function SettingsPage() {
         <p className="studio-label">Hệ thống & Quyền riêng tư</p>
         <h1 className="mt-0.5 text-xl font-bold tracking-tight text-ink">Cài đặt & Quyền riêng tư</h1>
         <p className="mt-0.5 text-xs text-ink-2">
-          Cấu hình phòng viết, quản lý sao lưu cục bộ, nguồn từ điển mở và minh bạch pháp lý.
+          Giao diện Sáng/Tối, tài khoản đồng bộ Firebase, sao lưu cục bộ, nguồn từ điển mở và minh bạch pháp lý.
         </p>
       </div>
 
@@ -100,6 +127,7 @@ export function SettingsPage() {
       <div className="studio-tab-rail flex flex-wrap" role="tablist">
         {[
           { id: 'general' as const, label: 'Chung & Giao diện' },
+          { id: 'account' as const, label: 'Tài khoản & Đồng bộ', icon: Cloud },
           { id: 'data' as const, label: 'Dữ liệu & Sao lưu', icon: Database },
           { id: 'dictionary' as const, label: 'Từ điển mở', icon: BookOpen },
           { id: 'legal' as const, label: 'Pháp lý & Quyền riêng tư', icon: ShieldCheck },
@@ -120,6 +148,34 @@ export function SettingsPage() {
       {/* Tab: General */}
       {tab === 'general' && (
         <div className="studio-card space-y-5 rounded-2xl p-5">
+          {/* Chọn chế độ Sáng / Tối */}
+          <div className="flex flex-col justify-between gap-3 border-b border-line pb-4 sm:flex-row sm:items-center">
+            <div>
+              <p className="text-sm font-semibold text-ink">Chế độ màu Sáng / Tối</p>
+              <p className="text-xs text-ink-2">
+                Chế độ Tối Obsidian cho phòng thu đêm hoặc chế độ Sáng giấy ấm để tập trung viết lời ban ngày.
+              </p>
+            </div>
+            <div className="studio-tab-rail shrink-0" role="group" aria-label="Chọn giao diện">
+              <button
+                type="button"
+                onClick={(e) => setTheme('dark', { x: e.clientX, y: e.clientY })}
+                className={prefs.theme === 'dark' ? 'studio-tab-active inline-flex items-center gap-1.5' : 'studio-tab inline-flex items-center gap-1.5'}
+              >
+                <Moon className="h-3.5 w-3.5" aria-hidden="true" />
+                Tối
+              </button>
+              <button
+                type="button"
+                onClick={(e) => setTheme('light', { x: e.clientX, y: e.clientY })}
+                className={prefs.theme === 'light' ? 'studio-tab-active inline-flex items-center gap-1.5' : 'studio-tab inline-flex items-center gap-1.5'}
+              >
+                <Sun className="h-3.5 w-3.5" aria-hidden="true" />
+                Sáng
+              </button>
+            </div>
+          </div>
+
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
               <label htmlFor="pref-dialect" className="studio-label mb-1.5 block">
@@ -181,7 +237,7 @@ export function SettingsPage() {
               />
             </div>
 
-            <label className="studio-well flex cursor-pointer items-center gap-2.5 rounded-xl p-3.5 text-xs text-ink-2 transition-colors hover:border-beat/35">
+            <label className="studio-well flex cursor-pointer items-center gap-2.5 rounded-xl p-3.5 text-xs text-ink-2 transition-colors hover:border-beat/40">
               <input
                 type="checkbox"
                 checked={prefs.metronomeSubdivisionClick}
@@ -191,6 +247,84 @@ export function SettingsPage() {
               <span>Phát tiếng tick phụ theo lưới subdivision</span>
             </label>
           </div>
+        </div>
+      )}
+
+      {/* Tab: Account & Cloud Sync */}
+      {tab === 'account' && (
+        <div className="studio-card space-y-4 rounded-2xl p-5">
+          {user ? (
+            <>
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-4">
+                <div className="flex items-center gap-3">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-ok/35 bg-ok/15 text-ok">
+                    <UserCheck className="h-5 w-5" aria-hidden="true" />
+                  </div>
+                  <div>
+                    <p className="text-sm font-semibold text-ink">
+                      {user.displayName || 'Tài khoản Rhythm Studio'}
+                    </p>
+                    <p className="text-xs text-ink-2">{user.email}</p>
+                  </div>
+                </div>
+                <Badge tone="ok">
+                  {syncStatus === 'syncing'
+                    ? 'Đang đồng bộ...'
+                    : syncStatus === 'error'
+                      ? 'Lỗi đồng bộ'
+                      : 'Đã kết nối Firebase'}
+                </Badge>
+              </div>
+
+              <p className="text-xs leading-relaxed text-ink-2">
+                Dự án văn bản, kho vần, từ điển cá nhân và thư viện adlib được đồng bộ riêng dưới không gian{' '}
+                <code className="font-mono text-ink">users/{user.uid.slice(0, 8)}…</code> trên Cloud Firestore.
+                File beat âm thanh luôn chỉ lưu cục bộ trên máy này.
+                {lastSyncedAt && (
+                  <> Lần đồng bộ gần nhất: {new Date(lastSyncedAt).toLocaleString('vi-VN')}.</>
+                )}
+              </p>
+
+              <div className="flex flex-wrap gap-2">
+                <Button
+                  variant="primary"
+                  disabled={syncStatus === 'syncing'}
+                  onClick={() => void handleManualSync()}
+                >
+                  <RefreshCw
+                    className={`h-4 w-4 ${syncStatus === 'syncing' ? 'animate-spin' : ''}`}
+                    aria-hidden="true"
+                  />
+                  Đồng bộ ngay
+                </Button>
+                <Button variant="secondary" onClick={() => void handleSignOut()}>
+                  <LogOut className="h-4 w-4" aria-hidden="true" />
+                  Đăng xuất (về chế độ Khách)
+                </Button>
+              </div>
+            </>
+          ) : (
+            <div className="space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h2 className="text-sm font-semibold text-ink">Đang dùng chế độ Khách (Cục bộ)</h2>
+                  <p className="mt-1 text-xs leading-relaxed text-ink-2">
+                    Bạn không bắt buộc đăng nhập để sáng tác. Đăng nhập bằng Email & Mật khẩu chỉ cần thiết nếu bạn muốn đồng bộ dự án, kho vần và từ điển cá nhân giữa nhiều thiết bị qua Firebase Firestore.
+                  </p>
+                </div>
+                <Badge tone="neutral">Chế độ Khách</Badge>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <Button variant="primary" onClick={() => openAuthModal('signin')}>
+                  <LogIn className="h-4 w-4" aria-hidden="true" />
+                  Đăng nhập
+                </Button>
+                <Button variant="secondary" onClick={() => openAuthModal('signup')}>
+                  Tạo tài khoản mới
+                </Button>
+              </div>
+            </div>
+          )}
         </div>
       )}
 
@@ -257,11 +391,11 @@ export function SettingsPage() {
           </div>
 
           {/* Xóa toàn bộ dữ liệu (Quyền xóa — Luật BVDLCN 91/2025/QH15) */}
-          <div className="rounded-2xl border border-danger/40 bg-gradient-to-br from-danger/10 via-danger/5 to-transparent p-5">
+          <div className="rounded-2xl border border-danger/40 bg-danger/5 p-5">
             <div className="flex items-start gap-3">
               <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-danger" aria-hidden="true" />
               <div className="flex-1">
-                <h2 className="text-sm font-semibold text-[#FCA5A5]">
+                <h2 className="text-sm font-semibold text-danger">
                   Xóa toàn bộ dữ liệu trên thiết bị này
                 </h2>
                 <p className="mt-1 text-xs leading-relaxed text-ink-2">
@@ -320,7 +454,7 @@ export function SettingsPage() {
       {/* Tab: Legal & Privacy (vn-law-check) */}
       {tab === 'legal' && (
         <div className="studio-card space-y-5 rounded-2xl p-5">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.08] pb-3.5">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-3.5">
             <div>
               <h2 className="text-sm font-semibold text-ink">
                 Chính sách quyền riêng tư & Điều khoản sử dụng
@@ -329,11 +463,11 @@ export function SettingsPage() {
                 Phiên bản {LEGAL_VERSION} · Tham chiếu Luật Bảo vệ dữ liệu cá nhân số 91/2025/QH15
               </p>
             </div>
-            <Badge tone="ok">0 kết nối ra ngoài</Badge>
+            <Badge tone="ok">Minh bạch dữ liệu</Badge>
           </div>
 
           <div className="space-y-3">
-            <h3 className="studio-label text-beat">A. Quyền riêng tư & Xử lý cục bộ</h3>
+            <h3 className="studio-label text-beat">A. Quyền riêng tư & Xử lý dữ liệu</h3>
             {PRIVACY_SECTIONS.map((sec) => (
               <section key={sec.id} className="studio-well rounded-xl p-3.5">
                 <h4 className="text-sm font-semibold text-ink">{sec.title}</h4>
@@ -353,7 +487,7 @@ export function SettingsPage() {
             ))}
           </div>
 
-          <div className="space-y-3 border-t border-white/[0.08] pt-4">
+          <div className="space-y-3 border-t border-line pt-4">
             <h3 className="studio-label text-beat">B. Điều khoản sử dụng & Bản quyền</h3>
             {TERMS_SECTIONS.map((sec) => (
               <section key={sec.id} className="studio-well rounded-xl p-3.5">
@@ -381,7 +515,7 @@ export function SettingsPage() {
       >
         <div className="space-y-4">
           <p className="text-xs leading-relaxed text-ink-2">
-            Nhập chính xác dòng chữ <strong className="font-mono text-[#FCA5A5]">XOA TOAN BO</strong> vào ô bên dưới để xác nhận xóa toàn bộ dữ liệu Rhythm Studio trên trình duyệt này:
+            Nhập chính xác dòng chữ <strong className="font-mono text-danger">XOA TOAN BO</strong> vào ô bên dưới để xác nhận xóa toàn bộ dữ liệu Rhythm Studio trên trình duyệt này:
           </p>
           <input
             type="text"

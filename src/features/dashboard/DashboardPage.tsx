@@ -55,10 +55,10 @@ export function DashboardPage() {
   return (
     <div className="mx-auto max-w-5xl space-y-10 px-4 py-8 sm:px-6 sm:py-10">
       {/* Editorial Header — Lucian #237 Mask Reveal + #002 Magnetic Arrow */}
-      <section className="flex flex-col justify-between gap-6 border-b border-white/[0.08] pb-8 lg:flex-row lg:items-end">
+      <section className="flex flex-col justify-between gap-6 border-b border-line pb-8 lg:flex-row lg:items-end">
         <div className="space-y-3">
           <p className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-ink-3">
-            Phòng sáng tác Rap Tiếng Việt · 100% Cục bộ
+            Phòng sáng tác Rap Tiếng Việt · Cục bộ & Đồng bộ đám mây
           </p>
           <h1 className="text-3xl font-bold tracking-[-0.035em] text-ink sm:text-4xl">
             <MaskRevealLine>Rhythm Studio</MaskRevealLine>
@@ -77,7 +77,7 @@ export function DashboardPage() {
           <Button
             variant="ghost"
             onClick={() => importRef.current?.click()}
-            className="h-11 rounded-full border border-white/[0.1] px-4 text-ink-2 hover:border-white/[0.2] hover:text-ink"
+            className="h-11 rounded-full border border-line px-4 text-ink-2 hover:border-ink-3/60 hover:text-ink"
           >
             <FileUp className="h-4 w-4" aria-hidden="true" />
             Nhập JSON
@@ -143,7 +143,7 @@ export function DashboardPage() {
                 key={card.view}
                 type="button"
                 onClick={() => setView(card.view)}
-                className="group flex flex-col justify-between rounded-2xl border border-white/[0.08] bg-panel p-5 text-left transition-all duration-200 ease-[var(--ux-ease)] hover:-translate-y-0.5 hover:border-white/[0.18] hover:bg-elevated"
+                className="studio-card-interactive group flex flex-col justify-between rounded-2xl p-5 text-left"
               >
                 <div>
                   <div className="flex items-center justify-between text-ink-3">
@@ -204,7 +204,7 @@ export function DashboardPage() {
                   key={p.id}
                   type="button"
                   onClick={() => void handleOpenProject(p.id)}
-                  className="group flex flex-col justify-between rounded-2xl border border-white/[0.08] bg-panel p-4 text-left transition-all duration-200 ease-[var(--ux-ease)] hover:-translate-y-0.5 hover:border-white/[0.18] hover:bg-elevated"
+                  className="studio-card-interactive group flex flex-col justify-between rounded-2xl p-4 text-left"
                 >
                   <div>
                     <div className="flex items-start justify-between gap-2">
@@ -221,7 +221,7 @@ export function DashboardPage() {
                       </p>
                     )}
                   </div>
-                  <div className="mt-4 flex items-center justify-between border-t border-white/[0.06] pt-3 font-mono text-[11px] text-ink-3">
+                  <div className="mt-4 flex items-center justify-between border-t border-line pt-3 font-mono text-[11px] text-ink-3">
                     <span>{DIALECT_LABEL[p.dialect]}</span>
                     <span className="tabular-nums">{lineCount} dòng</span>
                   </div>
@@ -233,7 +233,7 @@ export function DashboardPage() {
       </section>
 
       {/* Ghi chú quyền riêng tư */}
-      <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.07] pt-4 text-xs text-ink-3">
+      <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-4 text-xs text-ink-3">
         <div className="flex items-center gap-2">
           <ShieldCheck className="h-4 w-4 shrink-0 text-ok" aria-hidden="true" />
           <span>{DISCLAIMER_SHORT}</span>

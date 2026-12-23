@@ -17,7 +17,7 @@ function RightPanelInner({ onClose }: { onClose?: () => void }) {
 
   return (
     <div className="flex h-full flex-col bg-panel/95">
-      <div className="flex items-center justify-between gap-2 border-b border-white/[0.08] px-2.5 py-2">
+      <div className="flex items-center justify-between gap-2 border-b border-line px-2.5 py-2">
         <div className="studio-tab-rail flex-1 overflow-x-auto" role="tablist">
           {TABS.map((t) => {
             const Icon = t.icon;
@@ -32,7 +32,7 @@ function RightPanelInner({ onClose }: { onClose?: () => void }) {
                 title={t.label}
                 className={`flex flex-1 shrink-0 items-center justify-center gap-1 rounded-md px-2 py-1.5 text-[11px] font-semibold transition-all duration-150 ${
                   active
-                    ? 'bg-elevated text-beat shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]'
+                    ? 'border border-line bg-panel text-beat shadow-sm'
                     : 'text-ink-2 hover:text-ink'
                 }`}
               >
@@ -94,7 +94,7 @@ export function RightPanel() {
       {!collapsed && (
         <aside
           aria-label="Bảng gợi ý & Kho vần"
-          className="hidden w-[356px] shrink-0 border-l border-white/[0.07] xl:block"
+          className="hidden w-[356px] shrink-0 border-l border-line xl:block"
         >
           <RightPanelInner />
         </aside>

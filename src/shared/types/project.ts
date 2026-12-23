@@ -70,9 +70,11 @@ export type AppView =
 
 export type RightPanelTab = 'rhyme-suggestions' | 'word-analysis' | 'rhyme-bank' | 'contextual';
 export type RhymeOverlayMode = 'all' | 'end' | 'multi' | 'off';
+export type ThemeMode = 'dark' | 'light';
 
 /** localStorage key `rs_prefs_v1`. */
 export interface UserPrefs {
+  theme: ThemeMode;
   sidebarCollapsed: boolean;
   rightPanelCollapsed: boolean;
   activeRightTab: RightPanelTab;

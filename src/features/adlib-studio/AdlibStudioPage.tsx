@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+﻿import { useMemo, useState } from 'react';
 import { Plus, Sparkles, Trash2 } from 'lucide-react';
 import { Button } from '../../components/ui/Button';
 import { Badge } from '../../components/ui/Badge';
@@ -141,7 +141,7 @@ export function AdlibStudioPage() {
 
   return (
     <div className="mx-auto max-w-6xl space-y-5 p-4 md:p-6">
-      <header className="flex flex-wrap items-end justify-between gap-3 border-b border-white/[0.07] pb-4">
+      <header className="flex flex-wrap items-end justify-between gap-3 border-b border-line pb-4">
         <div>
           <p className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-ink-3">
             Adlib Studio · {project.title}
@@ -149,7 +149,7 @@ export function AdlibStudioPage() {
           <h1 className="mt-1 text-2xl font-bold tracking-tight text-ink">Adlib Studio</h1>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <div className="flex items-center gap-1 rounded-full border border-white/[0.08] bg-panel p-0.5 text-xs">
+          <div className="flex items-center gap-1 rounded-full border border-line bg-panel p-0.5 text-xs">
             {(
               [
                 ['minimal', 'Tối giản'],
@@ -185,7 +185,7 @@ export function AdlibStudioPage() {
               className={`rounded-full px-3 py-1 text-xs transition-colors ${
                 filter === 'all'
                   ? 'bg-ink font-medium text-canvas'
-                  : 'border border-white/[0.08] bg-panel text-ink-2 hover:text-ink'
+                  : 'border border-line bg-panel text-ink-2 hover:text-ink'
               }`}
               onClick={() => setFilter('all')}
             >
@@ -197,8 +197,8 @@ export function AdlibStudioPage() {
                 type="button"
                 className={`rounded-full px-3 py-1 text-xs transition-colors ${
                   filter === c
-                    ? 'bg-elevated font-medium text-ink ring-1 ring-white/[0.2]'
-                    : 'border border-white/[0.08] bg-panel text-ink-3 hover:text-ink-2'
+                    ? 'bg-elevated font-medium text-ink ring-1 ring-line'
+                    : 'border border-line bg-panel text-ink-3 hover:text-ink-2'
                 }`}
                 onClick={() => setFilter(c)}
               >
@@ -208,14 +208,14 @@ export function AdlibStudioPage() {
           </div>
 
           {/* Gợi ý cục bộ kèm lý do */}
-          <div className="rounded-2xl border border-white/[0.07] bg-panel p-4">
+          <div className="rounded-2xl border border-line bg-panel p-4">
             <h2 className="mb-2.5 text-sm font-semibold text-ink">Gợi ý theo nội dung lyrics</h2>
             {suggestions.length ? (
               <ul className="space-y-2">
                 {suggestions.map((s) => (
                   <li
                     key={s.id}
-                    className="flex flex-wrap items-start gap-3 rounded-xl border border-white/[0.07] bg-well p-3"
+                    className="flex flex-wrap items-start gap-3 rounded-xl border border-line bg-well p-3"
                   >
                     <Badge className={COLORS[s.category]}>
                       {ADLIB_CATEGORY_LABEL[s.category]}
@@ -252,8 +252,8 @@ export function AdlibStudioPage() {
           </div>
 
           {/* Adlib Timeline đối chiếu trực tiếp câu rap */}
-          <div className="overflow-hidden rounded-2xl border border-white/[0.07] bg-panel">
-            <div className="flex items-center justify-between border-b border-white/[0.07] px-4 py-3">
+          <div className="overflow-hidden rounded-2xl border border-line bg-panel">
+            <div className="flex items-center justify-between border-b border-line px-4 py-3">
               <h2 className="text-sm font-semibold text-ink">Adlib Timeline</h2>
               <span className="font-mono text-xs text-ink-3">
                 {entries.length} cue · PPQ 96
@@ -333,7 +333,7 @@ export function AdlibStudioPage() {
         </section>
 
         <aside className="space-y-4">
-          <section className="rounded-2xl border border-white/[0.07] bg-panel p-4">
+          <section className="rounded-2xl border border-line bg-panel p-4">
             <h2 className="mb-3 text-sm font-semibold text-ink">Thêm thủ công</h2>
             <label className="mb-2.5 block text-xs text-ink-2">
               Nội dung
@@ -369,7 +369,7 @@ export function AdlibStudioPage() {
             )}
           </section>
 
-          <section className="rounded-2xl border border-white/[0.07] bg-panel p-4">
+          <section className="rounded-2xl border border-line bg-panel p-4">
             <h2 className="mb-2.5 text-sm font-semibold text-ink">Thư viện cá nhân</h2>
             {library
               .filter((x) => !x.isBuiltIn)
@@ -378,7 +378,7 @@ export function AdlibStudioPage() {
                 <button
                   key={item.id}
                   type="button"
-                  className="mb-1.5 flex w-full items-center justify-between rounded-lg border border-white/[0.06] bg-well px-2.5 py-1.5 text-left text-xs hover:bg-elevated"
+                  className="mb-1.5 flex w-full items-center justify-between rounded-lg border border-line bg-well px-2.5 py-1.5 text-left text-xs hover:bg-elevated"
                   onClick={() => {
                     setNewText(item.text);
                     setNewCategory(item.category);
@@ -397,3 +397,4 @@ export function AdlibStudioPage() {
     </div>
   );
 }
+

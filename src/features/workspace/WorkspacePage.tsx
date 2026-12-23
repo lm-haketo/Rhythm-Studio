@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+﻿import { useEffect, useMemo, useState } from 'react';
 import { ArrowRight, BookOpen, Clock3, Plus, Sparkles } from 'lucide-react';
 import { useProjectStore } from '../../state/useProjectStore';
 import { useUiStore } from '../../state/useUiStore';
@@ -150,7 +150,7 @@ export function WorkspacePage() {
   return (
     <div className="flex h-full min-h-0 flex-col bg-canvas text-ink">
       {/* Sub-header gọn: Section tabs + 2 công cụ phụ (Mạch truyện / Phiên bản) */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.07] bg-panel/60 px-4 py-2">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-panel/60 px-4 py-2">
         <nav aria-label="Sections" className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto">
           {sections.map((s) => (
             <button
@@ -160,7 +160,7 @@ export function WorkspacePage() {
               className={`whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
                 activeSection?.id === s.id
                   ? 'bg-elevated text-ink'
-                  : 'text-ink-3 hover:bg-white/[0.05] hover:text-ink-2'
+                  : 'text-ink-3 hover:bg-hover hover:text-ink-2'
               }`}
             >
               {s.title}
@@ -170,7 +170,7 @@ export function WorkspacePage() {
             type="button"
             aria-label="Thêm section"
             onClick={() => void addSection()}
-            className="rounded-lg p-1.5 text-ink-3 transition-colors hover:bg-white/[0.06] hover:text-ink"
+            className="rounded-lg p-1.5 text-ink-3 transition-colors hover:bg-hover hover:text-ink"
           >
             <Plus className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -203,11 +203,11 @@ export function WorkspacePage() {
             <div className="py-12 text-center text-sm text-ink-3">Chưa có section nào.</div>
           ) : (
             <div className="mx-auto max-w-3xl">
-              <div className="mb-6 border-b border-white/[0.07] pb-4">
+              <div className="mb-6 border-b border-line pb-4">
                 <div className="flex items-center gap-2.5">
                   <select
                     aria-label="Loại section"
-                    className="rounded-lg border border-white/[0.08] bg-panel px-2.5 py-1 text-xs text-ink-2 outline-none"
+                    className="rounded-lg border border-line bg-panel px-2.5 py-1 text-xs text-ink-2 outline-none"
                     value={activeSection.type}
                     onChange={(e) =>
                       void updateSection(activeSection.id, (s) => ({
@@ -293,7 +293,7 @@ export function WorkspacePage() {
                 })}
               </div>
 
-              <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-white/[0.06] pt-4">
+              <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-line pt-4">
                 <Button size="sm" variant="secondary" onClick={() => void addLineAfter()}>
                   <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                   Thêm dòng
@@ -315,7 +315,7 @@ export function WorkspacePage() {
 
         {/* Drawer phụ bên phải: chỉ hiện khi bấm Mạch truyện hoặc Phiên bản */}
         {drawer !== 'none' && (
-          <aside className="w-80 shrink-0 overflow-y-auto border-l border-white/[0.07] bg-panel p-4">
+          <aside className="w-80 shrink-0 overflow-y-auto border-l border-line bg-panel p-4">
             {drawer === 'story' && (
               <div>
                 <div className="mb-3 flex items-center justify-between">
@@ -338,7 +338,7 @@ export function WorkspacePage() {
                     .map((beat) => (
                       <li
                         key={beat.id}
-                        className="rounded-xl border border-white/[0.07] bg-well p-3"
+                        className="rounded-xl border border-line bg-well p-3"
                       >
                         <label className="flex items-center gap-2 text-xs font-medium text-ink">
                           <input
@@ -415,7 +415,7 @@ export function WorkspacePage() {
                   {versions.slice(0, 15).map((v) => (
                     <div
                       key={v.id}
-                      className="flex items-center gap-2 rounded-xl border border-white/[0.06] bg-well p-2 text-xs"
+                      className="flex items-center gap-2 rounded-xl border border-line bg-well p-2 text-xs"
                     >
                       <button
                         type="button"
@@ -433,7 +433,7 @@ export function WorkspacePage() {
                 </div>
                 {diffIds && (
                   <div
-                    className="mt-4 space-y-1 border-t border-white/[0.07] pt-3"
+                    className="mt-4 space-y-1 border-t border-line pt-3"
                     aria-label="So sánh phiên bản"
                   >
                     {diff.map((item, i) => (
@@ -473,7 +473,7 @@ export function WorkspacePage() {
       </div>
 
       {lastDraft && (
-        <div className="studio-glass fixed bottom-4 right-4 max-w-sm rounded-xl border border-white/[0.12] p-3 shadow-studio">
+        <div className="studio-glass fixed bottom-4 right-4 max-w-sm rounded-xl border border-line p-3 shadow-studio">
           <button
             type="button"
             className="float-right text-xs text-ink-3 hover:text-ink"
@@ -531,7 +531,7 @@ export function ContextualSuggestionsPanel({ onDraft }: { onDraft?: (value: stri
         </p>
       ) : (
         <div className="space-y-2.5">
-          <div className="rounded-xl border border-white/[0.08] bg-well px-3 py-2 text-xs">
+          <div className="rounded-xl border border-line bg-well px-3 py-2 text-xs">
             <span className="text-ink-3">Đang chọn: </span>
             <strong className="text-ink">{selected}</strong>
             {linkedBeat && <span className="ml-2 text-ink-3">· {linkedBeat.label}</span>}
@@ -598,7 +598,7 @@ export function ContextualSuggestionsPanel({ onDraft }: { onDraft?: (value: stri
                       updatedAt: Date.now(),
                     })
                   }
-                  className="rounded-lg border border-white/[0.08] bg-panel px-2.5 py-1 text-xs text-ink-2 hover:bg-elevated hover:text-ink"
+                  className="rounded-lg border border-line bg-panel px-2.5 py-1 text-xs text-ink-2 hover:bg-elevated hover:text-ink"
                 >
                   {item}
                 </button>
@@ -610,3 +610,4 @@ export function ContextualSuggestionsPanel({ onDraft }: { onDraft?: (value: stri
     </section>
   );
 }
+

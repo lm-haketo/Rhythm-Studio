@@ -32,7 +32,8 @@ export function Modal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-md"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 backdrop-blur-md"
+      style={{ background: 'var(--scrim-bg)' }}
       role="dialog"
       aria-modal="true"
       aria-label={title}
@@ -43,7 +44,7 @@ export function Modal({
       <div
         className={`studio-glass flex max-h-[88vh] w-full flex-col overflow-hidden rounded-2xl ${maxWidthClass}`}
       >
-        <div className="flex items-start justify-between gap-3 border-b border-white/[0.08] px-5 py-4">
+        <div className="flex items-start justify-between gap-3 border-b border-line px-5 py-4">
           <div>
             <h2 className="text-base font-semibold tracking-tight text-ink">{title}</h2>
             {subtitle && <p className="mt-0.5 text-xs text-ink-2">{subtitle}</p>}

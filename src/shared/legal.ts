@@ -1,6 +1,6 @@
 // Nội dung pháp lý (tiếng Việt) — tham chiếu chuẩn `mhfed/vn-law-check`:
-// Luật Bảo vệ dữ liệu cá nhân số 91/2025/QH15, minh bạch xử lý, quyền xóa dữ liệu, không "tiếp tục sử dụng là đồng ý".
-// Đây là tài liệu thông tin chung của dự án mã nguồn mở, không phải tư vấn pháp lý.
+// Luật Bảo vệ dữ liệu cá nhân số 91/2025/QH15, minh bạch chế độ Khách cục bộ vs Tài khoản Firebase tùy chọn,
+// quyền xóa dữ liệu, không "tiếp tục sử dụng là đồng ý".
 
 export interface LegalSection {
   id: string;
@@ -9,48 +9,48 @@ export interface LegalSection {
   bullets?: string[];
 }
 
-export const LEGAL_VERSION = '2026-01';
+export const LEGAL_VERSION = '2026-02';
 
 export const PRIVACY_SECTIONS: LegalSection[] = [
   {
     id: 'local',
-    title: '1. Dữ liệu ở đâu?',
+    title: '1. Hai chế độ hoạt động: Khách cục bộ & Tài khoản đồng bộ tùy chọn',
     paragraphs: [
-      'Rhythm Studio chạy hoàn toàn trên trình duyệt của bạn. Lời rap, ghi chú, adlib, file beat, từ điển cá nhân và cài đặt chỉ được lưu trong IndexedDB và localStorage trên thiết bị này.',
-      'Ứng dụng không có máy chủ, không tài khoản, không đăng nhập, không quảng cáo, không công cụ phân tích hay theo dõi.',
+      'Chế độ Khách (mặc định, không cần đăng nhập): Rhythm Studio chạy hoàn toàn trên trình duyệt của bạn. Lời rap, ghi chú, adlib, file beat, từ điển cá nhân và cài đặt chỉ được lưu trong IndexedDB và localStorage trên thiết bị này, không gửi dữ liệu ra ngoài.',
+      'Chế độ Tài khoản (tùy chọn khi bạn chủ động đăng ký/đăng nhập bằng Email & Mật khẩu): ứng dụng sử dụng Firebase Authentication để xác thực và Cloud Firestore để đồng bộ văn bản dự án, kho vần, từ điển cá nhân và thư viện adlib dưới không gian riêng của tài khoản bạn (users/{uid}).',
     ],
   },
   {
     id: 'no-send',
-    title: '2. Chúng tôi không thu thập, không gửi đi',
+    title: '2. Minh bạch xử lý & Bảo vệ file beat',
     paragraphs: [
-      'Không có dữ liệu nào của bạn được gửi ra ngoài thiết bị. Ứng dụng không gọi API AI hay dịch vụ đám mây, và không tải phông chữ từ bên thứ ba. Chính sách bảo mật nội dung (CSP) của trang chặn các kết nối ra ngoài.',
-      'Mọi gợi ý (vần, flow, adlib) do thuật toán chạy tại máy bạn tạo ra từ quy tắc và từ điển mở. Đây là gợi ý tham khảo, không phải sáng tác thay bạn.',
+      'File beat (MP3/WAV/OGG/M4A) TUYỆT ĐỐI chỉ lưu cục bộ trong IndexedDB trên thiết bị của bạn và không bao giờ được tải lên Cloud Firestore.',
+      'Ứng dụng không gọi API AI đám mây, không quảng cáo, không theo dõi hành vi và không tải phông chữ từ bên thứ ba. Mọi gợi ý vần, flow và adlib chạy 100% bằng thuật toán cục bộ từ từ điển mở.',
     ],
   },
   {
     id: 'rights',
     title: '3. Quyền của bạn (theo Luật Bảo vệ dữ liệu cá nhân số 91/2025/QH15)',
-    paragraphs: ['Vì dữ liệu nằm trên máy bạn, bạn tự kiểm soát toàn bộ và có thể thực hiện ngay trong ứng dụng:'],
+    paragraphs: ['Bạn toàn quyền kiểm soát dữ liệu của mình ngay trong ứng dụng:'],
     bullets: [
-      'Truy cập, chỉnh sửa: mở và sửa mọi dự án trong ứng dụng.',
-      'Sao lưu, mang đi: Cài đặt → Dữ liệu → Xuất sao lưu JSON / xuất lời TXT.',
-      'Xóa: Cài đặt → Dữ liệu → "Xóa toàn bộ dữ liệu trên máy này". Thao tác xóa vĩnh viễn, không thể hoàn tác, và có bước xác nhận riêng.',
-      'Rút lại sự đồng ý: ứng dụng không dựa trên đồng ý ngầm; bạn có thể xóa dữ liệu hoặc ngừng dùng bất cứ lúc nào.',
+      'Truy cập, chỉnh sửa: mở và sửa mọi dự án, kho vần, từ điển cá nhân trực tiếp trong ứng dụng.',
+      'Sao lưu, mang đi: Cài đặt → Dữ liệu & Sao lưu → Xuất sao lưu JSON / Xuất lời TXT.',
+      'Xóa dữ liệu cục bộ: Cài đặt → Dữ liệu & Sao lưu → "Xóa toàn bộ dữ liệu trên máy này" (xóa vĩnh viễn IndexedDB và localStorage, có bước xác nhận riêng).',
+      'Đăng xuất / Ngừng đồng bộ: bạn có thể đăng xuất bất cứ lúc nào để quay về chế độ Khách cục bộ hoàn toàn.',
     ],
   },
   {
     id: 'consent',
     title: '4. Không có đồng ý ngầm',
     paragraphs: [
-      'Chúng tôi không dùng cách diễn đạt "tiếp tục sử dụng đồng nghĩa với đồng ý". Ứng dụng không xử lý dữ liệu cá nhân của bạn ở bất kỳ nơi nào ngoài máy bạn, nên không cần bạn đồng ý cho việc thu thập nào.',
+      'Chúng tôi không dùng cách diễn đạt "tiếp tục sử dụng đồng nghĩa với đồng ý". Khi sử dụng chế độ Khách, không có dữ liệu cá nhân nào được gửi ra ngoài. Khi đăng ký tài khoản, bạn chủ động đánh dấu xác nhận đồng ý trước khi tạo tài khoản.',
     ],
   },
   {
     id: 'browser',
     title: '5. Lưu ý về trình duyệt',
     paragraphs: [
-      'Trình duyệt có thể xóa dữ liệu khi bạn xóa dữ liệu duyệt web hoặc khi thiếu dung lượng. Hãy xuất sao lưu định kỳ. Chế độ ẩn danh sẽ không giữ dữ liệu sau khi đóng cửa sổ.',
+      'Trình duyệt có thể xóa dữ liệu cục bộ khi bạn xóa dữ liệu duyệt web hoặc khi thiếu dung lượng. Hãy xuất sao lưu JSON định kỳ hoặc dùng đồng bộ tài khoản nếu muốn lưu thêm bản sao trên đám mây.',
     ],
   },
 ];
@@ -75,7 +75,7 @@ export const TERMS_SECTIONS: LegalSection[] = [
     id: 'dictionary',
     title: '3. Từ điển mở & ghi công',
     paragraphs: [
-      'Từ điển tích hợp được biên soạn từ nguồn mở (Wiktionary/Wikipedia tiếng Việt theo CC BY-SA 4.0) cùng danh sách cụm từ tự biên soạn (CC0). Chi tiết ghi công nằm trong file DATA_LICENSE.md và mục Cài đặt → Từ điển.',
+      'Từ điển tích hợp được biên soạn từ nguồn mở (Wiktionary/Wikipedia tiếng Việt theo CC BY-SA 4.0) cùng danh sách cụm từ tự biên soạn (CC0). Chi tiết ghi công nằm trong file DATA_LICENSE.md và mục Cài đặt → Từ điển mở.',
       'Từ điển có giới hạn: có thể thiếu tiếng lóng mới và từ mượn. Bạn có thể tự thêm từ vào từ điển cá nhân.',
     ],
   },
@@ -83,13 +83,13 @@ export const TERMS_SECTIONS: LegalSection[] = [
     id: 'liability',
     title: '4. Giới hạn trách nhiệm',
     paragraphs: [
-      'Gợi ý vần, flow và adlib chỉ mang tính tham khảo. Người dùng tự quyết định nội dung cuối cùng và chịu trách nhiệm về việc phát hành. Chúng tôi không chịu trách nhiệm về mất dữ liệu do trình duyệt hoặc thiết bị; hãy sao lưu thường xuyên.',
+      'Gợi ý vần, flow và adlib chỉ mang tính tham khảo. Người dùng tự quyết định nội dung cuối cùng và chịu trách nhiệm về việc phát hành. Hãy sao lưu dữ liệu thường xuyên.',
     ],
   },
 ];
 
 export const DISCLAIMER_SHORT =
-  'Dữ liệu của bạn chỉ nằm trên máy này. Hãy xuất sao lưu định kỳ — trình duyệt có thể xóa dữ liệu cục bộ.';
+  'Chế độ Khách lưu 100% trên máy này; đăng nhập tài khoản chỉ để đồng bộ văn bản dự án (không tải file beat lên đám mây).';
 
 export const DICTIONARY_ATTRIBUTION =
   'Từ điển mở: Wiktionary / Wikipedia tiếng Việt (CC BY-SA 4.0) và cụm từ tự biên soạn (CC0). Xem DATA_LICENSE.md.';
