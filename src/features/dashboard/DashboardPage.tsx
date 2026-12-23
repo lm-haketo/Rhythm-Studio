@@ -14,7 +14,13 @@ import { DIALECT_LABEL } from '../../shared/defaults';
 import { DISCLAIMER_SHORT } from '../../shared/legal';
 import { importProjectFromText } from '../../storage/backup';
 import { useProjectStore, useUiStore } from '../../state';
-import { Button, EmptyState, MagneticArrowButton, MaskRevealLine } from '../../components/ui';
+import {
+  Button,
+  CanvasGridBeamHero,
+  EmptyState,
+  MagneticArrowButton,
+  MaskRevealLine,
+} from '../../components/ui';
 import { NewProjectModal } from './NewProjectModal';
 
 export function DashboardPage() {
@@ -54,46 +60,48 @@ export function DashboardPage() {
 
   return (
     <div className="mx-auto max-w-5xl space-y-10 px-4 py-8 sm:px-6 sm:py-10">
-      {/* Editorial Header — Lucian #237 Mask Reveal + #002 Magnetic Arrow */}
-      <section className="flex flex-col justify-between gap-6 border-b border-line pb-8 lg:flex-row lg:items-end">
-        <div className="space-y-3">
-          <p className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-ink-3">
-            Phòng sáng tác Rap Tiếng Việt · Cục bộ & Đồng bộ đám mây
-          </p>
-          <h1 className="text-3xl font-bold tracking-[-0.035em] text-ink sm:text-4xl">
-            <MaskRevealLine>Rhythm Studio</MaskRevealLine>
-          </h1>
-          <p className="max-w-xl text-sm leading-relaxed text-ink-2">
-            <MaskRevealLine delayMs={90}>
-              Viết lời kể chuyện, tìm vần chuẩn ngữ âm 3 miền, thử nhịp trên beat và dàn adlib ngay trên trình duyệt.
-            </MaskRevealLine>
-          </p>
-        </div>
+      {/* Editorial Header — Lucian #226 Canvas Grid-Beam + #237 Mask Reveal + #002 Magnetic Arrow */}
+      <CanvasGridBeamHero className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+        <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+          <div className="space-y-3">
+            <p className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-ink-3">
+              Phòng sáng tác Rap Tiếng Việt · Cục bộ & Đồng bộ đám mây
+            </p>
+            <h1 className="text-3xl font-bold tracking-[-0.035em] text-ink sm:text-4xl">
+              <MaskRevealLine>Rhythm Studio</MaskRevealLine>
+            </h1>
+            <p className="max-w-xl text-sm leading-relaxed text-ink-2">
+              <MaskRevealLine delayMs={90}>
+                Viết lời kể chuyện, tìm vần chuẩn ngữ âm 3 miền, thử nhịp trên beat và dàn adlib ngay trên trình duyệt.
+              </MaskRevealLine>
+            </p>
+          </div>
 
-        <div className="flex shrink-0 flex-wrap items-center gap-3">
-          <MagneticArrowButton onClick={() => setNewOpen(true)}>
-            Tạo dự án mới
-          </MagneticArrowButton>
-          <Button
-            variant="ghost"
-            onClick={() => importRef.current?.click()}
-            className="h-11 rounded-full border border-line px-4 text-ink-2 hover:border-ink-3/60 hover:text-ink"
-          >
-            <FileUp className="h-4 w-4" aria-hidden="true" />
-            Nhập JSON
-          </Button>
-          <input
-            ref={importRef}
-            type="file"
-            accept=".json,application/json"
-            className="hidden"
-            onChange={(e) => {
-              void handleImportProject(e.target.files?.[0] ?? null);
-              e.target.value = '';
-            }}
-          />
+          <div className="flex shrink-0 flex-wrap items-center gap-3">
+            <MagneticArrowButton onClick={() => setNewOpen(true)}>
+              Tạo dự án mới
+            </MagneticArrowButton>
+            <Button
+              variant="ghost"
+              onClick={() => importRef.current?.click()}
+              className="h-11 rounded-full border border-line px-4 text-ink-2 hover:border-ink-3/60 hover:text-ink"
+            >
+              <FileUp className="h-4 w-4" aria-hidden="true" />
+              Nhập JSON
+            </Button>
+            <input
+              ref={importRef}
+              type="file"
+              accept=".json,application/json"
+              className="hidden"
+              onChange={(e) => {
+                void handleImportProject(e.target.files?.[0] ?? null);
+                e.target.value = '';
+              }}
+            />
+          </div>
         </div>
-      </section>
+      </CanvasGridBeamHero>
 
       {/* 4 Phòng chức năng — Monochrome Editorial Index */}
       <section className="space-y-3.5">

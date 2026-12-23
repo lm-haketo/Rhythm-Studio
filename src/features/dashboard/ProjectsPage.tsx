@@ -3,7 +3,7 @@ import { Copy, Download, FileText, FolderOpen, Plus, Search, Trash2 } from 'luci
 import { DIALECT_LABEL } from '../../shared/defaults';
 import { exportLyricsTxt, exportProjectJson } from '../../storage/backup';
 import { useProjectStore, useUiStore } from '../../state';
-import { Badge, Button, EmptyState } from '../../components/ui';
+import { Badge, Button, DeleteConfirmDialog, EmptyState } from '../../components/ui';
 import { NewProjectModal } from './NewProjectModal';
 
 export function ProjectsPage() {
@@ -17,6 +17,7 @@ export function ProjectsPage() {
 
   const [query, setQuery] = useState('');
   const [newOpen, setNewOpen] = useState(false);
+  const [pendingDelete, setPendingDelete] = useState<{ id: string; title: string } | null>(null);
 
   const filtered = projects.filter((p) => {
     const q = query.trim().toLowerCase();
@@ -33,10 +34,15 @@ export function ProjectsPage() {
     setView('workspace');
   };
 
-  const handleDelete = async (id: string, title: string) => {
-    if (!window.confirm(`Xóa vĩnh viễn dự án "${title}" cùng các phiên bản của nó?`)) return;
-    await deleteProject(id);
-    showToast(`Đã xóa dự án "${title}"`, 'info');
+  const handleDelete = (id: string, title: string) => {
+    setPendingDelete({ id, title });
+  };
+
+  const confirmDelete = async () => {
+    if (!pendingDelete) return;
+    await deleteProject(pendingDelete.id);
+    showToast(`Đã xóa dự án "${pendingDelete.title}"`, 'info');
+    setPendingDelete(null);
   };
 
   return (
@@ -175,7 +181,7 @@ export function ProjectsPage() {
                     aria-label={`Xóa ${p.title}`}
                     title="Xóa dự án"
                     className="hover:text-danger"
-                    onClick={() => void handleDelete(p.id, p.title)}
+                    onClick={() => handleDelete(p.id, p.title)}
                   >
                     <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                   </Button>
@@ -187,6 +193,14 @@ export function ProjectsPage() {
       )}
 
       <NewProjectModal open={newOpen} onClose={() => setNewOpen(false)} />
+      <DeleteConfirmDialog
+        open={Boolean(pendingDelete)}
+        title="Xóa dự án này?"
+        description={`Toàn bộ lời rap, mạch truyện và lịch sử phiên bản của “${pendingDelete?.title ?? ''}” sẽ bị xóa vĩnh viễn.`}
+        confirmLabel="Xóa dự án"
+        onConfirm={confirmDelete}
+        onClose={() => setPendingDelete(null)}
+      />
     </div>
   );
 }
