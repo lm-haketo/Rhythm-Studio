@@ -72,9 +72,12 @@
   --ux-accent-2: #7db4ff;
   --ux-accent-soft: rgba(183, 164, 255, 0.15);
   --ux-accent-ink: #0b0c12;
+  --ux-mint: #7ee8c0;
+  --ux-warn: #ffb26b;
   --ux-danger: #ff7d8c;
   --ux-shadow: rgba(0, 0, 0, 0.45);
   --ux-shadow-strong: rgba(0, 0, 0, 0.72);
+  --ux-grad: linear-gradient(120deg, #b7a4ff, #7db4ff 55%, #a5f2d3);
   --topbar-h: 52px;
   --sidebar-w: 236px;
   --sidebar-rail-w: 60px;
@@ -147,7 +150,10 @@
   --ux-accent-2: #2f8fe0;
   --ux-accent-soft: rgba(106, 87, 242, 0.12);
   --ux-accent-ink: #ffffff;
+  --ux-mint: #119c72;
+  --ux-warn: #d6731e;
   --ux-danger: #d93a55;
   --ux-shadow: rgba(40, 30, 80, 0.14);
   --ux-shadow-strong: rgba(40, 30, 80, 0.3);
+  --ux-grad: linear-gradient(120deg, #7b61ff, #3d8bff 55%, #1fb89a);
 }

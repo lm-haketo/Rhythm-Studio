@@ -113,25 +113,39 @@ test.describe('Rhythm Studio — E2E, Light/Dark Theme, Auth Modal, Security & R
     await page.locator('button[type="submit"]').click();
     await expect(page.getByRole('alert')).toContainText(/email hợp lệ/i);
 
-    // Chuyển sang Quên mật khẩu (#405) rồi quay lại
+    // Chuyển sang Quên mật khẩu (#405) rồi kiểm tra validation + quay lại
     await page.getByRole('button', { name: /Quên mật khẩu/i }).click();
-    await expect(page.getByRole('heading', { name: 'Khôi phục mật khẩu' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Quên mật khẩu' })).toBeVisible();
+    await page.locator('#reset-email').fill('sai-dinh-dang');
+    await page.locator('.u405-send').click();
+    await expect(page.locator('.u405-err-msg')).toContainText(/email hợp lệ/i);
     await page.getByRole('button', { name: /Quay lại đăng nhập/i }).click();
 
-    // 3. Điều hướng sang trang Đăng ký riêng (signup.html — #404 + consent 91/2025/QH15)
+    // 3. Điều hướng sang trang Đăng ký riêng (signup.html — #404 + #411 Terms agreement)
     await page.getByRole('link', { name: /Đăng ký/i }).first().click();
     await expect(page).toHaveURL(/signup\.html/);
-    await expect(page.getByRole('heading', { name: 'Tạo tài khoản mới' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Tạo tài khoản' })).toBeVisible();
 
-    const submitSignUp = page.locator('button[type="submit"]');
-    await expect(submitSignUp).toBeDisabled();
+    const agreeGo = page.locator('.u411-go');
+    await expect(agreeGo).toHaveAttribute('aria-disabled', 'true');
 
     await page.locator('#signup-email').fill('artist@rhythm.vn');
     await page.locator('#signup-password').fill('RapStudio2026!');
-    await expect(submitSignUp).toBeDisabled();
+    await expect(agreeGo).toHaveAttribute('aria-disabled', 'true');
 
-    await page.locator('input[type="checkbox"]').check();
-    await expect(submitSignUp).toBeEnabled();
+    // Chọn Đồng ý tất cả -> 3 checkbox được tick tuần tự và nút kích hoạt
+    await page.locator('.u411-all').click();
+    await expect(agreeGo).toHaveAttribute('aria-disabled', 'false', { timeout: 2000 });
+
+    // Bỏ chọn 1 điều khoản bắt buộc -> nút vô hiệu trở lại
+    await page.locator('.u411-row .u411-r').first().click();
+    await expect(agreeGo).toHaveAttribute('aria-disabled', 'true');
+
+    // Kiểm tra đổi theme Sáng/Tối ngay trên signup.html
+    await page.getByTestId('theme-toggle').click();
+    await expect(html).toHaveAttribute('data-theme', 'light');
+    await page.getByTestId('theme-toggle').click();
+    await expect(html).toHaveAttribute('data-theme', 'dark');
 
     // Quay lại trang chính Rhythm Studio
     await page.getByRole('link', { name: /Quay lại Rhythm Studio/i }).click();
