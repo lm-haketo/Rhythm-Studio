@@ -140,4 +140,22 @@ describe('Vietnamese Phonology Engine — 5-component parser & edge cases', () =
     expect(cmp.isIdentical).toBe(true);
     expect(cmp.explanationVi.length).toBeGreaterThan(5);
   });
+
+  it('phân biệt nguyên âm dài/ngắn -ai/-ay (ài vs ày) và -ao/-au (đao vs đau)', () => {
+    const ai = analyzeSyllable('ài');
+    const ay = analyzeSyllable('ày');
+    const bai = analyzeSyllable('bài');
+    const bay = analyzeSyllable('bày');
+    expect(ai.orthographic.nucleus).toBe('a');
+    expect(ay.orthographic.nucleus).toBe('ă');
+    expect(compareSyllables(ai, bai, 'north').primaryType).toBe('perfect');
+    expect(compareSyllables(ay, bay, 'north').primaryType).toBe('perfect');
+    expect(compareSyllables(ai, ay, 'north').primaryType).not.toBe('perfect');
+
+    const dao = analyzeSyllable('đao');
+    const dau = analyzeSyllable('đau');
+    expect(dao.orthographic.nucleus).toBe('a');
+    expect(dau.orthographic.nucleus).toBe('ă');
+    expect(compareSyllables(dao, dau, 'north').primaryType).not.toBe('perfect');
+  });
 });

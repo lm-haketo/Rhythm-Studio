@@ -181,17 +181,16 @@ export function RhymeFinderPage() {
   }, [filter.dialect, init]);
 
   useEffect(() => {
-    setSelected((prev) => {
-      const next =
-        prev && results.some((r) => r.entryId === prev.entryId)
-          ? prev
-          : (results[0] ?? null);
-      if (next) {
-        void inspect(next.text, filter.dialect);
-      }
-      return next;
-    });
-  }, [results, filter.dialect, inspect]);
+    setSelected((prev) =>
+      prev && results.some((r) => r.entryId === prev.entryId) ? prev : (results[0] ?? null),
+    );
+  }, [results]);
+
+  useEffect(() => {
+    if (selected) {
+      void inspect(selected.text, filter.dialect);
+    }
+  }, [selected?.text, filter.dialect, inspect]);
 
   const run = (override?: Partial<RhymeSearchFilter>) => void search(draft, override);
 
@@ -417,10 +416,7 @@ export function RhymeFinderPage() {
                         <button
                           key={r.entryId}
                           type="button"
-                          onClick={() => {
-                            setSelected(r);
-                            void inspect(r.text, filter.dialect);
-                          }}
+                          onClick={() => setSelected(r)}
                           onDoubleClick={() => copyWord(r)}
                           title={r.meaning ?? r.explanationVi}
                           className={`group flex min-w-0 items-center justify-between gap-2 rounded-xl border px-3 py-2 text-left text-sm transition-all duration-150 ${

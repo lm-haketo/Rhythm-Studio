@@ -160,14 +160,11 @@ export const useRhymeStore = create<RhymeState>((set, get) => ({
     return analysis;
   },
 
-  async inspectWord(word, dialect) {
+  async inspectWord(word, _dialect) {
     const clean = word.trim();
     if (!clean) return;
-    set({ wordAnalysisText: clean, query: clean });
-    await Promise.all([
-      get().searchRhymes(clean, dialect ? { dialect } : undefined),
-      get().searchSynonyms(clean),
-    ]);
+    set({ wordAnalysisText: clean });
+    await get().searchSynonyms(clean);
   },
 
   async loadRhymeBanks(projectId) {

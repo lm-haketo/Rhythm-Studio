@@ -36,7 +36,10 @@ export function analyzeSyllable(input: string): SyllableAnalysis {
   else if (onsetText === 'gi' && rest === '') rest = 'i';
   const nucleusText = VOWELS.find(v => rest.startsWith(v));
   if (!nucleusText || rest !== nucleusText) return emptyFallback(raw, normalized);
-  const nucleus = ({ia:'iə',ya:'iə',iê:'iə',yê:'iə',ua:'uə',uô:'uə',ưa:'ɯə',ươ:'ɯə'} as Record<string,string>)[nucleusText] ?? nucleusText;
+  let nucleus = ({ia:'iə',ya:'iə',iê:'iə',yê:'iə',ua:'uə',uô:'uə',ưa:'ɯə',ươ:'ɯə'} as Record<string,string>)[nucleusText] ?? nucleusText;
+  if (nucleusText === 'a' && (codaMatch?.[0] === 'y' || codaMatch?.[0] === 'u')) {
+    nucleus = 'ă';
+  }
   if (codaClass === 'stop' && tone !== 'sac' && tone !== 'nang') return emptyFallback(raw, normalized);
   const component: SyllableComponents = { onset: ({c:'k',k:'k',q:'k',g:'ɣ',gh:'ɣ',ng:'ŋ',ngh:'ŋ'} as Record<string,string>)[onsetText ?? ''] ?? (onsetText === 'gi' ? 'gi' : onset), glide, nucleus, coda, codaClass, tone, toneGroup: tone === 'ngang' || tone === 'huyen' ? 'bang' : 'trac', isChecked: codaClass === 'stop' };
   const south = { ...component, tone: tone === 'nga' ? 'hoi' as Tone : tone, onset: ['d','gi','r','v'].includes(onsetText ?? '') ? 'j' : component.onset };

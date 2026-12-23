@@ -54,7 +54,16 @@ test.describe('Rhythm Studio — E2E, Light/Dark Theme, Auth Modal, Security & R
       expect(bodyText).not.toMatch(/coming soon|placeholder|TODO/i);
     }
 
+    // 2b. Kiểm tra Tìm vần không bị nhảy lặp vô hạn (vd: tìm "ài" không tự nhảy sang "ày")
+    await nav.getByRole('button', { name: 'Tìm vần' }).click();
+    const rhymeInput = page.locator('#rhyme-query');
+    await rhymeInput.fill('ài');
+    await page.getByRole('button', { name: 'Dò vần' }).click();
+    await page.waitForTimeout(600);
+    await expect(rhymeInput).toHaveValue('ài');
+
     // 3. Kiểm tra các tab Dữ liệu, Từ điển mở & Pháp lý (chuẩn vn-law-check) trong Cài đặt
+    await nav.getByRole('button', { name: 'Cài đặt' }).click();
     const main = page.locator('main').first();
     await main.getByRole('tab', { name: 'Dữ liệu & Sao lưu' }).click();
     await expect(main).toContainText(/Xóa toàn bộ dữ liệu/i);
