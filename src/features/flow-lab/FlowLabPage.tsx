@@ -436,7 +436,7 @@ export function FlowLabPage() {
         </div>
 
         {/* 6 Flow Patterns */}
-        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-6">
+        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
           {PATTERN_IDS.map((pid) => {
             const preset = FLOW_PATTERN_PRESETS[pid];
             const isActive = activeVariation?.patternId === pid;

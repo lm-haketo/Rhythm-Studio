@@ -98,49 +98,44 @@ test.describe('Rhythm Studio — E2E, Light/Dark Theme, Auth Modal, Security & R
     await page.getByTestId('theme-toggle').click();
     await expect(html).toHaveAttribute('data-theme', 'dark');
 
-    // 2. Mở Auth Modal (#403 Đăng nhập)
+    // 2. Điều hướng sang trang Đăng nhập riêng (signin.html — #403 / #405)
     await page.getByTestId('open-auth-btn').click();
-    const authDialog = page.getByRole('dialog', { name: 'Đăng nhập' });
-    await expect(authDialog).toBeVisible();
+    await expect(page).toHaveURL(/signin\.html/);
+    await expect(page.getByRole('heading', { name: 'Đăng nhập' })).toBeVisible();
 
-    // Kiểm tra nút hiện/ẩn mật khẩu & validation email lỗi
-    const pwdInput = authDialog.locator('input[type="password"]');
+    const pwdInput = page.locator('#signin-password');
     await pwdInput.fill('Secret123');
-    await authDialog.getByRole('button', { name: 'Hiện mật khẩu' }).click();
-    await expect(authDialog.locator('input[type="text"]').last()).toHaveValue('Secret123');
-    await authDialog.getByRole('button', { name: 'Ẩn mật khẩu' }).click();
+    await page.getByRole('button', { name: 'Hiện mật khẩu' }).click();
+    await expect(pwdInput).toHaveAttribute('type', 'text');
+    await page.getByRole('button', { name: 'Ẩn mật khẩu' }).click();
 
-    await authDialog.locator('input[type="email"]').fill('khong-hop-le');
-    await authDialog.locator('button[type="submit"]').click();
-    await expect(authDialog.getByRole('alert')).toContainText(/email hợp lệ/i);
+    await page.locator('#signin-email').fill('khong-hop-le');
+    await page.locator('button[type="submit"]').click();
+    await expect(page.getByRole('alert')).toContainText(/email hợp lệ/i);
 
-    // 3. Chuyển sang Đăng ký (#404 — password strength 4/4 + consent checkbox 91/2025/QH15)
-    await authDialog.getByRole('button', { name: 'Tạo tài khoản' }).click();
-    const signUpDialog = page.getByRole('dialog', { name: 'Tạo tài khoản' });
-    await expect(signUpDialog).toBeVisible();
+    // Chuyển sang Quên mật khẩu (#405) rồi quay lại
+    await page.getByRole('button', { name: /Quên mật khẩu/i }).click();
+    await expect(page.getByRole('heading', { name: 'Khôi phục mật khẩu' })).toBeVisible();
+    await page.getByRole('button', { name: /Quay lại đăng nhập/i }).click();
 
-    const submitSignUp = signUpDialog.locator('button[type="submit"]');
+    // 3. Điều hướng sang trang Đăng ký riêng (signup.html — #404 + consent 91/2025/QH15)
+    await page.getByRole('link', { name: /Đăng ký/i }).first().click();
+    await expect(page).toHaveURL(/signup\.html/);
+    await expect(page.getByRole('heading', { name: 'Tạo tài khoản mới' })).toBeVisible();
+
+    const submitSignUp = page.locator('button[type="submit"]');
     await expect(submitSignUp).toBeDisabled();
 
-    await signUpDialog.locator('input[type="email"]').fill('artist@rhythm.vn');
-    await signUpDialog.locator('input[type="password"]').fill('RapStudio2026!');
-    await expect(signUpDialog.getByLabel('Độ mạnh mật khẩu 4 trên 4')).toBeVisible();
-    // Vẫn bị khóa khi chưa tick checkbox đồng ý
+    await page.locator('#signup-email').fill('artist@rhythm.vn');
+    await page.locator('#signup-password').fill('RapStudio2026!');
     await expect(submitSignUp).toBeDisabled();
 
-    await signUpDialog.locator('input[type="checkbox"]').check();
+    await page.locator('input[type="checkbox"]').check();
     await expect(submitSignUp).toBeEnabled();
 
-    // 4. Chuyển sang Quên mật khẩu (#405)
-    await signUpDialog.getByRole('button', { name: 'Quay lại đăng nhập' }).click();
-    await page.getByRole('dialog', { name: 'Đăng nhập' }).getByRole('button', { name: /Quên mật khẩu/i }).click();
-    const resetDialog = page.getByRole('dialog', { name: 'Khôi phục mật khẩu' });
-    await expect(resetDialog).toBeVisible();
-    await expect(resetDialog).toContainText(/không tiết lộ trạng thái đăng ký/i);
-
-    // Đóng modal an toàn
-    await resetDialog.getByRole('button', { name: /Đóng/i }).click();
-    await expect(resetDialog).toBeHidden();
+    // Quay lại trang chính Rhythm Studio
+    await page.getByRole('link', { name: /Quay lại Rhythm Studio/i }).click();
+    await expect(page).toHaveURL(/index\.html|\/$/);
 
     expect(pageErrors, `Phát hiện pageerror: ${pageErrors.join(' | ')}`).toEqual([]);
   });

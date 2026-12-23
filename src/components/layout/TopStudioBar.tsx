@@ -45,7 +45,6 @@ export function TopStudioBar() {
 
   const user = useAuthStore((s) => s.user);
   const syncStatus = useAuthStore((s) => s.syncStatus);
-  const openAuthModal = useAuthStore((s) => s.openAuthModal);
 
   const currentDialect: Dialect = activeProject?.dialect ?? prefs.defaultDialect;
   const beatGrid = activeProject?.beatGrid ?? transport.beatGrid;
@@ -147,19 +146,19 @@ export function TopStudioBar() {
             type="button"
             onClick={() => handleBpmStep(-1)}
             aria-label="Giảm 1 BPM"
-            className="flex h-6 w-5 items-center justify-center rounded text-ink-2 transition-colors hover:bg-hover hover:text-ink"
+            className="flex h-6 w-6 items-center justify-center rounded-md border border-line bg-panel text-ink-2 transition-colors hover:bg-hover hover:text-ink"
           >
             -
           </button>
           <div className="flex min-w-[68px] items-baseline justify-center gap-1 rounded-md border border-line bg-panel px-2 py-0.5">
-            <span className="font-semibold text-beat">{beatGrid.bpm}</span>
+            <span className="font-semibold text-ink">{beatGrid.bpm}</span>
             <span className="text-[9px] font-semibold tracking-wider text-ink-3">BPM</span>
           </div>
           <button
             type="button"
             onClick={() => handleBpmStep(1)}
             aria-label="Tăng 1 BPM"
-            className="flex h-6 w-5 items-center justify-center rounded text-ink-2 transition-colors hover:bg-hover hover:text-ink"
+            className="flex h-6 w-6 items-center justify-center rounded-md border border-line bg-panel text-ink-2 transition-colors hover:bg-hover hover:text-ink"
           >
             +
           </button>
@@ -170,7 +169,7 @@ export function TopStudioBar() {
         </span>
 
         <span
-          className="hidden min-w-[60px] rounded-md bg-panel px-1.5 py-0.5 text-center font-mono text-[11px] tabular-nums text-info lg:inline"
+          className="hidden min-w-[60px] rounded-md border border-line bg-panel px-1.5 py-0.5 text-center font-mono text-[11px] font-medium tabular-nums text-ink lg:inline"
           title="Bar.Beat.Tick"
         >
           {formatPosition(transport.currentTick, beatGrid.timeSignature)}
@@ -210,7 +209,7 @@ export function TopStudioBar() {
               onClick={() => handleDialectChange(d)}
               className={`rounded-md px-2 py-0.5 text-[11px] font-medium transition-all duration-150 ${
                 currentDialect === d
-                  ? 'border border-line bg-panel text-beat shadow-sm'
+                  ? 'border border-line bg-panel font-semibold text-ink shadow-sm'
                   : 'text-ink-3 hover:text-ink-2'
               }`}
             >
@@ -270,16 +269,15 @@ export function TopStudioBar() {
             </span>
           </button>
         ) : (
-          <Button
-            variant="secondary"
-            size="sm"
-            onClick={() => openAuthModal('signin')}
+          <a
+            href="./signin.html"
             aria-label="Đăng nhập tài khoản"
             data-testid="open-auth-btn"
+            className="inline-flex h-7 items-center gap-1.5 rounded-md border border-line bg-elevated px-2.5 text-xs font-medium text-ink transition-colors hover:bg-hover"
           >
             <LogIn className="h-3.5 w-3.5" aria-hidden="true" />
             <span className="hidden sm:inline">Đăng nhập</span>
-          </Button>
+          </a>
         )}
 
         <Button

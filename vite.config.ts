@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url';
 import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 
@@ -39,5 +40,16 @@ export default defineConfig({
       ?.VITE_BASE_PATH || './',
   plugins: [react(), cspPlugin()],
   worker: { format: 'es' },
-  build: { target: 'es2022', sourcemap: false, chunkSizeWarningLimit: 700 },
+  build: {
+    target: 'es2022',
+    sourcemap: false,
+    chunkSizeWarningLimit: 700,
+    rollupOptions: {
+      input: {
+        main: fileURLToPath(new URL('./index.html', import.meta.url)),
+        signin: fileURLToPath(new URL('./signin.html', import.meta.url)),
+        signup: fileURLToPath(new URL('./signup.html', import.meta.url)),
+      },
+    },
+  },
 });

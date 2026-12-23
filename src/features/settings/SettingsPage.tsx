@@ -58,7 +58,6 @@ export function SettingsPage() {
   const user = useAuthStore((s) => s.user);
   const syncStatus = useAuthStore((s) => s.syncStatus);
   const lastSyncedAt = useAuthStore((s) => s.lastSyncedAt);
-  const openAuthModal = useAuthStore((s) => s.openAuthModal);
   const signOut = useAuthStore((s) => s.signOut);
   const syncAllFromCloud = useAuthStore((s) => s.syncAllFromCloud);
 
@@ -315,13 +314,19 @@ export function SettingsPage() {
                 <Badge tone="neutral">Chế độ Khách</Badge>
               </div>
               <div className="flex flex-wrap gap-2">
-                <Button variant="primary" onClick={() => openAuthModal('signin')}>
+                <a
+                  href="./signin.html"
+                  className="inline-flex h-9 items-center gap-2 rounded-lg bg-ink px-3.5 text-sm font-semibold text-canvas transition-opacity hover:opacity-90"
+                >
                   <LogIn className="h-4 w-4" aria-hidden="true" />
                   Đăng nhập
-                </Button>
-                <Button variant="secondary" onClick={() => openAuthModal('signup')}>
+                </a>
+                <a
+                  href="./signup.html"
+                  className="inline-flex h-9 items-center gap-2 rounded-lg border border-line bg-elevated px-3.5 text-sm font-medium text-ink transition-colors hover:bg-hover"
+                >
                   Tạo tài khoản mới
-                </Button>
+                </a>
               </div>
             </div>
           )}

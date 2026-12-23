@@ -148,7 +148,8 @@ export function AdlibStudioPage() {
           </p>
           <h1 className="mt-1 text-2xl font-bold tracking-tight text-ink">Adlib Studio</h1>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <span className="text-xs text-ink-3">Mật độ:</span>
           <div className="flex items-center gap-1 rounded-full border border-line bg-panel p-0.5 text-xs">
             {(
               [
@@ -179,10 +180,10 @@ export function AdlibStudioPage() {
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_320px]">
         <section className="min-w-0 space-y-4">
           {/* Chip lọc 7 nhóm */}
-          <div className="flex flex-wrap gap-1.5" role="group" aria-label="Lọc loại adlib">
+          <div className="flex flex-wrap gap-1" role="group" aria-label="Lọc loại adlib">
             <button
               type="button"
-              className={`rounded-full px-3 py-1 text-xs transition-colors ${
+              className={`rounded-full px-2.5 py-1 text-xs transition-colors ${
                 filter === 'all'
                   ? 'bg-ink font-medium text-canvas'
                   : 'border border-line bg-panel text-ink-2 hover:text-ink'
@@ -195,7 +196,7 @@ export function AdlibStudioPage() {
               <button
                 key={c}
                 type="button"
-                className={`rounded-full px-3 py-1 text-xs transition-colors ${
+                className={`rounded-full px-2.5 py-1 text-xs transition-colors ${
                   filter === c
                     ? 'bg-elevated font-medium text-ink ring-1 ring-line'
                     : 'border border-line bg-panel text-ink-3 hover:text-ink-2'
@@ -358,7 +359,7 @@ export function AdlibStudioPage() {
                 ))}
               </select>
             </label>
-            <Button size="sm" variant="primary" className="w-full" onClick={() => void addManual()}>
+            <Button size="sm" variant="secondary" className="w-full" onClick={() => void addManual()}>
               <Plus className="h-3.5 w-3.5" aria-hidden="true" />
               Thêm adlib
             </Button>

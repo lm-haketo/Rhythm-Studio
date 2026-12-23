@@ -207,14 +207,16 @@ export function BeatAudioPanel({ grid }: { grid: BeatGridConfig }) {
         {/* Subdivision */}
         <div className="studio-well rounded-xl p-3 space-y-1.5">
           <span className="studio-label block">Lưới chia (Snap)</span>
-          <div className="studio-tab-rail w-full">
+          <div className="grid grid-cols-4 gap-1 rounded-lg border border-line bg-panel p-0.5">
             {SUBDIVISIONS.map((sub) => (
               <button
                 key={sub}
                 type="button"
                 onClick={() => commitGrid({ subdivision: sub })}
-                className={`flex-1 font-mono ${
-                  grid.subdivision === sub ? 'studio-tab-active' : 'studio-tab'
+                className={`rounded-md px-1 py-1 text-center font-mono text-[11px] font-medium transition-colors ${
+                  grid.subdivision === sub
+                    ? 'bg-elevated text-ink shadow-sm'
+                    : 'text-ink-3 hover:text-ink-2'
                 }`}
               >
                 {sub}

@@ -5,7 +5,7 @@ import { useRhymeStore } from '../../state/useRhymeStore';
 import { useProjectStore } from '../../state/useProjectStore';
 import { useUiStore } from '../../state/useUiStore';
 import { analyzePhrase } from '../../engines/phonology';
-import type { Dialect, RhymeMatchResult, RhymeSearchFilter } from '../../shared/types/phonology';
+import type { RhymeMatchResult, RhymeSearchFilter } from '../../shared/types/phonology';
 
 const TONE_NAME: Record<string, string> = {
   ngang: 'ngang',
@@ -29,12 +29,6 @@ const TONE_FILTERS: Array<{ value: NonNullable<RhymeSearchFilter['toneFilter']>;
   { value: 'match_input', label: 'Cùng thanh' },
   { value: 'bang', label: 'Bằng' },
   { value: 'trac', label: 'Trắc' },
-];
-
-const DIALECT_FILTERS: Array<{ value: Dialect; label: string }> = [
-  { value: 'north', label: 'Bắc' },
-  { value: 'central', label: 'Trung' },
-  { value: 'south', label: 'Nam' },
 ];
 
 export function RhymeSuggestionsPanel() {
@@ -188,10 +182,16 @@ export function RhymeFinderPage() {
 
   useEffect(() => {
     setSelected((prev) => {
-      if (prev && results.some((r) => r.entryId === prev.entryId)) return prev;
-      return results[0] ?? null;
+      const next =
+        prev && results.some((r) => r.entryId === prev.entryId)
+          ? prev
+          : (results[0] ?? null);
+      if (next) {
+        void inspect(next.text, filter.dialect);
+      }
+      return next;
     });
-  }, [results]);
+  }, [results, filter.dialect, inspect]);
 
   const run = (override?: Partial<RhymeSearchFilter>) => void search(draft, override);
 
@@ -369,28 +369,6 @@ export function RhymeFinderPage() {
             })}
           </div>
 
-          <span className="hidden h-4 w-px bg-line sm:inline-block" aria-hidden="true" />
-
-          <div className="flex items-center gap-1" role="group" aria-label="Chọn phương ngữ">
-            {DIALECT_FILTERS.map((opt) => {
-              const active = filter.dialect === opt.value;
-              return (
-                <button
-                  key={opt.value}
-                  type="button"
-                  onClick={() => updateFilterAndSearch({ dialect: opt.value })}
-                  className={`rounded-full px-2.5 py-1 transition-colors ${
-                    active
-                      ? 'bg-elevated font-medium text-ink ring-1 ring-line'
-                      : 'text-ink-3 hover:bg-hover hover:text-ink-2'
-                  }`}
-                >
-                  {opt.label}
-                </button>
-              );
-            })}
-          </div>
-
           <label className="ml-auto flex items-center gap-2 font-mono text-[11px] text-ink-3">
             <span>Tối thiểu {filter.minScore ?? 55}%</span>
             <input
@@ -400,7 +378,7 @@ export function RhymeFinderPage() {
               max="100"
               value={filter.minScore ?? 55}
               onChange={(e) => updateFilterAndSearch({ minScore: Number(e.target.value) })}
-              className="w-20 accent-ink"
+              className="w-24 accent-ink"
             />
           </label>
         </div>
@@ -432,7 +410,7 @@ export function RhymeFinderPage() {
                       {group.items.length}
                     </span>
                   </div>
-                  <div className="flex flex-wrap gap-2">
+                  <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4">
                     {group.items.map((r) => {
                       const isSelected = selected?.entryId === r.entryId;
                       return (
@@ -445,21 +423,16 @@ export function RhymeFinderPage() {
                           }}
                           onDoubleClick={() => copyWord(r)}
                           title={r.meaning ?? r.explanationVi}
-                          className={`group inline-flex items-center gap-2 rounded-xl border px-3 py-1.5 text-sm transition-all duration-150 ${
+                          className={`group flex min-w-0 items-center justify-between gap-2 rounded-xl border px-3 py-2 text-left text-sm transition-all duration-150 ${
                             isSelected
-                              ? 'border-ink/40 bg-elevated text-ink'
+                              ? 'border-ink/45 bg-elevated text-ink'
                               : 'border-line bg-panel text-ink-2 hover:border-ink-3/60 hover:bg-elevated hover:text-ink'
                           }`}
                         >
-                          <span className="font-medium">{r.text}</span>
-                          <span className="font-mono text-[10px] tabular-nums text-ink-3">
+                          <span className="truncate font-medium">{r.text}</span>
+                          <span className="shrink-0 font-mono text-[10px] tabular-nums text-ink-3">
                             {r.phoneticScore}%
                           </span>
-                          {!r.isNaturalPhrase && (
-                            <span className="rounded bg-elevated px-1 text-[9px] text-ink-3">
-                              ghép
-                            </span>
-                          )}
                         </button>
                       );
                     })}
