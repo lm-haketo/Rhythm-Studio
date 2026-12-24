@@ -1,5 +1,15 @@
 ﻿import { useEffect, useMemo, useState } from 'react';
-import { ArrowRight, BookOpen, Clock3, Plus, Sparkles } from 'lucide-react';
+import {
+  ArrowRight,
+  BookOpen,
+  Clock3,
+  Copy,
+  Download,
+  HelpCircle,
+  Highlighter,
+  Maximize2,
+  Plus,
+} from 'lucide-react';
 import { useProjectStore } from '../../state/useProjectStore';
 import { useUiStore } from '../../state/useUiStore';
 import { useRhymeStore } from '../../state/useRhymeStore';
@@ -10,6 +20,8 @@ import { EmptyState } from '../../components/ui/EmptyState';
 import { diffVersionPayloads } from '../../engines/story';
 import { uid } from '../../shared/unicode';
 import type { LyricLine, LyricSection, StoryBeat } from '../../shared/types';
+import { computeSectionRhymeTokens } from './rhymeHighlight';
+import { TeleprompterModal } from './TeleprompterModal';
 
 const SECTION_TYPES = ['intro', 'verse', 'pre_hook', 'hook', 'bridge', 'outro', 'skit'] as const;
 const SECTION_LABEL: Record<string, string> = {
@@ -20,6 +32,16 @@ const SECTION_LABEL: Record<string, string> = {
   bridge: 'Bridge',
   outro: 'Outro',
   skit: 'Skit',
+};
+
+const SECTION_BADGE_CLASS: Record<string, string> = {
+  intro: 'bg-sky-400/15 text-sky-300',
+  verse: 'bg-emerald-400/15 text-emerald-300',
+  pre_hook: 'bg-amber-400/15 text-amber-300',
+  hook: 'bg-rose-400/15 text-rose-300',
+  bridge: 'bg-violet-400/15 text-violet-300',
+  outro: 'bg-slate-400/15 text-slate-300',
+  skit: 'bg-cyan-400/15 text-cyan-300',
 };
 
 export function WorkspacePage() {
@@ -37,6 +59,9 @@ export function WorkspacePage() {
   const [drawer, setDrawer] = useState<'none' | 'story' | 'versions'>('none');
   const [diffIds, setDiffIds] = useState<[string, string] | null>(null);
   const [lastDraft, setLastDraft] = useState('');
+  const [rhymeHighlight, setRhymeHighlight] = useState(true);
+  const [showHints, setShowHints] = useState(false);
+  const [teleprompterOpen, setTeleprompterOpen] = useState(false);
 
   const sections = project?.sections ?? [];
   const activeSection = sections.find((s) => s.id === activeSectionId) ?? sections[0];
@@ -49,6 +74,33 @@ export function WorkspacePage() {
     const right = versions.find((v) => v.id === diffIds[1]);
     return left && right ? diffVersionPayloads(left.payload, right.payload) : [];
   }, [diffIds, versions]);
+
+  const rhymeTokensByLine = useMemo(() => {
+    if (!rhymeHighlight || !activeSection) return null;
+    return computeSectionRhymeTokens(activeSection.lines);
+  }, [rhymeHighlight, activeSection]);
+
+  useEffect(() => {
+    if (!project) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      const mod = e.ctrlKey || e.metaKey;
+      if (mod && e.key.toLowerCase() === 's') {
+        e.preventDefault();
+        void useProjectStore
+          .getState()
+          .saveVersion('manual', `Snapshot ${new Date().toLocaleTimeString('vi-VN')}`)
+          .then(() => showToast('Đã lưu snapshot phiên bản.', 'ok'));
+      } else if (mod && e.shiftKey && e.key.toLowerCase() === 'r') {
+        e.preventDefault();
+        setRhymeHighlight((v) => !v);
+      } else if (mod && e.shiftKey && e.key.toLowerCase() === 'p') {
+        e.preventDefault();
+        setTeleprompterOpen((v) => !v);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [project, showToast]);
 
   useEffect(() => {
     if (!project) return;
@@ -137,6 +189,80 @@ export function WorkspacePage() {
     focus(activeSection.id, line.id);
   };
 
+  const addSectionTemplate = async (
+    type: LyricSection['type'],
+    barCount: number,
+  ) => {
+    const count = sections.filter((s) => s.type === type).length + 1;
+    const lines: LyricLine[] = Array.from({ length: barCount }, (_, idx) => ({
+      id: uid('line'),
+      text: '',
+      barStart: idx,
+      barSpan: 1,
+      notes: '',
+    }));
+    const section: LyricSection = {
+      id: uid('section'),
+      type,
+      title: `${SECTION_LABEL[type] ?? type} ${count}`,
+      order: sections.length,
+      notes: '',
+      lines,
+    };
+    await mutate((p) => ({ ...p, sections: [...p.sections, section] }));
+    focus(section.id, lines[0].id);
+  };
+
+  const duplicateLineAfter = async (index: number) => {
+    if (!activeSection) return;
+    const source = activeSection.lines[index];
+    if (!source) return;
+    const copy: LyricLine = {
+      ...source,
+      id: uid('line'),
+      barStart: index + 1,
+    };
+    await updateSection(activeSection.id, (s) => {
+      const next = [...s.lines];
+      next.splice(index + 1, 0, copy);
+      return {
+        ...s,
+        lines: next.map((item, idx) => ({ ...item, barStart: idx })),
+      };
+    });
+    focus(activeSection.id, copy.id);
+  };
+
+  const formatLyrics = (markdown: boolean) =>
+    sections
+      .map((s) => {
+        const header = markdown ? `## [${SECTION_LABEL[s.type] ?? s.type}] ${s.title}` : `[${s.title}]`;
+        const body = s.lines.map((l) => l.text).join('\n');
+        return `${header}\n${body}`;
+      })
+      .join('\n\n');
+
+  const exportFile = (ext: 'txt' | 'md') => {
+    const content = formatLyrics(ext === 'md');
+    const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${project.title.replace(/[^\p{L}\p{N}_-]+/gu, '_') || 'lyrics'}.${ext}`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast(`Đã xuất file .${ext}`, 'ok');
+  };
+
+  const copyFormattedLyrics = async () => {
+    try {
+      await navigator.clipboard.writeText(formatLyrics(false));
+      showToast('Đã sao chép toàn bộ lyrics.', 'ok');
+    } catch {
+      showToast('Không thể truy cập clipboard.', 'err');
+    }
+  };
+
   const changeStoryBeat = async (beatId: string, patch: Partial<StoryBeat>) => {
     await mutate((p) => ({
       ...p,
@@ -157,13 +283,20 @@ export function WorkspacePage() {
               key={s.id}
               type="button"
               onClick={() => focus(s.id, s.lines[0]?.id)}
-              className={`whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
+              className={`flex items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors ${
                 activeSection?.id === s.id
                   ? 'bg-elevated text-ink'
                   : 'text-ink-3 hover:bg-hover hover:text-ink-2'
               }`}
             >
-              {s.title}
+              <span
+                className={`rounded px-1.5 py-0.5 font-mono text-[10px] uppercase ${
+                  SECTION_BADGE_CLASS[s.type] ?? 'bg-panel text-ink-3'
+                }`}
+              >
+                {SECTION_LABEL[s.type] ?? s.type}
+              </span>
+              <span>{s.title}</span>
             </button>
           ))}
           <button
@@ -176,7 +309,58 @@ export function WorkspacePage() {
           </button>
         </nav>
 
-        <div className="flex shrink-0 items-center gap-1.5">
+        <div className="flex shrink-0 flex-wrap items-center gap-1.5">
+          <Button
+            size="sm"
+            variant={rhymeHighlight ? 'secondary' : 'ghost'}
+            title="Tô màu vần (Ctrl+Shift+R)"
+            onClick={() => setRhymeHighlight((v) => !v)}
+          >
+            <Highlighter className="h-3.5 w-3.5" aria-hidden="true" />
+            Vần
+          </Button>
+          <Button
+            size="sm"
+            variant={showHints ? 'secondary' : 'ghost'}
+            onClick={() => setShowHints((v) => !v)}
+          >
+            <HelpCircle className="h-3.5 w-3.5" aria-hidden="true" />
+            Gợi ý
+          </Button>
+          <Button
+            size="sm"
+            variant="ghost"
+            title="Chế độ Teleprompter (Ctrl+Shift+P)"
+            onClick={() => setTeleprompterOpen(true)}
+          >
+            <Maximize2 className="h-3.5 w-3.5" aria-hidden="true" />
+            Teleprompter
+          </Button>
+          <Button
+            size="sm"
+            variant="ghost"
+            title="Sao chép lyrics"
+            onClick={() => void copyFormattedLyrics()}
+          >
+            <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+          </Button>
+          <Button
+            size="sm"
+            variant="ghost"
+            title="Xuất .txt"
+            onClick={() => exportFile('txt')}
+          >
+            <Download className="h-3.5 w-3.5" aria-hidden="true" />
+            .txt
+          </Button>
+          <Button
+            size="sm"
+            variant="ghost"
+            title="Xuất .md"
+            onClick={() => exportFile('md')}
+          >
+            .md
+          </Button>
           <Button
             size="sm"
             variant={drawer === 'story' ? 'secondary' : 'ghost'}
@@ -195,6 +379,47 @@ export function WorkspacePage() {
           </Button>
         </div>
       </div>
+
+      {/* Thanh gợi ý cho người mới + mẫu section nhanh */}
+      {showHints && (
+        <div className="border-b border-line bg-panel/40 px-4 py-2.5 text-xs text-ink-2">
+          <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-3">
+              <span>
+                <strong className="text-ink">Độ dài gợi ý:</strong> 8–14 âm tiết / bar
+              </span>
+              <span className="text-ink-3">·</span>
+              <span>
+                <strong className="text-ink">Kiểu vần:</strong> AABB (liền kề), ABAB (chéo), Multisyllabic (vần đa âm)
+              </span>
+              <span className="text-ink-3">·</span>
+              <span className="font-mono text-[11px] text-ink-3">
+                Ctrl+D nhân đôi · Ctrl+S lưu snapshot · Ctrl+Shift+R vần
+              </span>
+            </div>
+            <div className="flex flex-wrap items-center gap-1">
+              <span className="mr-1 text-ink-3">Chèn nhanh:</span>
+              {(
+                [
+                  ['intro', 4, 'Intro (4b)'],
+                  ['verse', 16, 'Verse (16b)'],
+                  ['hook', 8, 'Hook (8b)'],
+                  ['bridge', 4, 'Bridge (4b)'],
+                ] as const
+              ).map(([type, bars, label]) => (
+                <button
+                  key={type}
+                  type="button"
+                  onClick={() => void addSectionTemplate(type, bars)}
+                  className="rounded-md border border-line bg-well px-2 py-0.5 text-[11px] text-ink-2 hover:bg-elevated hover:text-ink"
+                >
+                  + {label}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Không gian viết chính rộng thoáng + Drawer phụ chỉ mở khi cần */}
       <div className="flex min-h-0 flex-1 overflow-hidden">
@@ -246,6 +471,7 @@ export function WorkspacePage() {
                 {activeSection.lines.map((line, i) => {
                   const syllableCount = line.text.trim() ? line.text.trim().split(/\s+/).length : 0;
                   const isFocused = activeLine?.id === line.id;
+                  const tokens = rhymeTokensByLine?.get(line.id);
                   return (
                     <div
                       key={line.id}
@@ -257,34 +483,57 @@ export function WorkspacePage() {
                       <span className="w-6 shrink-0 text-right font-mono text-[11px] tabular-nums text-ink-3">
                         {String(line.barStart + 1).padStart(2, '0')}
                       </span>
-                      <input
-                        aria-label={`Bar ${line.barStart + 1} lyrics`}
-                        className="min-w-0 flex-1 bg-transparent py-1 text-base leading-[1.8] text-ink outline-none placeholder:text-ink-3/45"
-                        placeholder="Viết câu rap tại đây (nhấn Enter để xuống dòng mới)…"
-                        value={line.text}
-                        onChange={(e) => void updateLine(line.id, e.target.value)}
-                        onKeyDown={(e) => {
-                          if (e.key === 'Enter' && !e.shiftKey) {
-                            e.preventDefault();
-                            void addLineAfter(i);
-                          }
-                        }}
-                        onSelect={(e) => {
-                          const t = e.currentTarget;
-                          const value = t.value.slice(t.selectionStart ?? 0, t.selectionEnd ?? 0);
-                          useProjectStore.getState().setSelection(
-                            value
-                              ? {
-                                  sectionId: activeSection.id,
-                                  lineId: line.id,
-                                  selectedText: value,
-                                  charStart: t.selectionStart ?? 0,
-                                  charEnd: t.selectionEnd ?? 0,
-                                }
-                              : null,
-                          );
-                        }}
-                      />
+                      <div className="relative min-w-0 flex-1">
+                        {rhymeHighlight && tokens && line.text && (
+                          <div
+                            aria-hidden="true"
+                            className="pointer-events-none absolute inset-0 overflow-hidden whitespace-pre py-1 text-base leading-[1.8] text-ink"
+                          >
+                            {tokens.map((tok, idx) =>
+                              tok.colorClass ? (
+                                <span key={idx} className={tok.colorClass}>
+                                  {tok.text}
+                                </span>
+                              ) : (
+                                <span key={idx}>{tok.text}</span>
+                              ),
+                            )}
+                          </div>
+                        )}
+                        <input
+                          aria-label={`Bar ${line.barStart + 1} lyrics`}
+                          className={`relative w-full bg-transparent py-1 text-base leading-[1.8] outline-none placeholder:text-ink-3/45 ${
+                            rhymeHighlight && line.text ? 'text-transparent caret-ink' : 'text-ink'
+                          }`}
+                          placeholder="Viết câu rap tại đây (nhấn Enter để xuống dòng mới)…"
+                          value={line.text}
+                          onChange={(e) => void updateLine(line.id, e.target.value)}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter' && !e.shiftKey) {
+                              e.preventDefault();
+                              void addLineAfter(i);
+                            } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'd') {
+                              e.preventDefault();
+                              void duplicateLineAfter(i);
+                            }
+                          }}
+                          onSelect={(e) => {
+                            const t = e.currentTarget;
+                            const value = t.value.slice(t.selectionStart ?? 0, t.selectionEnd ?? 0);
+                            useProjectStore.getState().setSelection(
+                              value
+                                ? {
+                                    sectionId: activeSection.id,
+                                    lineId: line.id,
+                                    selectedText: value,
+                                    charStart: t.selectionStart ?? 0,
+                                    charEnd: t.selectionEnd ?? 0,
+                                  }
+                                : null,
+                            );
+                          }}
+                        />
+                      </div>
                       <span className="shrink-0 font-mono text-[11px] tabular-nums text-ink-3">
                         {syllableCount > 0 ? `${syllableCount} âm` : ''}
                       </span>
@@ -484,6 +733,15 @@ export function WorkspacePage() {
           <p className="text-xs text-ink-3">Gợi ý nối ý</p>
           <p className="mt-1 text-sm text-ink">{lastDraft}</p>
         </div>
+      )}
+      {teleprompterOpen && (
+        <TeleprompterModal
+          title={project.title}
+          bpm={project.bpm}
+          sections={sections}
+          sectionLabel={SECTION_LABEL}
+          onClose={() => setTeleprompterOpen(false)}
+        />
       )}
     </div>
   );
