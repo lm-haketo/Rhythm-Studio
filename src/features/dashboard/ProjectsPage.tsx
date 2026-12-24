@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Copy, Download, FileText, FolderOpen, Plus, Search, Trash2 } from 'lucide-react';
 import { DIALECT_LABEL } from '../../shared/defaults';
+import { matchesAnyViField } from '../../shared/utils/viSearch';
 import { exportLyricsTxt, exportProjectJson } from '../../storage/backup';
 import { useProjectStore, useUiStore } from '../../state';
 import { Badge, Button, DeleteConfirmDialog, EmptyState } from '../../components/ui';
@@ -19,15 +20,9 @@ export function ProjectsPage() {
   const [newOpen, setNewOpen] = useState(false);
   const [pendingDelete, setPendingDelete] = useState<{ id: string; title: string } | null>(null);
 
-  const filtered = projects.filter((p) => {
-    const q = query.trim().toLowerCase();
-    if (!q) return true;
-    return (
-      p.title.toLowerCase().includes(q) ||
-      p.theme.toLowerCase().includes(q) ||
-      p.mood.toLowerCase().includes(q)
-    );
-  });
+  const filtered = projects.filter((p) =>
+    matchesAnyViField([p.title, p.theme, p.mood], query),
+  );
 
   const handleOpen = async (id: string) => {
     await selectProject(id);

@@ -1,5 +1,6 @@
 ﻿import { useMemo, useState } from 'react';
-import { AlertTriangle, Plus, Sparkles, Trash2 } from 'lucide-react';
+import { AlertTriangle, Plus, Search, Sparkles, Trash2 } from 'lucide-react';
+import { matchesAnyViField } from '../../shared/utils/viSearch';
 import { Button } from '../../components/ui/Button';
 import { Badge } from '../../components/ui/Badge';
 import { EmptyState } from '../../components/ui/EmptyState';
@@ -73,6 +74,7 @@ export function AdlibStudioPage() {
   const saveTemplate = useAdlibStore((s) => s.saveTemplate);
 
   const [filter, setFilter] = useState<AdlibCategory | 'all'>('all');
+  const [searchQuery, setSearchQuery] = useState('');
   const [newText, setNewText] = useState('');
   const [newCategory, setNewCategory] = useState<AdlibCategory>('hype');
   const [targetLineId, setTargetLineId] = useState<string>('');
@@ -90,15 +92,6 @@ export function AdlibStudioPage() {
   const adlibsPerBar = entries.length / totalBars;
   const densityLimit = DENSITY_THRESHOLD[density];
   const isOvercrowded = adlibsPerBar > densityLimit;
-  const visibleEntries = useMemo(
-    () =>
-      entries
-        .filter((a) => filter === 'all' || a.category === filter)
-        .slice()
-        .sort((a, b) => a.startTick - b.startTick),
-    [entries, filter],
-  );
-
   const lineLookup = useMemo(() => {
     const map = new Map<string, string>();
     if (!project) return map;
@@ -109,6 +102,19 @@ export function AdlibStudioPage() {
     }
     return map;
   }, [project]);
+
+  const visibleEntries = useMemo(
+    () =>
+      entries
+        .filter(
+          (a) =>
+            (filter === 'all' || a.category === filter) &&
+            matchesAnyViField([a.text, lineLookup.get(a.lineId)], searchQuery),
+        )
+        .slice()
+        .sort((a, b) => a.startTick - b.startTick),
+    [entries, filter, lineLookup, searchQuery],
+  );
 
   if (!project) {
     return (
@@ -316,11 +322,24 @@ export function AdlibStudioPage() {
 
           {/* Adlib Timeline đối chiếu trực tiếp câu rap */}
           <div className="overflow-hidden rounded-2xl border border-line bg-panel">
-            <div className="flex items-center justify-between border-b border-line px-4 py-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-3">
               <h2 className="text-sm font-semibold text-ink">Adlib Timeline</h2>
-              <span className="font-mono text-xs text-ink-3">
-                {entries.length} cue · PPQ 96
-              </span>
+              <div className="flex items-center gap-2">
+                <div className="flex items-center gap-1.5 rounded-lg border border-line bg-well px-2.5 py-1">
+                  <Search className="h-3.5 w-3.5 text-ink-3" aria-hidden="true" />
+                  <input
+                    type="search"
+                    aria-label="Tìm adlib hoặc câu rap"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder="Tìm adlib…"
+                    className="w-32 bg-transparent text-xs text-ink outline-none placeholder:text-ink-3 sm:w-40"
+                  />
+                </div>
+                <span className="font-mono text-xs text-ink-3">
+                  {entries.length} cue · PPQ 96
+                </span>
+              </div>
             </div>
             {visibleEntries.length ? (
               <div className="divide-y divide-line">

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Bookmark, Check, Copy, CornerDownLeft, Search, Trash2 } from 'lucide-react';
 import { Button } from '../../components/ui/Button';
+import { matchesAnyViField, matchesViQuery } from '../../shared/utils/viSearch';
 import { useRhymeStore } from '../../state/useRhymeStore';
 import { useProjectStore } from '../../state/useProjectStore';
 import { useUiStore } from '../../state/useUiStore';
@@ -28,19 +29,15 @@ export function RhymeBankPanel() {
   }, [load, projectId]);
 
   const filteredBanks = useMemo(() => {
-    const q = filterText.trim().toLowerCase();
-    if (!q) return banks;
+    if (!filterText.trim()) return banks;
     return banks
       .map((g) => ({
         ...g,
-        items: g.items.filter(
-          (i) =>
-            i.text.toLowerCase().includes(q) ||
-            g.anchorWord.toLowerCase().includes(q) ||
-            g.title.toLowerCase().includes(q),
+        items: g.items.filter((i) =>
+          matchesAnyViField([i.text, g.anchorWord, g.title], filterText),
         ),
       }))
-      .filter((g) => g.items.length > 0 || g.anchorWord.toLowerCase().includes(q));
+      .filter((g) => g.items.length > 0 || matchesViQuery(g.anchorWord, filterText));
   }, [banks, filterText]);
 
   const copyWord = (id: string, text: string) => {

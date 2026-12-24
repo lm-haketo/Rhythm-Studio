@@ -6,3 +6,4 @@ export * from './limits';
 export * from './defaults';
 export * from './legal';
 export * from './rhymeProjection';
+export * from './utils/viSearch';
