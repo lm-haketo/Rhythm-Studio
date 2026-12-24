@@ -19,7 +19,11 @@ import { LookaheadMetronome } from './metronome';
 import { applyFlowPattern } from './patterns';
 import { TapTempoTracker } from './tapTempo';
 
-export function createFlowAudioEngine(): FlowAudioEngineAPI {
+export function createFlowAudioEngine(): FlowAudioEngineAPI & {
+  setDrumPreset: (presetId: DrumPresetId) => void;
+  getDrumPreset: () => DrumPresetId;
+  setDrumVolume: (volume: number) => void;
+} {
   let audioCtx: AudioContext | null = null;
   let audioBuffer: AudioBuffer | null = null;
   let sourceNode: AudioBufferSourceNode | null = null;
