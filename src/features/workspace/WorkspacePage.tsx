@@ -780,7 +780,7 @@ export function WorkspacePage() {
       {teleprompterOpen && (
         <TeleprompterModal
           title={project.title}
-          bpm={project.beatGrid.bpm}
+          bpm={90}
           sections={sections}
           sectionLabel={SECTION_LABEL}
           onClose={() => setTeleprompterOpen(false)}
