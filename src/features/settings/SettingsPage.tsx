@@ -2,18 +2,13 @@ import { useEffect, useRef, useState } from 'react';
 import {
   AlertTriangle,
   BookOpen,
-  Cloud,
   Database,
   Download,
-  LogIn,
-  LogOut,
   Moon,
-  RefreshCw,
   ShieldCheck,
   Sun,
   Trash2,
   Upload,
-  UserCheck,
 } from 'lucide-react';
 import { DIALECT_LABEL } from '../../shared/defaults';
 import {
@@ -30,10 +25,10 @@ import {
   restoreBackupFromText,
   type RestoreMode,
 } from '../../storage/backup';
-import { useAuthStore, useProjectStore, useRhymeStore, useUiStore } from '../../state';
+import { useProjectStore, useRhymeStore, useUiStore } from '../../state';
 import { Badge, Button, Modal } from '../../components/ui';
 
-type SettingsTab = 'general' | 'account' | 'data' | 'dictionary' | 'legal';
+type SettingsTab = 'general' | 'data' | 'dictionary' | 'legal';
 
 export function SettingsPage() {
   const [tab, setTab] = useState<SettingsTab>('general');
@@ -54,12 +49,6 @@ export function SettingsPage() {
   const stats = useRhymeStore((s) => s.stats);
   const customEntries = useRhymeStore((s) => s.customEntries);
   const loadCustomWords = useRhymeStore((s) => s.loadCustomWords);
-
-  const user = useAuthStore((s) => s.user);
-  const syncStatus = useAuthStore((s) => s.syncStatus);
-  const lastSyncedAt = useAuthStore((s) => s.lastSyncedAt);
-  const signOut = useAuthStore((s) => s.signOut);
-  const syncAllFromCloud = useAuthStore((s) => s.syncAllFromCloud);
 
   useEffect(() => {
     void audioRepo.totalBytes().then(setAudioBytes);
@@ -98,18 +87,6 @@ export function SettingsPage() {
     showToast('Đã xóa vĩnh viễn toàn bộ dữ liệu cục bộ trên thiết bị này.', 'info');
   };
 
-  const handleManualSync = async () => {
-    await syncAllFromCloud();
-    await hydrate();
-    await loadCustomWords();
-    showToast('Đã đồng bộ dữ liệu với Cloud Firestore.', 'ok');
-  };
-
-  const handleSignOut = async () => {
-    await signOut();
-    showToast('Đã đăng xuất. Ứng dụng chuyển về chế độ Khách cục bộ.', 'info');
-  };
-
   const formatMb = (bytes: number) => `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
 
   return (
@@ -118,7 +95,7 @@ export function SettingsPage() {
         <p className="studio-label">Hệ thống & Quyền riêng tư</p>
         <h1 className="mt-0.5 text-xl font-bold tracking-tight text-ink">Cài đặt & Quyền riêng tư</h1>
         <p className="mt-0.5 text-xs text-ink-2">
-          Giao diện Sáng/Tối, tài khoản đồng bộ Firebase, sao lưu cục bộ, nguồn từ điển mở và minh bạch pháp lý.
+          100% Miễn phí · Lưu cục bộ trên thiết bị. Tùy chỉnh giao diện, chế độ trải nghiệm, sao lưu và nguồn từ điển mở.
         </p>
       </div>
 
@@ -126,7 +103,6 @@ export function SettingsPage() {
       <div className="studio-tab-rail flex flex-wrap" role="tablist">
         {[
           { id: 'general' as const, label: 'Chung & Giao diện' },
-          { id: 'account' as const, label: 'Tài khoản & Đồng bộ', icon: Cloud },
           { id: 'data' as const, label: 'Dữ liệu & Sao lưu', icon: Database },
           { id: 'dictionary' as const, label: 'Từ điển mở', icon: BookOpen },
           { id: 'legal' as const, label: 'Pháp lý & Quyền riêng tư', icon: ShieldCheck },
@@ -246,90 +222,43 @@ export function SettingsPage() {
               <span>Phát tiếng tick phụ theo lưới subdivision</span>
             </label>
           </div>
-        </div>
-      )}
 
-      {/* Tab: Account & Cloud Sync */}
-      {tab === 'account' && (
-        <div className="studio-card space-y-4 rounded-2xl p-5">
-          {user ? (
-            <>
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-4">
-                <div className="flex items-center gap-3">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-ok/35 bg-ok/15 text-ok">
-                    <UserCheck className="h-5 w-5" aria-hidden="true" />
-                  </div>
-                  <div>
-                    <p className="text-sm font-semibold text-ink">
-                      {user.displayName || 'Tài khoản Rhythm Studio'}
-                    </p>
-                    <p className="text-xs text-ink-2">{user.email}</p>
-                  </div>
-                </div>
-                <Badge tone="ok">
-                  {syncStatus === 'syncing'
-                    ? 'Đang đồng bộ...'
-                    : syncStatus === 'error'
-                      ? 'Lỗi đồng bộ'
-                      : 'Đã kết nối Firebase'}
-                </Badge>
-              </div>
-
-              <p className="text-xs leading-relaxed text-ink-2">
-                Dự án văn bản, kho vần, từ điển cá nhân và thư viện adlib được đồng bộ riêng dưới không gian{' '}
-                <code className="font-mono text-ink">users/{user.uid.slice(0, 8)}…</code> trên Cloud Firestore.
-                File beat âm thanh luôn chỉ lưu cục bộ trên máy này.
-                {lastSyncedAt && (
-                  <> Lần đồng bộ gần nhất: {new Date(lastSyncedAt).toLocaleString('vi-VN')}.</>
-                )}
-              </p>
-
-              <div className="flex flex-wrap gap-2">
-                <Button
-                  variant="primary"
-                  disabled={syncStatus === 'syncing'}
-                  onClick={() => void handleManualSync()}
-                >
-                  <RefreshCw
-                    className={`h-4 w-4 ${syncStatus === 'syncing' ? 'animate-spin' : ''}`}
-                    aria-hidden="true"
-                  />
-                  Đồng bộ ngay
-                </Button>
-                <Button variant="secondary" onClick={() => void handleSignOut()}>
-                  <LogOut className="h-4 w-4" aria-hidden="true" />
-                  Đăng xuất (về chế độ Khách)
-                </Button>
-              </div>
-            </>
-          ) : (
-            <div className="space-y-4">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div>
-                  <h2 className="text-sm font-semibold text-ink">Đang dùng chế độ Khách (Cục bộ)</h2>
-                  <p className="mt-1 text-xs leading-relaxed text-ink-2">
-                    Bạn không bắt buộc đăng nhập để sáng tác. Đăng nhập bằng Email & Mật khẩu chỉ cần thiết nếu bạn muốn đồng bộ dự án, kho vần và từ điển cá nhân giữa nhiều thiết bị qua Firebase Firestore.
-                  </p>
-                </div>
-                <Badge tone="neutral">Chế độ Khách</Badge>
-              </div>
-              <div className="flex flex-wrap gap-2">
-                <a
-                  href="./signin.html"
-                  className="inline-flex h-9 items-center gap-2 rounded-lg bg-ink px-3.5 text-sm font-semibold text-canvas transition-opacity hover:opacity-90"
-                >
-                  <LogIn className="h-4 w-4" aria-hidden="true" />
-                  Đăng nhập
-                </a>
-                <a
-                  href="./signup.html"
-                  className="inline-flex h-9 items-center gap-2 rounded-lg border border-line bg-elevated px-3.5 text-sm font-medium text-ink transition-colors hover:bg-hover"
-                >
-                  Tạo tài khoản mới
-                </a>
-              </div>
+          <div className="border-t border-line pt-4">
+            <p className="text-sm font-semibold text-ink">Chế độ trải nghiệm</p>
+            <p className="mt-0.5 text-xs text-ink-2">
+              Người mới hiển thị hướng dẫn nhanh và mẫu khởi đầu; Chuyên nghiệp tối ưu không gian gọn gàng.
+            </p>
+            <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
+              <button
+                type="button"
+                onClick={() => updatePrefs({ experienceMode: 'beginner' })}
+                className={`rounded-xl border p-3 text-left transition-colors ${
+                  (prefs.experienceMode ?? 'beginner') === 'beginner'
+                    ? 'border-beat/50 bg-beat/10 text-ink'
+                    : 'border-line bg-elevated text-ink-2 hover:bg-hover'
+                }`}
+              >
+                <p className="text-xs font-semibold">Người mới</p>
+                <p className="mt-0.5 text-[11px] text-ink-3">
+                  Kèm gợi ý từng bước và mẫu bài rap dựng sẵn.
+                </p>
+              </button>
+              <button
+                type="button"
+                onClick={() => updatePrefs({ experienceMode: 'pro' })}
+                className={`rounded-xl border p-3 text-left transition-colors ${
+                  prefs.experienceMode === 'pro'
+                    ? 'border-beat/50 bg-beat/10 text-ink'
+                    : 'border-line bg-elevated text-ink-2 hover:bg-hover'
+                }`}
+              >
+                <p className="text-xs font-semibold">Chuyên nghiệp</p>
+                <p className="mt-0.5 text-[11px] text-ink-3">
+                  Mật độ gọn, ít chữ hướng dẫn, tập trung thao tác nhanh.
+                </p>
+              </button>
             </div>
-          )}
+          </div>
         </div>
       )}
 

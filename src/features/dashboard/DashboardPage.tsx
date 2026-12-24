@@ -10,7 +10,7 @@ import {
   ShieldCheck,
   Sparkles,
 } from 'lucide-react';
-import { DIALECT_LABEL } from '../../shared/defaults';
+import { DIALECT_LABEL, STARTER_TEMPLATES, type StarterTemplate } from '../../shared/defaults';
 import { DISCLAIMER_SHORT } from '../../shared/legal';
 import { importProjectFromText } from '../../storage/backup';
 import { useProjectStore, useUiStore } from '../../state';
@@ -26,7 +26,9 @@ import { NewProjectModal } from './NewProjectModal';
 export function DashboardPage() {
   const projects = useProjectStore((s) => s.projects);
   const selectProject = useProjectStore((s) => s.selectProject);
+  const createProject = useProjectStore((s) => s.createProject);
   const hydrate = useProjectStore((s) => s.hydrate);
+  const experienceMode = useUiStore((s) => s.prefs.experienceMode ?? 'beginner');
   const setView = useUiStore((s) => s.setView);
   const openLegalModal = useUiStore((s) => s.openLegalModal);
   const showToast = useUiStore((s) => s.showToast);
@@ -37,6 +39,22 @@ export function DashboardPage() {
   const handleOpenProject = async (id: string) => {
     await selectProject(id);
     setView('workspace');
+  };
+
+  const handleStartFromTemplate = async (tpl: StarterTemplate) => {
+    const project = await createProject({
+      title: tpl.name,
+      theme: tpl.theme,
+      mood: tpl.mood,
+      dialect: tpl.dialect,
+      bpm: tpl.bpm,
+      numerator: 4,
+      denominator: 4,
+      storyEnabled: true,
+      templateId: tpl.id,
+    });
+    setView('workspace');
+    showToast(`Đã mở mẫu "${project.title}" (${tpl.bpm} BPM)`, 'ok');
   };
 
   const handleImportProject = async (file: File | null) => {
@@ -65,7 +83,7 @@ export function DashboardPage() {
         <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
           <div className="space-y-3">
             <p className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-ink-3">
-              Phòng sáng tác Rap Tiếng Việt · Cục bộ & Đồng bộ đám mây
+              Phòng sáng tác Rap Tiếng Việt · 100% Miễn phí · Lưu cục bộ
             </p>
             <h1 className="text-3xl font-bold tracking-[-0.035em] text-ink sm:text-4xl">
               <MaskRevealLine>Rhythm Studio</MaskRevealLine>
@@ -102,6 +120,90 @@ export function DashboardPage() {
           </div>
         </div>
       </CanvasGridBeamHero>
+
+      {/* Hướng dẫn nhanh theo chế độ Người mới / Chuyên nghiệp */}
+      {experienceMode === 'beginner' ? (
+        <section className="rounded-2xl border border-beat/25 bg-beat/5 p-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="text-xs font-semibold text-ink">
+              Lộ trình 4 bước cho người mới bắt đầu
+            </p>
+            <span className="font-mono text-[10px] uppercase tracking-wider text-beat">
+              Chế độ Người mới
+            </span>
+          </div>
+          <div className="mt-2.5 grid grid-cols-1 gap-2 text-xs text-ink-2 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="rounded-xl border border-line bg-panel/80 px-3 py-2">
+              <span className="font-mono text-[11px] font-semibold text-beat">01.</span>{' '}
+              Chọn một mẫu bên dưới hoặc tạo dự án mới.
+            </div>
+            <div className="rounded-xl border border-line bg-panel/80 px-3 py-2">
+              <span className="font-mono text-[11px] font-semibold text-beat">02.</span>{' '}
+              Viết lời & dùng Tìm vần 3 miền để nối câu.
+            </div>
+            <div className="rounded-xl border border-line bg-panel/80 px-3 py-2">
+              <span className="font-mono text-[11px] font-semibold text-beat">03.</span>{' '}
+              Thử nhịp trên Flow Lab với beat hoặc metronome.
+            </div>
+            <div className="rounded-xl border border-line bg-panel/80 px-3 py-2">
+              <span className="font-mono text-[11px] font-semibold text-beat">04.</span>{' '}
+              Thêm Adlib & sao lưu cục bộ bất cứ lúc nào.
+            </div>
+          </div>
+        </section>
+      ) : (
+        <section className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line bg-panel/70 px-3.5 py-2 text-xs text-ink-2">
+          <span className="font-mono text-[11px] uppercase tracking-wider text-ink-3">
+            Chế độ Chuyên nghiệp
+          </span>
+          <div className="flex flex-wrap items-center gap-3 font-mono text-[11px]">
+            <span><kbd className="rounded border border-line bg-elevated px-1.5 py-0.5 text-ink">Space</kbd> Phát / Dừng nhịp</span>
+            <span><kbd className="rounded border border-line bg-elevated px-1.5 py-0.5 text-ink">Ctrl+S</kbd> Lưu phiên bản</span>
+          </div>
+        </section>
+      )}
+
+      {/* Mẫu khởi đầu nhanh (Starter Templates) */}
+      <section className="space-y-3">
+        <div className="flex items-center justify-between">
+          <h2 className="font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-ink-3">
+            Mẫu khởi đầu nhanh
+          </h2>
+          <span className="text-[11px] text-ink-3">
+            Bấm để mở ngay với lời mẫu & BPM chuẩn
+          </span>
+        </div>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
+          {STARTER_TEMPLATES.map((tpl) => (
+            <button
+              key={tpl.id}
+              type="button"
+              onClick={() => void handleStartFromTemplate(tpl)}
+              className="group flex flex-col justify-between rounded-2xl border border-line bg-panel p-4 text-left transition-all duration-150 hover:border-beat/50 hover:bg-elevated"
+            >
+              <div>
+                <div className="flex items-center justify-between gap-1">
+                  <span className="rounded-md border border-beat/30 bg-beat/10 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-beat">
+                    {tpl.bpm} BPM
+                  </span>
+                  <span className="text-[10px] text-ink-3">
+                    {DIALECT_LABEL[tpl.dialect].replace('Miền ', '')}
+                  </span>
+                </div>
+                <p className="mt-2.5 text-sm font-semibold text-ink group-hover:text-beat">
+                  {tpl.name}
+                </p>
+                <p className="mt-1 line-clamp-2 text-[11px] leading-relaxed text-ink-2">
+                  {tpl.description}
+                </p>
+              </div>
+              <span className="mt-3 inline-flex items-center gap-1 font-mono text-[10px] font-medium text-ink-3 group-hover:text-ink">
+                Mở mẫu <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
+              </span>
+            </button>
+          ))}
+        </div>
+      </section>
 
       {/* 4 Phòng chức năng — Monochrome Editorial Index */}
       <section className="space-y-3.5">

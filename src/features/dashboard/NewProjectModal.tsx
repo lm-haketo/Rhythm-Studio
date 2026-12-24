@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { DIALECT_LABEL, MOODS } from '../../shared/defaults';
+import { DIALECT_LABEL, MOODS, STARTER_TEMPLATES } from '../../shared/defaults';
 import { clampBpm } from '../../shared/timing';
 import type { Dialect } from '../../shared/types/phonology';
 import { useProjectStore, useUiStore } from '../../state';
@@ -25,6 +25,18 @@ export function NewProjectModal({ open, onClose }: { open: boolean; onClose: () 
   const [bpm, setBpm] = useState(90);
   const [sigIdx, setSigIdx] = useState(0);
   const [storyEnabled, setStoryEnabled] = useState(true);
+  const [templateId, setTemplateId] = useState<string>('');
+
+  const handleSelectTemplate = (id: string) => {
+    setTemplateId(id);
+    const tpl = STARTER_TEMPLATES.find((t) => t.id === id);
+    if (!tpl) return;
+    setTitle(tpl.name);
+    setTheme(tpl.theme);
+    setMood(tpl.mood);
+    setDialect(tpl.dialect);
+    setBpm(tpl.bpm);
+  };
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -38,9 +50,11 @@ export function NewProjectModal({ open, onClose }: { open: boolean; onClose: () 
       numerator: sig.n,
       denominator: sig.d,
       storyEnabled,
+      templateId: templateId || undefined,
     });
     setTitle('');
     setTheme('');
+    setTemplateId('');
     onClose();
     setView('workspace');
     showToast(`Đã tạo dự án "${project.title}"`, 'ok');
@@ -54,6 +68,25 @@ export function NewProjectModal({ open, onClose }: { open: boolean; onClose: () 
       subtitle="Lưu cục bộ trên thiết bị — có thể đổi mọi thiết lập bất cứ lúc nào."
     >
       <form onSubmit={(e) => void handleSubmit(e)} className="space-y-4">
+        <div>
+          <label htmlFor="new-prj-template" className="studio-label mb-1.5 block">
+            Mẫu khởi đầu nhanh (tùy chọn)
+          </label>
+          <select
+            id="new-prj-template"
+            value={templateId}
+            onChange={(e) => handleSelectTemplate(e.target.value)}
+            className="studio-input"
+          >
+            <option value="">Dự án trống (tự viết từ đầu)</option>
+            {STARTER_TEMPLATES.map((tpl) => (
+              <option key={tpl.id} value={tpl.id}>
+                {tpl.name} ({tpl.bpm} BPM)
+              </option>
+            ))}
+          </select>
+        </div>
+
         <div>
           <label htmlFor="new-prj-title" className="studio-label mb-1.5 block">
             Tên bài hát / dự án
