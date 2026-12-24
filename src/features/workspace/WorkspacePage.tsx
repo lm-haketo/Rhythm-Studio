@@ -1,6 +1,8 @@
 ﻿import { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  ArrowDown,
   ArrowRight,
+  ArrowUp,
   BookOpen,
   Clock3,
   Copy,
@@ -8,6 +10,7 @@ import {
   HelpCircle,
   Highlighter,
   Maximize2,
+  Music,
   Plus,
   Sparkles,
 } from 'lucide-react';
@@ -15,12 +18,17 @@ import { useProjectStore } from '../../state/useProjectStore';
 import { useUiStore } from '../../state/useUiStore';
 import { useRhymeStore } from '../../state/useRhymeStore';
 import { useAdlibStore } from '../../state/useAdlibStore';
+import { useFlowStore } from '../../state/useFlowStore';
 import { Button } from '../../components/ui/Button';
 import { Badge } from '../../components/ui/Badge';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { diffVersionPayloads } from '../../engines/story';
+import { stripChordsForPhonology, transposeKeySignature } from '../../engines/chord';
+import { clampBpm } from '../../shared/timing';
 import { uid } from '../../shared/unicode';
-import type { LyricLine, LyricSection, StoryBeat } from '../../shared/types';
+import type { KeyVariantPreset, LyricLine, LyricSection, StoryBeat } from '../../shared/types';
+import { ChordInlineText, hasChordsOrCues, transposeSections } from './ChordInlineText';
+import { KeyPresetsModal } from './KeyPresetsModal';
 import { computeSectionRhymeTokens } from './rhymeHighlight';
 import { TeleprompterModal } from './TeleprompterModal';
 
@@ -63,8 +71,10 @@ export function WorkspacePage() {
   const [diffIds, setDiffIds] = useState<[string, string] | null>(null);
   const [lastDraft, setLastDraft] = useState('');
   const [rhymeHighlight, setRhymeHighlight] = useState(true);
+  const [showChordOverlay, setShowChordOverlay] = useState(true);
   const [showHints, setShowHints] = useState(false);
   const [teleprompterOpen, setTeleprompterOpen] = useState(false);
+  const [keyPresetsOpen, setKeyPresetsOpen] = useState(false);
 
   const sections = project?.sections ?? [];
   const activeSection = sections.find((s) => s.id === activeSectionId) ?? sections[0];
@@ -294,6 +304,59 @@ export function WorkspacePage() {
   const selectVersion = (id: string) =>
     setDiffIds((old) => (old ? [old[1], id] : [id, id]));
 
+  const applyTransposeToProject = async (semitones: number, targetKey?: string) => {
+    if (semitones === 0 && targetKey === undefined) return;
+    await mutate((p) => {
+      const nextSections =
+        semitones !== 0 ? transposeSections(p.sections, semitones) : p.sections;
+      const nextKey =
+        targetKey !== undefined
+          ? targetKey
+          : p.musicalKey && semitones !== 0
+            ? transposeKeySignature(p.musicalKey, semitones)
+            : p.musicalKey;
+      return {
+        ...p,
+        sections: nextSections,
+        musicalKey: nextKey || undefined,
+      };
+    });
+    if (targetKey) {
+      showToast(
+        semitones !== 0
+          ? `Đã chuyển sang giọng ${targetKey} (${semitones > 0 ? `+${semitones}` : semitones} bán cung).`
+          : `Đã chuyển giọng bài sang ${targetKey}.`,
+        'ok',
+      );
+    } else if (semitones !== 0) {
+      showToast(
+        `Đã dịch toàn bộ hợp âm ${semitones > 0 ? `+${semitones}` : semitones} bán cung.`,
+        'ok',
+      );
+    }
+  };
+
+  const handleUpdateKey = async (nextKey: string) => {
+    await mutate((p) => ({ ...p, musicalKey: nextKey || undefined }));
+    showToast(nextKey ? `Đã đặt giọng bài: ${nextKey}.` : 'Đã xóa giọng bài.', 'ok');
+  };
+
+  const handleSaveKeyVariants = async (variants: KeyVariantPreset[]) => {
+    await mutate((p) => ({ ...p, keyVariants: variants }));
+  };
+
+  const handleApplyKeyPreset = async (preset: KeyVariantPreset, semitoneDelta: number) => {
+    await applyTransposeToProject(semitoneDelta, preset.key);
+    setKeyPresetsOpen(false);
+  };
+
+  const handleUpdateStageBpm = (bpm: number) => {
+    const clamped = clampBpm(bpm);
+    const nextGrid = { ...project.beatGrid, bpm: clamped };
+    useFlowStore.getState().syncBeatGrid(nextGrid);
+    void mutate((p) => ({ ...p, beatGrid: { ...p.beatGrid, bpm: clamped } }));
+  };
+
   return (
     <div className="flex h-full min-h-0 flex-col bg-canvas text-ink">
       {/* Sub-header gọn: Section tabs + 2 công cụ phụ (Mạch truyện / Phiên bản) */}
@@ -331,6 +394,46 @@ export function WorkspacePage() {
         </nav>
 
         <div className="flex shrink-0 flex-wrap items-center gap-1.5">
+          {/* Key badge + apply transpose controls */}
+          <div className="flex items-center gap-0.5 rounded-lg border border-line bg-well px-1 py-0.5">
+            <button
+              type="button"
+              onClick={() => setKeyPresetsOpen(true)}
+              title="Quản lý giọng bài & preset chuyển giọng"
+              className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 font-mono text-xs font-semibold text-amber-700 transition-colors hover:bg-hover dark:text-amber-300"
+            >
+              <Music className="h-3 w-3" aria-hidden="true" />
+              <span>{project.musicalKey || 'Giọng'}</span>
+            </button>
+            <button
+              type="button"
+              aria-label="Hạ giọng toàn bài 1 bán cung"
+              title="Hạ toàn bộ hợp âm 1 bán cung"
+              onClick={() => void applyTransposeToProject(-1)}
+              className="rounded p-1 text-ink-2 transition-colors hover:bg-hover hover:text-ink"
+            >
+              <ArrowDown className="h-3 w-3" aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              aria-label="Tăng giọng toàn bài 1 bán cung"
+              title="Tăng toàn bộ hợp âm 1 bán cung"
+              onClick={() => void applyTransposeToProject(1)}
+              className="rounded p-1 text-ink-2 transition-colors hover:bg-hover hover:text-ink"
+            >
+              <ArrowUp className="h-3 w-3" aria-hidden="true" />
+            </button>
+          </div>
+
+          <Button
+            size="sm"
+            variant={showChordOverlay ? 'secondary' : 'ghost'}
+            title="Hiển thị thẻ hợp âm & cue ngay trên dòng lời"
+            onClick={() => setShowChordOverlay((v) => !v)}
+          >
+            <Music className="h-3.5 w-3.5" aria-hidden="true" />
+            Hợp âm
+          </Button>
           <Button
             size="sm"
             variant={rhymeHighlight ? 'secondary' : 'ghost'}
@@ -490,9 +593,11 @@ export function WorkspacePage() {
 
               <div className="space-y-1">
                 {activeSection.lines.map((line, i) => {
-                  const syllableCount = line.text.trim() ? line.text.trim().split(/\s+/).length : 0;
+                  const strippedText = stripChordsForPhonology(line.text);
+                  const syllableCount = strippedText ? strippedText.split(/\s+/).length : 0;
                   const isFocused = activeLine?.id === line.id;
                   const tokens = rhymeTokensByLine?.get(line.id);
+                  const lineHasChords = showChordOverlay && hasChordsOrCues(line.text);
                   return (
                     <div
                       key={line.id}
@@ -504,7 +609,13 @@ export function WorkspacePage() {
                       <span className="w-5 shrink-0 text-right font-mono text-[10px] tabular-nums text-ink-3 sm:w-6 sm:text-[11px]">
                         {String(line.barStart + 1).padStart(2, '0')}
                       </span>
-                      <div className="relative min-w-0 flex-1">
+                      <div className="min-w-0 flex-1">
+                        {lineHasChords && (
+                          <div className="mb-0.5 text-xs leading-snug text-ink-2">
+                            <ChordInlineText text={line.text} compact />
+                          </div>
+                        )}
+                        <div className="relative min-w-0">
                         {rhymeHighlight && tokens && line.text && (
                           <div
                             aria-hidden="true"
@@ -585,6 +696,7 @@ export function WorkspacePage() {
                             );
                           }}
                         />
+                        </div>
                       </div>
                       <span className="shrink-0 font-mono text-[10px] tabular-nums text-ink-3 sm:text-[11px]">
                         {syllableCount > 0 ? `${syllableCount} âm` : ''}
@@ -789,12 +901,26 @@ export function WorkspacePage() {
       {teleprompterOpen && (
         <TeleprompterModal
           title={project.title}
-          bpm={90}
+          beatGrid={project.beatGrid}
+          musicalKey={project.musicalKey}
           sections={sections}
           sectionLabel={SECTION_LABEL}
           onClose={() => setTeleprompterOpen(false)}
+          onUpdateBpm={handleUpdateStageBpm}
+          onApplyTranspose={(semitones) => applyTransposeToProject(semitones)}
+          onOpenKeyPresets={() => setKeyPresetsOpen(true)}
+          disableEscapeClose={keyPresetsOpen}
         />
       )}
+      <KeyPresetsModal
+        open={keyPresetsOpen}
+        onClose={() => setKeyPresetsOpen(false)}
+        currentKey={project.musicalKey}
+        keyVariants={project.keyVariants ?? []}
+        onUpdateKey={handleUpdateKey}
+        onSaveVariants={handleSaveKeyVariants}
+        onApplyPreset={handleApplyKeyPreset}
+      />
     </div>
   );
 }
