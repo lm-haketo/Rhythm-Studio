@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
-import { Download, Mic, Square, Trash2 } from 'lucide-react';
+import { Download, Layers, Mic, Square, Trash2 } from 'lucide-react';
 import { Badge, Button } from '../../components/ui';
 import { useFlowStore } from '../../state/useFlowStore';
+import { useProjectStore } from '../../state/useProjectStore';
+import { useUiStore } from '../../state/useUiStore';
 
 type RecorderStatus = 'idle' | 'recording' | 'recorded';
 
@@ -15,6 +17,8 @@ export function MicScratchRecorder() {
   const [status, setStatus] = useState<RecorderStatus>('idle');
   const [elapsedSec, setElapsedSec] = useState(0);
   const [audioUrl, setAudioUrl] = useState<string | null>(null);
+  const [recordedBlob, setRecordedBlob] = useState<Blob | null>(null);
+  const [isSavingStem, setIsSavingStem] = useState(false);
   const [mimeType, setMimeType] = useState('audio/webm');
   const [error, setError] = useState<string | null>(null);
   const [autoPlayBeat, setAutoPlayBeat] = useState(true);
@@ -24,9 +28,13 @@ export function MicScratchRecorder() {
   const chunksRef = useRef<Blob[]>([]);
   const timerRef = useRef<number | null>(null);
 
+  const activeProjectId = useProjectStore((s) => s.activeProjectId);
+  const showToast = useUiStore((s) => s.showToast);
+
   const isPlaying = useFlowStore((s) => s.transport.isPlaying);
   const play = useFlowStore((s) => s.play);
   const pause = useFlowStore((s) => s.pause);
+  const saveMicTakeAsStem = useFlowStore((s) => s.saveMicTakeAsStem);
 
   const cleanupStream = () => {
     if (timerRef.current !== null) {
@@ -92,6 +100,7 @@ export function MicScratchRecorder() {
           URL.revokeObjectURL(audioUrl);
         }
         const url = URL.createObjectURL(blob);
+        setRecordedBlob(blob);
         setAudioUrl(url);
         setStatus('recorded');
         cleanupStream();
@@ -138,9 +147,29 @@ export function MicScratchRecorder() {
       URL.revokeObjectURL(audioUrl);
     }
     setAudioUrl(null);
+    setRecordedBlob(null);
     setElapsedSec(0);
     setStatus('idle');
     setError(null);
+  };
+
+  const handleSaveAsStem = async () => {
+    if (!recordedBlob || isSavingStem) return;
+    setIsSavingStem(true);
+    setError(null);
+    try {
+      const stem = await saveMicTakeAsStem(recordedBlob, { mimeType });
+      showToast(`Đã lưu "${stem.label}" vào Stem Mixer.`, 'ok');
+    } catch (err) {
+      const msg =
+        err instanceof Error
+          ? err.message
+          : 'Không thể lưu bản thu thành Stem Vocal.';
+      setError(msg);
+      showToast(msg, 'danger');
+    } finally {
+      setIsSavingStem(false);
+    }
   };
 
   const downloadTake = () => {
@@ -228,6 +257,16 @@ export function MicScratchRecorder() {
               src={audioUrl}
               className="h-8 max-w-[260px]"
             />
+            <Button
+              variant="primary"
+              size="sm"
+              disabled={!recordedBlob || isSavingStem || !activeProjectId}
+              onClick={() => void handleSaveAsStem()}
+              title="Lưu bản thu này thành một track Vocal trong Stem Mixer"
+            >
+              <Layers className="h-3.5 w-3.5" aria-hidden="true" />
+              {isSavingStem ? 'Đang lưu...' : 'Lưu thành Stem Vocal'}
+            </Button>
             <Button
               variant="secondary"
               size="sm"

@@ -17,13 +17,18 @@ import { analyzeLineDensity, tokenizeVietnameseLine } from './density';
 import { DrumLoopSynthesizer, type DrumPresetId } from './drumSynth';
 import { LookaheadMetronome } from './metronome';
 import { applyFlowPattern } from './patterns';
+import {
+  StemMixerGraph,
+  type FlowStemMixerAPI,
+} from './stemMixer';
 import { TapTempoTracker } from './tapTempo';
 
-export function createFlowAudioEngine(): FlowAudioEngineAPI & {
-  setDrumPreset: (presetId: DrumPresetId) => void;
-  getDrumPreset: () => DrumPresetId;
-  setDrumVolume: (volume: number) => void;
-} {
+export function createFlowAudioEngine(): FlowAudioEngineAPI &
+  FlowStemMixerAPI & {
+    setDrumPreset: (presetId: DrumPresetId) => void;
+    getDrumPreset: () => DrumPresetId;
+    setDrumVolume: (volume: number) => void;
+  } {
   let audioCtx: AudioContext | null = null;
   let audioBuffer: AudioBuffer | null = null;
   let sourceNode: AudioBufferSourceNode | null = null;
@@ -90,12 +95,25 @@ export function createFlowAudioEngine(): FlowAudioEngineAPI & {
     }
   };
 
+  const stemMixer = new StemMixerGraph({
+    ensureAudioGraph: () => {
+      const ctx = ensureAudioContext();
+      return { ctx, masterGain: masterGain! };
+    },
+    getAudioContext: () => audioCtx,
+  });
+
   const startAudioSourceAt = (
     songSec: number,
     whenAudioTime: number,
   ): void => {
     stopAudioSource();
-    if (!audioCtx || !audioBuffer || !masterGain) return;
+    stemMixer.stopAllSources();
+    if (!audioCtx || !masterGain) return;
+
+    stemMixer.startAll(songSec, whenAudioTime, grid.playbackRate);
+
+    if (!audioBuffer) return;
     if (songSec >= audioBuffer.duration) return;
 
     const src = audioCtx.createBufferSource();
@@ -203,6 +221,7 @@ export function createFlowAudioEngine(): FlowAudioEngineAPI & {
         sourceNode.playbackRate.value =
           grid.playbackRate > 0 ? grid.playbackRate : 1;
       }
+      stemMixer.setPlaybackRate(grid.playbackRate);
       const gridSec = Math.max(0, currentSongSec - grid.beatOffsetSec);
       const curTick = secondsToTicks(gridSec, grid);
       metronome.start(curTick, audioCtx.currentTime);
@@ -249,6 +268,7 @@ export function createFlowAudioEngine(): FlowAudioEngineAPI & {
     pausedSongSec = getCurrentSongSec();
     isPlaying = false;
     stopAudioSource();
+    stemMixer.stopAllSources();
     metronome.stop();
     drumSynth.stop();
     emitTransport();
@@ -259,6 +279,7 @@ export function createFlowAudioEngine(): FlowAudioEngineAPI & {
     pausedSongSec = grid.beatOffsetSec;
     transportStartSongSec = pausedSongSec;
     stopAudioSource();
+    stemMixer.stopAllSources();
     metronome.stop();
     drumSynth.stop();
     emitTransport();
@@ -298,6 +319,7 @@ export function createFlowAudioEngine(): FlowAudioEngineAPI & {
 
   function dispose(): void {
     stop();
+    stemMixer.dispose();
     audioBuffer = null;
     listeners.clear();
     if (typeof document !== 'undefined') {
@@ -339,5 +361,10 @@ export function createFlowAudioEngine(): FlowAudioEngineAPI & {
     },
     getDrumPreset: () => drumSynth.getPreset(),
     setDrumVolume: (volume: number) => drumSynth.setVolume(volume),
+    loadStem: (stemId, blob, mix) => stemMixer.loadStem(stemId, blob, mix),
+    unloadStem: (stemId) => stemMixer.unloadStem(stemId),
+    clearStems: () => stemMixer.clearStems(),
+    setStemMix: (stemId, patch) => stemMixer.setStemMix(stemId, patch),
+    getLoadedStemIds: () => stemMixer.getLoadedStemIds(),
   };
 }

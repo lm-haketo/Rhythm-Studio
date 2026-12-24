@@ -8,3 +8,16 @@ export type { AudioValidationResult } from './audioValidation';
 export { LookaheadMetronome } from './metronome';
 export { DrumLoopSynthesizer, DRUM_PRESETS } from './drumSynth';
 export type { DrumPreset, DrumPresetId } from './drumSynth';
+export {
+  StemMixerGraph,
+  clampStemOffsetMs,
+  clampStemPlaybackRate,
+  clampStemVolume,
+  computeStemEffectiveGains,
+} from './stemMixer';
+export type {
+  FlowStemMixerAPI,
+  StemGainInput,
+  StemMixParams,
+  StemMixerGraphDeps,
+} from './stemMixer';

@@ -23,6 +23,7 @@ import { BeatAudioPanel } from './BeatAudioPanel';
 import { DensityPanel } from './DensityPanel';
 import { FlowTimelineGrid } from './FlowTimelineGrid';
 import { MicScratchRecorder } from './MicScratchRecorder';
+import { StemMixerPanel } from './StemMixerPanel';
 
 const PATTERN_IDS = Object.keys(FLOW_PATTERN_PRESETS) as FlowPatternId[];
 
@@ -74,6 +75,7 @@ export function FlowLabPage() {
   const togglePlay = useFlowStore((s) => s.togglePlay);
   const stop = useFlowStore((s) => s.stop);
   const syncBeatGrid = useFlowStore((s) => s.syncBeatGrid);
+  const loadProjectStems = useFlowStore((s) => s.loadProjectStems);
 
   // Đồng bộ BeatGrid từ ProjectRecord (nguồn sự thật duy nhất)
   useEffect(() => {
@@ -81,6 +83,12 @@ export function FlowLabPage() {
       syncBeatGrid(project.beatGrid);
     }
   }, [project?.id, project?.beatGrid, syncBeatGrid]);
+
+  // Nạp các stem của dự án vào StemMixerGraph khi mở hoặc đổi dự án
+  useEffect(() => {
+    void loadProjectStems(project?.stems);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [project?.id, loadProjectStems]);
 
   // Phím tắt Space để Play/Pause
   useEffect(() => {
@@ -375,6 +383,9 @@ export function FlowLabPage() {
 
       {/* Beat & Timing Console */}
       <BeatAudioPanel grid={grid} />
+
+      {/* Synced Lyrics + Multitrack Stem Mixer */}
+      <StemMixerPanel project={project} />
 
       {/* A/B Variations & 6 Flow Pattern Presets */}
       <section className="studio-card rounded-studio p-5 space-y-4">
