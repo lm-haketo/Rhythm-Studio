@@ -3,12 +3,9 @@ import { expect, test } from '@playwright/test';
 const ALLOWED_ORIGINS = [
   'http://127.0.0.1:4173',
   'http://localhost:4173',
-  'https://identitytoolkit.googleapis.com',
-  'https://securetoken.googleapis.com',
-  'https://firestore.googleapis.com',
 ];
 
-test.describe('Rhythm Studio — E2E, Light/Dark Theme, Auth Modal, Security & Responsive', () => {
+test.describe('Rhythm Studio — E2E, Light/Dark Theme, Security & Responsive', () => {
   test('luồng khách (local-first): tạo dự án, chống XSS, điều hướng, pháp lý, reload persistence & 0 CDN/tracker request', async ({
     page,
   }) => {
@@ -85,7 +82,7 @@ test.describe('Rhythm Studio — E2E, Light/Dark Theme, Auth Modal, Security & R
     expect(pageErrors, `Phát hiện pageerror: ${pageErrors.join(' | ')}`).toEqual([]);
   });
 
-  test('chuyển đổi Sáng/Tối (#219), giữ nguyên sau reload & mở Auth Modal (#403/#404/#405)', async ({
+  test('chuyển đổi Sáng/Tối (#219) & giữ nguyên sau reload', async ({
     page,
   }) => {
     const pageErrors: string[] = [];

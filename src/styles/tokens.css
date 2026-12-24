@@ -117,15 +117,15 @@
   --glass-border: rgba(22, 21, 27, 0.1);
   --scrim-bg: rgba(22, 21, 27, 0.45);
 
-  /* 8 Rhyme-Scheme Color Slots (Light — saturated & legible on paper) */
-  --rhyme-0: #0284c7;
-  --rhyme-1: #db2777;
-  --rhyme-2: #7c3aed;
-  --rhyme-3: #059669;
-  --rhyme-4: #d97706;
-  --rhyme-5: #e11d48;
-  --rhyme-6: #0d9488;
-  --rhyme-7: #9333ea;
+  /* 8 Rhyme-Scheme Color Slots (Light — rich WCAG AA contrast on warm paper) */
+  --rhyme-0: #0369a1;
+  --rhyme-1: #be185d;
+  --rhyme-2: #6d28d9;
+  --rhyme-3: #047857;
+  --rhyme-4: #b45309;
+  --rhyme-5: #be123c;
+  --rhyme-6: #0f766e;
+  --rhyme-7: #7e22ce;
 
   /* 7 Adlib Category Tokens (Light) */
   --adlib-hype: #d97706;

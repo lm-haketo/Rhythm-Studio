@@ -88,7 +88,7 @@ export function DashboardPage() {
             <h1 className="text-3xl font-bold tracking-[-0.035em] text-ink sm:text-4xl">
               <MaskRevealLine>Rhythm Studio</MaskRevealLine>
             </h1>
-            <p className="max-w-xl text-sm leading-relaxed text-ink-2">
+            <p className="max-w-xl pb-1 text-sm leading-relaxed text-ink-2">
               <MaskRevealLine delayMs={90}>
                 Viết lời kể chuyện, tìm vần chuẩn ngữ âm 3 miền, thử nhịp trên beat và dàn adlib ngay trên trình duyệt.
               </MaskRevealLine>

@@ -176,7 +176,7 @@ export function CanvasGridBeamHero({
       ref={rootRef}
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
-      className={`u226-hero p-6 sm:p-8 ${className}`}
+      className={`u226-hero px-6 py-7 sm:px-8 sm:py-9 ${className}`}
     >
       <div className="u226-gd" aria-hidden="true" />
       <div className="u226-gl" aria-hidden="true" />

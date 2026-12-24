@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   Disc3,
   HardDrive,
@@ -339,31 +340,35 @@ export function TopStudioBar() {
         </Button>
       </div>
 
-      <Modal
-        open={shortcutsOpen}
-        onClose={() => setShortcutsOpen(false)}
-        title="Phím tắt Rhythm Studio"
-        subtitle="Thao tác nhanh khi không nhập liệu trong ô văn bản."
-      >
-        <div className="space-y-2 text-xs">
-          {[
-            { key: 'Space', desc: 'Phát / Tạm dừng nhịp' },
-            { key: 'Ctrl + S', desc: 'Lưu nhanh phiên bản dự án' },
-            { key: '?', desc: 'Mở / Đóng bảng phím tắt này' },
-            { key: 'Esc', desc: 'Đóng hộp thoại hiện tại' },
-          ].map((item) => (
-            <div
-              key={item.key}
-              className="flex items-center justify-between rounded-xl border border-line bg-elevated px-3 py-2"
-            >
-              <span className="text-ink-2">{item.desc}</span>
-              <kbd className="rounded-md border border-line bg-panel px-2 py-0.5 font-mono text-[11px] font-semibold text-ink">
-                {item.key}
-              </kbd>
+      {typeof document !== 'undefined' &&
+        createPortal(
+          <Modal
+            open={shortcutsOpen}
+            onClose={() => setShortcutsOpen(false)}
+            title="Phím tắt Rhythm Studio"
+            subtitle="Thao tác nhanh khi không nhập liệu trong ô văn bản."
+          >
+            <div className="space-y-2 text-xs">
+              {[
+                { key: 'Space', desc: 'Phát / Tạm dừng nhịp' },
+                { key: 'Ctrl + S', desc: 'Lưu nhanh phiên bản dự án' },
+                { key: '?', desc: 'Mở / Đóng bảng phím tắt này' },
+                { key: 'Esc', desc: 'Đóng hộp thoại hiện tại' },
+              ].map((item) => (
+                <div
+                  key={item.key}
+                  className="flex items-center justify-between rounded-xl border border-line bg-elevated px-3 py-2"
+                >
+                  <span className="text-ink-2">{item.desc}</span>
+                  <kbd className="rounded-md border border-line bg-panel px-2 py-0.5 font-mono text-[11px] font-semibold text-ink">
+                    {item.key}
+                  </kbd>
+                </div>
+              ))}
             </div>
-          ))}
-        </div>
-      </Modal>
+          </Modal>,
+          document.body,
+        )}
     </header>
   );
 }
