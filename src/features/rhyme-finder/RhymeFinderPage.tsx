@@ -735,7 +735,7 @@ export function RhymeFinderPage() {
                       {group.items.length}
                     </span>
                   </div>
-                  <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4">
+                  <div className="grid grid-cols-[repeat(auto-fill,minmax(160px,1fr))] gap-2">
                     {group.items.map((r) => {
                       const isSelected = selected?.entryId === r.entryId;
                       return (
@@ -752,7 +752,7 @@ export function RhymeFinderPage() {
                             onClick={() => setSelected(r)}
                             onDoubleClick={() => copyWord(r)}
                             title={r.meaning ?? r.explanationVi}
-                            className="min-w-0 flex-1 truncate text-left font-medium"
+                            className="min-w-0 flex-1 break-words line-clamp-2 text-left font-medium leading-snug"
                           >
                             {r.text}
                           </button>
