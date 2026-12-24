@@ -1,5 +1,5 @@
 // Nội dung pháp lý (tiếng Việt) — tham chiếu chuẩn `mhfed/vn-law-check`:
-// Luật Bảo vệ dữ liệu cá nhân số 91/2025/QH15, minh bạch chế độ Khách cục bộ vs Tài khoản Firebase tùy chọn,
+// Luật Bảo vệ dữ liệu cá nhân số 91/2025/QH15, minh bạch kiến trúc 100% local-first không backend,
 // quyền xóa dữ liệu, không "tiếp tục sử dụng là đồng ý".
 
 export interface LegalSection {
@@ -17,14 +17,14 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
     title: '1. Hai chế độ hoạt động: Khách cục bộ & Tài khoản đồng bộ tùy chọn',
     paragraphs: [
       'Chế độ Khách (mặc định, không cần đăng nhập): Rhythm Studio chạy hoàn toàn trên trình duyệt của bạn. Lời rap, ghi chú, adlib, file beat, từ điển cá nhân và cài đặt chỉ được lưu trong IndexedDB và localStorage trên thiết bị này, không gửi dữ liệu ra ngoài.',
-      'Chế độ Tài khoản (tùy chọn khi bạn chủ động đăng ký/đăng nhập bằng Email & Mật khẩu): ứng dụng sử dụng Firebase Authentication để xác thực và Cloud Firestore để đồng bộ văn bản dự án, kho vần, từ điển cá nhân và thư viện adlib dưới không gian riêng của tài khoản bạn (users/{uid}).',
+      'Chế độ Local-First (mặc định và duy nhất): ứng dụng chạy 100% trên trình duyệt của bạn, không có máy chủ backend và không thu thập hay gửi dữ liệu ra ngoài.',
     ],
   },
   {
     id: 'no-send',
     title: '2. Minh bạch xử lý & Bảo vệ file beat',
     paragraphs: [
-      'File beat (MP3/WAV/OGG/M4A) TUYỆT ĐỐI chỉ lưu cục bộ trong IndexedDB trên thiết bị của bạn và không bao giờ được tải lên Cloud Firestore.',
+      'File beat (MP3/WAV/OGG/M4A) và toàn bộ dự án TUYỆT ĐỐI chỉ lưu cục bộ trong IndexedDB trên thiết bị của bạn và không bao giờ được tải lên máy chủ nào.',
       'Ứng dụng không gọi API AI đám mây, không quảng cáo, không theo dõi hành vi và không tải phông chữ từ bên thứ ba. Mọi gợi ý vần, flow và adlib chạy 100% bằng thuật toán cục bộ từ từ điển mở.',
     ],
   },
@@ -50,7 +50,7 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
     id: 'browser',
     title: '5. Lưu ý về trình duyệt',
     paragraphs: [
-      'Trình duyệt có thể xóa dữ liệu cục bộ khi bạn xóa dữ liệu duyệt web hoặc khi thiếu dung lượng. Hãy xuất sao lưu JSON định kỳ hoặc dùng đồng bộ tài khoản nếu muốn lưu thêm bản sao trên đám mây.',
+      'Trình duyệt có thể xóa dữ liệu cục bộ khi bạn xóa dữ liệu duyệt web hoặc khi thiếu dung lượng. Hãy xuất sao lưu JSON định kỳ để lưu trữ an toàn trên thiết bị của bạn.',
     ],
   },
 ];
@@ -89,7 +89,7 @@ export const TERMS_SECTIONS: LegalSection[] = [
 ];
 
 export const DISCLAIMER_SHORT =
-  'Chế độ Khách lưu 100% trên máy này; đăng nhập tài khoản chỉ để đồng bộ văn bản dự án (không tải file beat lên đám mây).';
+  '100% local-first trên thiết bị của bạn — không máy chủ, không đăng nhập, không tải dữ liệu ra ngoài.';
 
 export const DICTIONARY_ATTRIBUTION =
   'Từ điển mở: Wiktionary / Wikipedia tiếng Việt (CC BY-SA 4.0) và cụm từ tự biên soạn (CC0). Xem DATA_LICENSE.md.';

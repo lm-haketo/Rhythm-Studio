@@ -107,85 +107,11 @@ test.describe('Rhythm Studio — E2E, Light/Dark Theme, Auth Modal, Security & R
     await page.getByTestId('theme-toggle').click();
     await expect(html).toHaveAttribute('data-theme', 'dark');
 
-    // 2. Điều hướng sang trang Đăng nhập riêng (signin.html — #403 / #405)
-    await page.getByTestId('open-auth-btn').click();
-    await expect(page).toHaveURL(/signin\.html/);
-    await expect(page.getByRole('heading', { name: 'Đăng nhập' })).toBeVisible();
-
-    const pwdInput = page.locator('#signin-password');
-    await pwdInput.fill('Secret123');
-    await page.getByRole('button', { name: 'Hiện mật khẩu' }).click();
-    await expect(pwdInput).toHaveAttribute('type', 'text');
-    await page.getByRole('button', { name: 'Ẩn mật khẩu' }).click();
-
-    await page.locator('#signin-email').fill('khong-hop-le');
-    await page.locator('button[type="submit"]').click();
-    await expect(page.getByRole('alert')).toContainText(/email hợp lệ/i);
-
-    // Chuyển sang Quên mật khẩu (#405) rồi kiểm tra validation + quay lại
-    await page.getByRole('button', { name: /Quên mật khẩu/i }).click();
-    await expect(page.getByRole('heading', { name: 'Quên mật khẩu' })).toBeVisible();
-    await page.locator('#reset-email').fill('sai-dinh-dang');
-    await page.locator('.u405-send').click();
-    await expect(page.locator('.u405-err-msg')).toContainText(/email hợp lệ/i);
-    await page.getByRole('button', { name: /Quay lại đăng nhập/i }).click();
-
-    // 3. Điều hướng sang trang Đăng ký riêng (signup.html — #404 + #411 Terms agreement)
-    await page.getByRole('link', { name: /Đăng ký/i }).first().click();
-    await expect(page).toHaveURL(/signup\.html/);
-    await expect(page.getByRole('heading', { name: 'Tạo tài khoản' })).toBeVisible();
-
-    const agreeGo = page.locator('.u411-go');
-    await expect(agreeGo).toHaveAttribute('aria-disabled', 'true');
-
-    await page.locator('#signup-email').fill('artist@rhythm.vn');
-    await page.locator('#signup-password').fill('RapStudio2026!');
-    await expect(agreeGo).toHaveAttribute('aria-disabled', 'true');
-
-    // Kiểm tra thanh đo độ mạnh mật khẩu #404 hiển thị đúng
-    const u404Bars = page.locator('.u404-bars');
-    await expect(u404Bars).toBeVisible();
-    const barsBox = await u404Bars.boundingBox();
-    expect(barsBox && barsBox.height >= 4).toBe(true);
-
-    // Kiểm tra .u411-s nằm gọn trong signup-card (không tràn viền phải)
-    const cardBox = await page.getByTestId('signup-card').boundingBox();
-    const u411Box = await page.locator('.u411-s').boundingBox();
-    expect(cardBox && u411Box).toBeTruthy();
-    if (cardBox && u411Box) {
-      expect(u411Box.x + u411Box.width).toBeLessThanOrEqual(cardBox.x + cardBox.width + 1);
-    }
-
-    // Kiểm tra không tràn ngang ở 1440px và 390px trên signup.html & signin.html
-    for (const vp of [
-      { width: 1440, height: 900 },
-      { width: 390, height: 844 },
-    ]) {
-      await page.setViewportSize(vp);
-      const overflowSignup = await page.evaluate(
-        () => document.documentElement.scrollWidth > window.innerWidth,
-      );
-      expect(overflowSignup).toBe(false);
-    }
-    await page.setViewportSize({ width: 1280, height: 720 });
-
-    // Chọn Đồng ý tất cả -> 3 checkbox được tick tuần tự và nút kích hoạt
-    await page.locator('.u411-all').click();
-    await expect(agreeGo).toHaveAttribute('aria-disabled', 'false', { timeout: 2000 });
-
-    // Bỏ chọn 1 điều khoản bắt buộc -> nút vô hiệu trở lại
-    await page.locator('.u411-row .u411-r').first().click();
-    await expect(agreeGo).toHaveAttribute('aria-disabled', 'true');
-
-    // Kiểm tra đổi theme Sáng/Tối ngay trên signup.html
-    await page.getByTestId('theme-toggle').click();
-    await expect(html).toHaveAttribute('data-theme', 'light');
-    await page.getByTestId('theme-toggle').click();
-    await expect(html).toHaveAttribute('data-theme', 'dark');
-
-    // Quay lại trang chính Rhythm Studio
-    await page.getByRole('link', { name: /Quay lại Rhythm Studio/i }).click();
-    await expect(page).toHaveURL(/index\.html|\/$/);
+    // 2. Kiểm tra icon offline-friendly & manifest PWA
+    const iconHref = await page.locator('link[rel="icon"]').getAttribute('href');
+    expect(iconHref).toBe('./favicon.svg');
+    const manifestHref = await page.locator('link[rel="manifest"]').getAttribute('href');
+    expect(manifestHref).toBe('./manifest.webmanifest');
 
     expect(pageErrors, `Phát hiện pageerror: ${pageErrors.join(' | ')}`).toEqual([]);
   });
