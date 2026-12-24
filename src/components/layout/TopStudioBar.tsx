@@ -1,22 +1,24 @@
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
+  Cloud,
   Disc3,
-  HardDrive,
   History,
   Keyboard,
+  LogIn,
   Menu,
   PanelRight,
   Pause,
   Play,
   Square,
+  UserCheck,
   Volume2,
   VolumeX,
 } from 'lucide-react';
 import { DIALECT_LABEL } from '../../shared/defaults';
 import { clampBpm, formatPosition } from '../../shared/timing';
 import type { Dialect } from '../../shared/types/phonology';
-import { useFlowStore, useProjectStore, useUiStore } from '../../state';
+import { useAuthStore, useFlowStore, useProjectStore, useUiStore } from '../../state';
 import { Button, Modal } from '../ui';
 import { ThemeRevealToggle } from './ThemeRevealToggle';
 
@@ -43,6 +45,9 @@ export function TopStudioBar() {
   const stop = useFlowStore((s) => s.stop);
   const setMetronome = useFlowStore((s) => s.setMetronome);
   const syncBeatGrid = useFlowStore((s) => s.syncBeatGrid);
+
+  const user = useAuthStore((s) => s.user);
+  const syncStatus = useAuthStore((s) => s.syncStatus);
 
   const currentDialect: Dialect = activeProject?.dialect ?? prefs.defaultDialect;
   const experienceMode = prefs.experienceMode ?? 'beginner';
@@ -302,16 +307,34 @@ export function TopStudioBar() {
 
         <ThemeRevealToggle />
 
-        <button
-          type="button"
-          onClick={() => setView('settings')}
-          aria-label="100% Miễn phí · Lưu cục bộ — Mở cài đặt sao lưu"
-          title="100% Miễn phí · Lưu cục bộ trên thiết bị (Bấm để sao lưu / khôi phục)"
-          className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-ok/35 bg-ok/10 px-2.5 text-xs font-medium text-ink transition-colors hover:border-ok/60"
-        >
-          <HardDrive className="h-3.5 w-3.5 text-ok" aria-hidden="true" />
-          <span className="hidden sm:inline">Lưu cục bộ</span>
-        </button>
+        {user ? (
+          <button
+            type="button"
+            onClick={() => setView('settings')}
+            aria-label={`Tài khoản ${user.displayName || user.email || 'đã đăng nhập'}`}
+            title={`Đang đồng bộ: ${user.email || 'Tài khoản'}`}
+            className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-ok/35 bg-ok/10 px-2.5 text-xs font-medium text-ink transition-colors hover:border-ok/60"
+          >
+            {syncStatus === 'syncing' ? (
+              <Cloud className="h-3.5 w-3.5 animate-pulse text-beat" aria-hidden="true" />
+            ) : (
+              <UserCheck className="h-3.5 w-3.5 text-ok" aria-hidden="true" />
+            )}
+            <span className="hidden max-w-[96px] truncate sm:inline">
+              {user.displayName || user.email?.split('@')[0] || 'Tài khoản'}
+            </span>
+          </button>
+        ) : (
+          <a
+            href="./signin.html"
+            aria-label="Đăng nhập tài khoản"
+            data-testid="open-auth-btn"
+            className="inline-flex h-7 items-center gap-1.5 rounded-md border border-line bg-elevated px-2.5 text-xs font-medium text-ink transition-colors hover:bg-hover"
+          >
+            <LogIn className="h-3.5 w-3.5" aria-hidden="true" />
+            <span className="hidden sm:inline">Đăng nhập</span>
+          </a>
+        )}
 
         <Button
           variant="ghost"

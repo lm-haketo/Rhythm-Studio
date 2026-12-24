@@ -27,6 +27,10 @@
     }
   ],
   "rewrites": [
-    { "source": "/(.*)", "destination": "/index.html" }
+    { "source": "/signin", "destination": "/signin.html" },
+    { "source": "/signin.html", "destination": "/signin.html" },
+    { "source": "/signup", "destination": "/signup.html" },
+    { "source": "/signup.html", "destination": "/signup.html" },
+    { "source": "/((?!signin|signup|assets|data).*)", "destination": "/index.html" }
   ]
 }

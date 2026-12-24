@@ -12,7 +12,8 @@ export type Wave2FeatureDir =
   | 'rhyme-bank'
   | 'flow-lab'
   | 'workspace'
-  | 'adlib-studio';
+  | 'adlib-studio'
+  | 'auth';
 
 class SlotErrorBoundary extends Component<
   { name: string; children: ReactNode },
