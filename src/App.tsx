@@ -79,6 +79,13 @@ export function App() {
               fallbackLabel="Phòng viết lời & Story Structure"
             />
           )}
+          {activeView === 'chord-studio' && (
+            <FeatureSlot
+              feature={'chord-studio' as never}
+              exportName="ChordStudioPage"
+              fallbackLabel="Hợp âm & Vòng hòa thanh"
+            />
+          )}
           {activeView === 'rhyme-finder' && (
             <FeatureSlot
               feature="rhyme-finder"

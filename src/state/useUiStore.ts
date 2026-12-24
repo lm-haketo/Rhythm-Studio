@@ -14,6 +14,7 @@ const VALID_VIEWS: readonly AppView[] = [
   'dashboard',
   'projects',
   'workspace',
+  'chord-studio',
   'rhyme-finder',
   'flow-lab',
   'adlib-studio',

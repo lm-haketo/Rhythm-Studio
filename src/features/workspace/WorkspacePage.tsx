@@ -23,7 +23,12 @@ import { Button } from '../../components/ui/Button';
 import { Badge } from '../../components/ui/Badge';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { diffVersionPayloads } from '../../engines/story';
-import { stripChordsForPhonology, transposeKeySignature } from '../../engines/chord';
+import {
+  getDiatonicChords,
+  playChordPreview,
+  stripChordsForPhonology,
+  transposeKeySignature,
+} from '../../engines/chord';
 import { clampBpm } from '../../shared/timing';
 import { uid } from '../../shared/unicode';
 import type { KeyVariantPreset, LyricLine, LyricSection, StoryBeat } from '../../shared/types';
@@ -72,6 +77,7 @@ export function WorkspacePage() {
   const [lastDraft, setLastDraft] = useState('');
   const [rhymeHighlight, setRhymeHighlight] = useState(true);
   const [showChordOverlay, setShowChordOverlay] = useState(true);
+  const [showQuickChordBar, setShowQuickChordBar] = useState(false);
   const [showHints, setShowHints] = useState(false);
   const [teleprompterOpen, setTeleprompterOpen] = useState(false);
   const [keyPresetsOpen, setKeyPresetsOpen] = useState(false);
@@ -92,6 +98,11 @@ export function WorkspacePage() {
     if (!rhymeHighlight || !activeSection) return null;
     return computeSectionRhymeTokens(activeSection.lines);
   }, [rhymeHighlight, activeSection]);
+
+  const quickDiatonicChords = useMemo(
+    () => getDiatonicChords(project?.musicalKey),
+    [project?.musicalKey],
+  );
 
   useEffect(() => {
     if (!project) return;
@@ -357,6 +368,30 @@ export function WorkspacePage() {
     void mutate((p) => ({ ...p, beatGrid: { ...p.beatGrid, bpm: clamped } }));
   };
 
+  const handleQuickInsertChord = async (chord: string) => {
+    playChordPreview(chord);
+    if (!activeSection || !activeLine) return;
+    const token = `[${chord}]`;
+    const textarea = lineRefs.current[activeLine.id];
+    const start = textarea?.selectionStart;
+    const end = textarea?.selectionEnd;
+
+    let nextText: string;
+    if (
+      textarea &&
+      typeof start === 'number' &&
+      typeof end === 'number' &&
+      document.activeElement === textarea
+    ) {
+      nextText = `${activeLine.text.slice(0, start)}${token}${activeLine.text.slice(end)}`;
+    } else {
+      const prefix =
+        activeLine.text.length > 0 && !activeLine.text.endsWith(' ') ? ' ' : '';
+      nextText = `${activeLine.text}${prefix}${token} `;
+    }
+    await updateLine(activeLine.id, nextText);
+  };
+
   return (
     <div className="flex h-full min-h-0 flex-col bg-canvas text-ink">
       {/* Sub-header gọn: Section tabs + 2 công cụ phụ (Mạch truyện / Phiên bản) */}
@@ -436,6 +471,16 @@ export function WorkspacePage() {
           </Button>
           <Button
             size="sm"
+            variant={showQuickChordBar ? 'secondary' : 'ghost'}
+            aria-pressed={showQuickChordBar}
+            title="Bật/tắt thanh chèn nhanh 7 hợp âm theo giọng bài"
+            onClick={() => setShowQuickChordBar((v) => !v)}
+          >
+            <Music className="h-3.5 w-3.5" aria-hidden="true" />
+            Thanh hợp âm
+          </Button>
+          <Button
+            size="sm"
             variant={rhymeHighlight ? 'secondary' : 'ghost'}
             title="Tô màu vần (Ctrl+Shift+R)"
             onClick={() => setRhymeHighlight((v) => !v)}
@@ -503,6 +548,42 @@ export function WorkspacePage() {
           </Button>
         </div>
       </div>
+
+      {/* Thanh chèn nhanh 7 hợp âm diatonic theo giọng bài */}
+      {showQuickChordBar && (
+        <div
+          data-testid="quick-chord-bar"
+          className="border-b border-line bg-panel/50 px-4 py-2 text-xs text-ink-2"
+        >
+          <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="font-mono text-[11px] font-semibold text-amber-700 dark:text-amber-300">
+                Giọng {project.musicalKey || 'C'}:
+              </span>
+              {quickDiatonicChords.map((item) => (
+                <button
+                  key={`${item.degree}-${item.chord}`}
+                  type="button"
+                  data-quick-chord={item.chord}
+                  title={`${item.functionVi} — Bấm để nghe & chèn [${item.chord}]`}
+                  onClick={() => void handleQuickInsertChord(item.chord)}
+                  className="inline-flex items-center gap-1 rounded-lg border border-amber-500/30 bg-amber-500/10 px-2 py-1 font-mono text-xs font-semibold text-amber-800 transition-colors hover:bg-amber-500/25 dark:border-amber-400/30 dark:bg-amber-400/10 dark:text-amber-200 dark:hover:bg-amber-400/25"
+                >
+                  <span>{item.chord}</span>
+                  <span className="text-[10px] font-normal opacity-75">{item.degree}</span>
+                </button>
+              ))}
+            </div>
+            <button
+              type="button"
+              onClick={() => setView('chord-studio')}
+              className="text-[11px] font-medium text-ink-3 transition-colors hover:text-ink"
+            >
+              Mở Chord Studio →
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Thanh gợi ý cho người mới + mẫu section nhanh */}
       {showHints && (
