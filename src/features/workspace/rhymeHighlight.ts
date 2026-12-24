@@ -6,12 +6,12 @@ export interface RhymeToken {
 }
 
 const RHYME_PALETTE = [
-  'bg-amber-400/20 text-amber-200 rounded px-0.5',
-  'bg-sky-400/20 text-sky-200 rounded px-0.5',
-  'bg-emerald-400/20 text-emerald-200 rounded px-0.5',
-  'bg-violet-400/20 text-violet-200 rounded px-0.5',
-  'bg-rose-400/20 text-rose-200 rounded px-0.5',
-  'bg-cyan-400/20 text-cyan-200 rounded px-0.5',
+  'bg-amber-500/15 text-amber-900 dark:bg-amber-400/20 dark:text-amber-200 rounded px-0.5',
+  'bg-sky-500/15 text-sky-900 dark:bg-sky-400/20 dark:text-sky-200 rounded px-0.5',
+  'bg-emerald-500/15 text-emerald-900 dark:bg-emerald-400/20 dark:text-emerald-200 rounded px-0.5',
+  'bg-violet-500/15 text-violet-900 dark:bg-violet-400/20 dark:text-violet-200 rounded px-0.5',
+  'bg-rose-500/15 text-rose-900 dark:bg-rose-400/20 dark:text-rose-200 rounded px-0.5',
+  'bg-cyan-500/15 text-cyan-900 dark:bg-cyan-400/20 dark:text-cyan-200 rounded px-0.5',
 ] as const;
 
 const TONE_MAP: Record<string, string> = {

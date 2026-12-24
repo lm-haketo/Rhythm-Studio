@@ -57,7 +57,7 @@ export function WorkspacePage() {
   const setView = useUiStore((s) => s.setView);
   const showToast = useUiStore((s) => s.showToast);
   const editorFontSize = useUiStore((s) => s.prefs.editorFontSize);
-  const lineRefs = useRef<Record<string, HTMLInputElement | null>>({});
+  const lineRefs = useRef<Record<string, HTMLTextAreaElement | null>>({});
 
   const [drawer, setDrawer] = useState<'none' | 'story' | 'versions'>('none');
   const [diffIds, setDiffIds] = useState<[string, string] | null>(null);
@@ -298,7 +298,7 @@ export function WorkspacePage() {
     <div className="flex h-full min-h-0 flex-col bg-canvas text-ink">
       {/* Sub-header gọn: Section tabs + 2 công cụ phụ (Mạch truyện / Phiên bản) */}
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-panel/60 px-4 py-2">
-        <nav aria-label="Sections" className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto">
+        <nav aria-label="Sections" className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {sections.map((s) => (
             <button
               key={s.id}
@@ -324,7 +324,7 @@ export function WorkspacePage() {
             type="button"
             aria-label="Thêm section"
             onClick={() => void addSection()}
-            className="rounded-lg p-1.5 text-ink-3 transition-colors hover:bg-hover hover:text-ink"
+            className="shrink-0 rounded-lg p-1.5 text-ink-3 transition-colors hover:bg-hover hover:text-ink"
           >
             <Plus className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -497,11 +497,11 @@ export function WorkspacePage() {
                     <div
                       key={line.id}
                       onFocus={() => focus(activeSection.id, line.id)}
-                      className={`group flex items-baseline gap-3 rounded-xl px-3 py-1.5 transition-colors ${
+                      className={`group flex items-baseline gap-2 rounded-xl px-2 py-1.5 transition-colors sm:gap-3 sm:px-3 ${
                         isFocused ? 'bg-panel' : 'hover:bg-panel/50'
                       }`}
                     >
-                      <span className="w-6 shrink-0 text-right font-mono text-[11px] tabular-nums text-ink-3">
+                      <span className="w-5 shrink-0 text-right font-mono text-[10px] tabular-nums text-ink-3 sm:w-6 sm:text-[11px]">
                         {String(line.barStart + 1).padStart(2, '0')}
                       </span>
                       <div className="relative min-w-0 flex-1">
@@ -509,7 +509,7 @@ export function WorkspacePage() {
                           <div
                             aria-hidden="true"
                             style={{ fontSize: `${editorFontSize}px` }}
-                            className="pointer-events-none absolute inset-0 overflow-hidden whitespace-pre py-1 leading-[1.8] text-ink"
+                            className="pointer-events-none absolute inset-0 whitespace-pre-wrap break-words py-1 leading-[1.8] text-ink"
                           >
                             {tokens.map((tok, idx) =>
                               tok.colorClass ? (
@@ -522,18 +522,27 @@ export function WorkspacePage() {
                             )}
                           </div>
                         )}
-                        <input
+                        <textarea
+                          rows={1}
                           ref={(el) => {
                             lineRefs.current[line.id] = el;
+                            if (el) {
+                              el.style.height = 'auto';
+                              el.style.height = `${el.scrollHeight}px`;
+                            }
                           }}
                           aria-label={`Bar ${line.barStart + 1} lyrics`}
                           style={{ fontSize: `${editorFontSize}px` }}
-                          className={`relative w-full bg-transparent py-1 leading-[1.8] outline-none placeholder:text-ink-3/45 ${
+                          className={`relative block w-full resize-none overflow-hidden whitespace-pre-wrap break-words bg-transparent py-1 leading-[1.8] outline-none placeholder:text-ink-3/45 ${
                             rhymeHighlight && line.text ? 'text-transparent caret-ink' : 'text-ink'
                           }`}
                           placeholder="Viết câu rap tại đây (nhấn Enter để xuống dòng mới)…"
                           value={line.text}
-                          onChange={(e) => void updateLine(line.id, e.target.value)}
+                          onChange={(e) => {
+                            e.currentTarget.style.height = 'auto';
+                            e.currentTarget.style.height = `${e.currentTarget.scrollHeight}px`;
+                            void updateLine(line.id, e.target.value);
+                          }}
                           onKeyDown={(e) => {
                             if (e.key === 'Enter' && !e.shiftKey) {
                               e.preventDefault();
@@ -577,7 +586,7 @@ export function WorkspacePage() {
                           }}
                         />
                       </div>
-                      <span className="shrink-0 font-mono text-[11px] tabular-nums text-ink-3">
+                      <span className="shrink-0 font-mono text-[10px] tabular-nums text-ink-3 sm:text-[11px]">
                         {syllableCount > 0 ? `${syllableCount} âm` : ''}
                       </span>
                     </div>
