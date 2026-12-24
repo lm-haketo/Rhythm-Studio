@@ -1,7 +1,12 @@
 import { useRef, useState } from 'react';
-import { Music, Trash2, Upload, Volume2 } from 'lucide-react';
+import { Drum, Music, Trash2, Upload, Volume2 } from 'lucide-react';
 import { Badge, Button } from '../../components/ui';
-import { computeSha256, validateAudioFile } from '../../engines/flow-audio';
+import {
+  DRUM_PRESETS,
+  computeSha256,
+  validateAudioFile,
+  type DrumPresetId,
+} from '../../engines/flow-audio';
 import { clampBpm } from '../../shared/timing';
 import type { BeatGridConfig, Subdivision, TimeSignature } from '../../shared/types/flow';
 import { uid } from '../../shared/unicode';
@@ -17,6 +22,7 @@ const TIME_SIGS: { label: string; value: TimeSignature }[] = [
 ];
 
 const SUBDIVISIONS: Subdivision[] = ['1/4', '1/8', '1/16', '1/8T'];
+const DRUM_PRESET_LIST = Object.values(DRUM_PRESETS);
 
 export function BeatAudioPanel({ grid }: { grid: BeatGridConfig }) {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -30,6 +36,10 @@ export function BeatAudioPanel({ grid }: { grid: BeatGridConfig }) {
   const syncBeatGrid = useFlowStore((s) => s.syncBeatGrid);
   const tapTempo = useFlowStore((s) => s.tapTempo);
   const setMetronome = useFlowStore((s) => s.setMetronome);
+  const drumPreset = useFlowStore((s) => s.drumPreset);
+  const drumVolume = useFlowStore((s) => s.drumVolume);
+  const setDrumPreset = useFlowStore((s) => s.setDrumPreset);
+  const setDrumVolume = useFlowStore((s) => s.setDrumVolume);
 
   const prefs = useUiStore((s) => s.prefs);
   const showToast = useUiStore((s) => s.showToast);
@@ -146,6 +156,66 @@ export function BeatAudioPanel({ grid }: { grid: BeatGridConfig }) {
           {audioError}
         </div>
       )}
+
+      {/* Beat Maker Lite — Built-in Web Audio Drum Loop */}
+      <div className="studio-well rounded-xl p-3.5 space-y-2.5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <Drum className="h-4 w-4 text-beat shrink-0" aria-hidden="true" />
+            <span className="text-xs font-semibold text-ink">
+              Trống nền có sẵn (Beat Maker Lite)
+            </span>
+            <span className="text-[11px] text-ink-3 hidden sm:inline">
+              — Bấm Play để rap ngay, không cần tải file MP3
+            </span>
+          </div>
+          <label className="flex items-center gap-2 text-[11px] text-ink-2">
+            <Volume2 className="h-3.5 w-3.5 text-ink-3" aria-hidden="true" />
+            <span>Trống</span>
+            <input
+              type="range"
+              min={0}
+              max={1}
+              step={0.05}
+              value={drumVolume}
+              onChange={(e) => setDrumVolume(Number(e.target.value))}
+              aria-label="Âm lượng trống nền"
+              className="w-20 accent-[var(--color-beat)]"
+            />
+          </label>
+        </div>
+
+        <div className="flex flex-wrap gap-1.5">
+          {DRUM_PRESET_LIST.map((preset) => {
+            const active = drumPreset === preset.id;
+            return (
+              <button
+                key={preset.id}
+                type="button"
+                title={preset.description}
+                onClick={() => {
+                  setDrumPreset(preset.id as DrumPresetId);
+                  if (preset.id !== 'metronome') {
+                    commitGrid({ bpm: preset.bpm });
+                  }
+                }}
+                className={`rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors ${
+                  active
+                    ? 'bg-beat text-void shadow-sm'
+                    : 'bg-elevated text-ink-2 hover:bg-panel hover:text-ink'
+                }`}
+              >
+                {preset.label}
+                {preset.id !== 'metronome' && (
+                  <span className={`ml-1 font-mono text-[10px] ${active ? 'text-void/80' : 'text-ink-3'}`}>
+                    {preset.bpm}
+                  </span>
+                )}
+              </button>
+            );
+          })}
+        </div>
+      </div>
 
       {/* Hardware Console Wells */}
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-6">

@@ -22,6 +22,7 @@ import { useUiStore } from '../../state/useUiStore';
 import { BeatAudioPanel } from './BeatAudioPanel';
 import { DensityPanel } from './DensityPanel';
 import { FlowTimelineGrid } from './FlowTimelineGrid';
+import { MicScratchRecorder } from './MicScratchRecorder';
 
 const PATTERN_IDS = Object.keys(FLOW_PATTERN_PRESETS) as FlowPatternId[];
 
@@ -470,6 +471,9 @@ export function FlowLabPage() {
         rests={activeVariation?.rests ?? []}
         onUpdateVariation={handleUpdateTokensRests}
       />
+
+      {/* Local-only Mic Scratch Recorder */}
+      <MicScratchRecorder />
 
       {/* Density Analysis */}
       <DensityPanel

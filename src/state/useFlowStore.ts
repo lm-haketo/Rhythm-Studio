@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import type { DrumPresetId } from '../engines/flow-audio';
 import { createDefaultBeatGrid } from '../shared/timing';
 import type { AudioAssetMeta, BeatGridConfig, FlowAudioEngineAPI, PlayheadSnapshot } from '../shared/types/flow';
 import { audioRepo } from '../storage/repos';
@@ -26,6 +27,8 @@ export interface FlowState {
   isDecodingAudio: boolean;
   audioError: string | null;
   activeSessionId: string | null;
+  drumPreset: DrumPresetId;
+  drumVolume: number;
 
   getEngine: () => FlowAudioEngineAPI | null;
   syncBeatGrid: (grid: BeatGridConfig) => void;
@@ -38,6 +41,8 @@ export interface FlowState {
   togglePlay: () => Promise<void>;
   seekToTick: (tick: number) => void;
   setMetronome: (enabled: boolean, opts?: { volume?: number; subdivisionClick?: boolean }) => void;
+  setDrumPreset: (presetId: DrumPresetId) => void;
+  setDrumVolume: (volume: number) => void;
   tapTempo: () => { bpm: number; confidence: number } | null;
   setActiveSessionId: (id: string | null) => void;
 }
@@ -67,6 +72,8 @@ export const useFlowStore = create<FlowState>((set, get) => {
     isDecodingAudio: false,
     audioError: null,
     activeSessionId: null,
+    drumPreset: 'boom-bap',
+    drumVolume: 0.75,
 
     getEngine() {
       return ensureEngine();
@@ -168,6 +175,19 @@ export const useFlowStore = create<FlowState>((set, get) => {
         volume: opts?.volume ?? ui.prefs.metronomeVolume,
         subdivisionClick: opts?.subdivisionClick ?? ui.prefs.metronomeSubdivisionClick,
       });
+    },
+
+    setDrumPreset(presetId) {
+      set({ drumPreset: presetId });
+      const eng = ensureEngine() as (FlowAudioEngineAPI & { setDrumPreset?: (id: DrumPresetId) => void }) | null;
+      eng?.setDrumPreset?.(presetId);
+    },
+
+    setDrumVolume(volume) {
+      const clamped = Math.max(0, Math.min(1, volume));
+      set({ drumVolume: clamped });
+      const eng = ensureEngine() as (FlowAudioEngineAPI & { setDrumVolume?: (v: number) => void }) | null;
+      eng?.setDrumVolume?.(clamped);
     },
 
     tapTempo() {
