@@ -1,21 +1,19 @@
 import {
-  Cloud,
   Disc3,
+  HardDrive,
   History,
-  LogIn,
   Menu,
   PanelRight,
   Pause,
   Play,
   Square,
-  UserCheck,
   Volume2,
   VolumeX,
 } from 'lucide-react';
 import { DIALECT_LABEL } from '../../shared/defaults';
 import { clampBpm, formatPosition } from '../../shared/timing';
 import type { Dialect } from '../../shared/types/phonology';
-import { useAuthStore, useFlowStore, useProjectStore, useUiStore } from '../../state';
+import { useFlowStore, useProjectStore, useUiStore } from '../../state';
 import { Button } from '../ui';
 import { ThemeRevealToggle } from './ThemeRevealToggle';
 
@@ -43,10 +41,8 @@ export function TopStudioBar() {
   const setMetronome = useFlowStore((s) => s.setMetronome);
   const syncBeatGrid = useFlowStore((s) => s.syncBeatGrid);
 
-  const user = useAuthStore((s) => s.user);
-  const syncStatus = useAuthStore((s) => s.syncStatus);
-
   const currentDialect: Dialect = activeProject?.dialect ?? prefs.defaultDialect;
+  const experienceMode = prefs.experienceMode ?? 'beginner';
   const beatGrid = activeProject?.beatGrid ?? transport.beatGrid;
 
   const handleDialectChange = (d: Dialect) => {
@@ -249,36 +245,49 @@ export function TopStudioBar() {
           <span className="hidden lg:inline">Lưu bản</span>
         </Button>
 
-        <ThemeRevealToggle />
-
-        {user ? (
+        {/* Chế độ trải nghiệm: Người mới / Chuyên nghiệp */}
+        <div
+          className="studio-tab-rail hidden lg:inline-flex"
+          role="group"
+          aria-label="Chế độ trải nghiệm"
+          title="Chuyển đổi giữa giao diện hướng dẫn cho Người mới và giao diện gọn cho Chuyên nghiệp"
+        >
           <button
             type="button"
-            onClick={() => setView('settings')}
-            aria-label={`Tài khoản ${user.displayName || user.email || 'đã đăng nhập'}`}
-            title={`Đang đồng bộ: ${user.email || 'Tài khoản'}`}
-            className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-ok/35 bg-ok/10 px-2.5 text-xs font-medium text-ink transition-colors hover:border-ok/60"
+            onClick={() => updatePrefs({ experienceMode: 'beginner' })}
+            className={`rounded-md px-2 py-0.5 text-[11px] font-medium transition-all duration-150 ${
+              experienceMode === 'beginner'
+                ? 'border border-line bg-panel font-semibold text-ink shadow-sm'
+                : 'text-ink-3 hover:text-ink-2'
+            }`}
           >
-            {syncStatus === 'syncing' ? (
-              <Cloud className="h-3.5 w-3.5 animate-pulse text-beat" aria-hidden="true" />
-            ) : (
-              <UserCheck className="h-3.5 w-3.5 text-ok" aria-hidden="true" />
-            )}
-            <span className="hidden max-w-[96px] truncate sm:inline">
-              {user.displayName || user.email?.split('@')[0] || 'Tài khoản'}
-            </span>
+            Người mới
           </button>
-        ) : (
-          <a
-            href="./signin.html"
-            aria-label="Đăng nhập tài khoản"
-            data-testid="open-auth-btn"
-            className="inline-flex h-7 items-center gap-1.5 rounded-md border border-line bg-elevated px-2.5 text-xs font-medium text-ink transition-colors hover:bg-hover"
+          <button
+            type="button"
+            onClick={() => updatePrefs({ experienceMode: 'pro' })}
+            className={`rounded-md px-2 py-0.5 text-[11px] font-medium transition-all duration-150 ${
+              experienceMode === 'pro'
+                ? 'border border-line bg-panel font-semibold text-ink shadow-sm'
+                : 'text-ink-3 hover:text-ink-2'
+            }`}
           >
-            <LogIn className="h-3.5 w-3.5" aria-hidden="true" />
-            <span className="hidden sm:inline">Đăng nhập</span>
-          </a>
-        )}
+            Chuyên nghiệp
+          </button>
+        </div>
+
+        <ThemeRevealToggle />
+
+        <button
+          type="button"
+          onClick={() => setView('settings')}
+          aria-label="100% Miễn phí · Lưu cục bộ — Mở cài đặt sao lưu"
+          title="100% Miễn phí · Lưu cục bộ trên thiết bị (Bấm để sao lưu / khôi phục)"
+          className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-ok/35 bg-ok/10 px-2.5 text-xs font-medium text-ink transition-colors hover:border-ok/60"
+        >
+          <HardDrive className="h-3.5 w-3.5 text-ok" aria-hidden="true" />
+          <span className="hidden sm:inline">Lưu cục bộ</span>
+        </button>
 
         <Button
           variant="ghost"
