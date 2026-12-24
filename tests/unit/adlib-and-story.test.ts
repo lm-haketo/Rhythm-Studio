@@ -12,6 +12,10 @@ import {
   diffWords,
   getTransitionPrompts,
 } from '../../src/engines/story';
+import {
+  computeSectionRhymeTokens,
+  extractRhymeKey,
+} from '../../src/features/workspace/rhymeHighlight';
 import type { LyricSection, StoryBeat } from '../../src/shared/types/story';
 
 describe('Module C — Adlib Studio Engine', () => {
@@ -122,5 +126,25 @@ describe('Module D — Story Structure & LCS Visual Diff', () => {
     expect(words.some((w) => w.type === 'same' && w.value.includes('Cà'))).toBe(true);
     expect(words.some((w) => w.type === 'del' && w.value.includes('nguội'))).toBe(true);
     expect(words.some((w) => w.type === 'add' && w.value.includes('đắng'))).toBe(true);
+  });
+});
+
+describe('Workspace Rhyme Highlighting', () => {
+  it('tách vần tiếng Việt chuẩn và tô màu các cặp vần lặp', () => {
+    expect(extractRhymeKey('đêm')).toBe('êm');
+    expect(extractRhymeKey('thêm!')).toBe('êm');
+    expect(extractRhymeKey('quên')).toBe('ên');
+    expect(extractRhymeKey('đau')).toBe('au');
+
+    const map = computeSectionRhymeTokens([
+      { id: '1', text: 'Đêm nay ta lại đau', barStart: 0, barSpan: 1, notes: '' },
+      { id: '2', text: 'Ngày mai chẳng thấy nhau', barStart: 1, barSpan: 1, notes: '' },
+    ]);
+    const t1 = map.get('1') ?? [];
+    const t2 = map.get('2') ?? [];
+    const dauToken = t1.find((t) => t.text === 'đau');
+    const nhauToken = t2.find((t) => t.text === 'nhau');
+    expect(dauToken?.colorClass).toBeDefined();
+    expect(dauToken?.colorClass).toBe(nhauToken?.colorClass);
   });
 });

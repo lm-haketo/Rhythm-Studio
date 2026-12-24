@@ -1,5 +1,5 @@
 ﻿import { useMemo, useState } from 'react';
-import { Plus, Sparkles, Trash2 } from 'lucide-react';
+import { AlertTriangle, Plus, Sparkles, Trash2 } from 'lucide-react';
 import { Button } from '../../components/ui/Button';
 import { Badge } from '../../components/ui/Badge';
 import { EmptyState } from '../../components/ui/EmptyState';
@@ -21,13 +21,42 @@ const CATEGORIES: AdlibCategory[] = [
 ];
 
 const COLORS: Record<AdlibCategory, string> = {
-  hype: 'border-amber-400/40 text-amber-300',
-  echo: 'border-sky-400/40 text-sky-300',
-  response: 'border-violet-400/40 text-violet-300',
-  emphasis: 'border-rose-400/40 text-rose-300',
-  background: 'border-slate-400/40 text-slate-300',
-  atmospheric: 'border-teal-400/40 text-teal-300',
-  breath_pause: 'border-slate-500 border-dashed text-slate-300',
+  hype: 'border-line text-ink',
+  echo: 'border-line text-ink',
+  response: 'border-line text-ink',
+  emphasis: 'border-line text-ink',
+  background: 'border-line text-ink-2',
+  atmospheric: 'border-line text-ink',
+  breath_pause: 'border-line border-dashed text-ink-2',
+};
+
+const COLOR_STYLE: Record<AdlibCategory, { color: string; borderColor: string }> = {
+  hype: { color: 'var(--adlib-hype)', borderColor: 'var(--adlib-hype)' },
+  echo: { color: 'var(--adlib-echo)', borderColor: 'var(--adlib-echo)' },
+  response: { color: 'var(--adlib-response)', borderColor: 'var(--adlib-response)' },
+  emphasis: { color: 'var(--adlib-emphasis)', borderColor: 'var(--adlib-emphasis)' },
+  background: { color: 'var(--adlib-background)', borderColor: 'var(--adlib-background)' },
+  atmospheric: { color: 'var(--adlib-atmospheric)', borderColor: 'var(--adlib-atmospheric)' },
+  breath_pause: { color: 'var(--adlib-breath)', borderColor: 'var(--adlib-breath)' },
+};
+
+const STARTER_ADLIB_PACKS: Array<{ text: string; category: AdlibCategory }> = [
+  { text: 'Ey!', category: 'hype' },
+  { text: 'Yeah!', category: 'hype' },
+  { text: 'Skrrt!', category: 'hype' },
+  { text: 'Real talk!', category: 'emphasis' },
+  { text: 'Nghe nè!', category: 'response' },
+  { text: 'Chất!', category: 'emphasis' },
+  { text: 'Uh-huh!', category: 'background' },
+  { text: 'Brr!', category: 'atmospheric' },
+  { text: 'Đúng rồi!', category: 'response' },
+  { text: '(Thở)', category: 'breath_pause' },
+];
+
+const DENSITY_THRESHOLD: Record<'minimal' | 'balanced' | 'energetic', number> = {
+  minimal: 0.75,
+  balanced: 1.5,
+  energetic: 2.5,
 };
 
 export function AdlibStudioPage() {
@@ -46,9 +75,21 @@ export function AdlibStudioPage() {
   const [filter, setFilter] = useState<AdlibCategory | 'all'>('all');
   const [newText, setNewText] = useState('');
   const [newCategory, setNewCategory] = useState<AdlibCategory>('hype');
+  const [targetLineId, setTargetLineId] = useState<string>('');
   const [message, setMessage] = useState('');
 
+  const allLines = useMemo(() => {
+    if (!project) return [];
+    return project.sections.flatMap((sec) =>
+      sec.lines.map((line) => ({ sectionId: sec.id, sectionTitle: sec.title, line })),
+    );
+  }, [project]);
+
   const entries = project?.adlibs ?? [];
+  const totalBars = Math.max(1, allLines.length);
+  const adlibsPerBar = entries.length / totalBars;
+  const densityLimit = DENSITY_THRESHOLD[density];
+  const isOvercrowded = adlibsPerBar > densityLimit;
   const visibleEntries = useMemo(
     () =>
       entries
@@ -92,12 +133,10 @@ export function AdlibStudioPage() {
     dismiss(id);
   };
 
-  const addManual = async () => {
-    const text = newText.trim();
-    if (!text) return;
-    const firstSection = project.sections[0];
-    const firstLine = firstSection?.lines[0];
-    if (!firstSection || !firstLine) {
+  const addQuickAdlib = async (text: string, category: AdlibCategory) => {
+    const target =
+      allLines.find((item) => item.line.id === targetLineId) ?? allLines[0];
+    if (!target) {
       setMessage('Hãy thêm section và dòng rap trước khi đặt adlib.');
       return;
     }
@@ -105,12 +144,12 @@ export function AdlibStudioPage() {
     const entry: AdlibEntry = {
       id: uid('adlib'),
       projectId: project.id,
-      sectionId: firstSection.id,
-      lineId: firstLine.id,
+      sectionId: target.sectionId,
+      lineId: target.line.id,
       text,
-      category: newCategory,
+      category,
       relativePosition: 'after',
-      startTick: Math.round(firstLine.barStart * 384) + 384,
+      startTick: Math.round(target.line.barStart * 384) + 384,
       durationTicks: 24,
       followLine: true,
       intensity: 1,
@@ -119,8 +158,14 @@ export function AdlibStudioPage() {
       updatedAt: now,
     };
     await addEntry(entry);
+    setMessage(`Đã thêm "${text}" vào bar ${target.line.barStart + 1}.`);
+  };
+
+  const addManual = async () => {
+    const text = newText.trim();
+    if (!text) return;
+    await addQuickAdlib(text, newCategory);
     setNewText('');
-    setMessage('Đã thêm adlib vào timeline.');
   };
 
   const saveAsTemplate = async (entry: AdlibEntry) => {
@@ -176,6 +221,23 @@ export function AdlibStudioPage() {
           </Button>
         </div>
       </header>
+
+      {isOvercrowded && (
+        <div
+          role="alert"
+          className="flex items-start gap-2.5 rounded-xl border border-amber-400/40 bg-amber-400/10 px-4 py-3 text-xs text-amber-200"
+        >
+          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-300" aria-hidden="true" />
+          <div>
+            <p className="font-semibold">
+              Cảnh báo mật độ dày ({adlibsPerBar.toFixed(1)} adlib/bar · ngưỡng {densityLimit}/bar)
+            </p>
+            <p className="mt-0.5 text-amber-200/80">
+              Quá nhiều adlib có thể lấn vocal chính. Hãy cân nhắc giữ khoảng thở hoặc chuyển sang chế độ Năng lượng nếu muốn giữ dày.
+            </p>
+          </div>
+        </div>
+      )}
 
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_320px]">
         <section className="min-w-0 space-y-4">
@@ -261,7 +323,7 @@ export function AdlibStudioPage() {
               </span>
             </div>
             {visibleEntries.length ? (
-              <div className="divide-y divide-white/[0.06]">
+              <div className="divide-y divide-line">
                 {visibleEntries.map((entry) => {
                   const refLine = lineLookup.get(entry.lineId);
                   return (
@@ -335,7 +397,43 @@ export function AdlibStudioPage() {
 
         <aside className="space-y-4">
           <section className="rounded-2xl border border-line bg-panel p-4">
+            <h2 className="mb-2 text-sm font-semibold text-ink">Bộ Adlib Khởi Đầu (1-click)</h2>
+            <p className="mb-2.5 text-[11px] text-ink-3">
+              Bấm để chèn nhanh vào bar đang chọn:
+            </p>
+            <div className="flex flex-wrap gap-1.5">
+              {STARTER_ADLIB_PACKS.map((pack) => (
+                <button
+                  key={pack.text}
+                  type="button"
+                  onClick={() => void addQuickAdlib(pack.text, pack.category)}
+                  style={COLOR_STYLE[pack.category]}
+                  className={`rounded-full border bg-well px-2.5 py-1 text-xs font-medium transition-colors hover:bg-elevated ${COLORS[pack.category]}`}
+                >
+                  + {pack.text}
+                </button>
+              ))}
+            </div>
+          </section>
+
+          <section className="rounded-2xl border border-line bg-panel p-4">
             <h2 className="mb-3 text-sm font-semibold text-ink">Thêm thủ công</h2>
+            {allLines.length > 0 && (
+              <label className="mb-2.5 block text-xs text-ink-2">
+                Đặt tại bar
+                <select
+                  className="studio-input mt-1 h-9 w-full px-2 text-xs"
+                  value={targetLineId || allLines[0]?.line.id || ''}
+                  onChange={(e) => setTargetLineId(e.target.value)}
+                >
+                  {allLines.map((item) => (
+                    <option key={item.line.id} value={item.line.id}>
+                      [{item.sectionTitle}] Bar {item.line.barStart + 1}: {item.line.text.slice(0, 24) || '…'}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
             <label className="mb-2.5 block text-xs text-ink-2">
               Nội dung
               <input
