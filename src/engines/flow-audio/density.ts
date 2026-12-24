@@ -6,6 +6,7 @@ import type {
   LineDensityReport,
 } from '../../shared/types/flow';
 import { nfc } from '../../shared/unicode';
+import { isValidChord } from '../chord';
 
 export interface TokenizedSyllable {
   text: string;
@@ -15,6 +16,7 @@ export interface TokenizedSyllable {
 
 /**
  * Tách âm tiết tiếng Việt trên chuỗi đã chuẩn hóa NFC, giữ nguyên offset ký tự gốc.
+ * Luôn bỏ qua hợp âm hợp lệ dạng `[Chord]` (thay bằng khoảng trắng cùng độ dài).
  * Nếu `ignoreParentheticalAdlibs = true`, bỏ qua phần ghi chú trong ngoặc đơn `(...)`.
  */
 export function tokenizeVietnameseLine(
@@ -22,9 +24,12 @@ export function tokenizeVietnameseLine(
   ignoreParentheticalAdlibs = false,
 ): TokenizedSyllable[] {
   const normalized = nfc(text);
+  const chordMasked = normalized.replace(/\[[^\]]+\]/g, (m) =>
+    isValidChord(m) ? ' '.repeat(m.length) : m,
+  );
   const masked = ignoreParentheticalAdlibs
-    ? normalized.replace(/\([^)]*\)/g, (m) => ' '.repeat(m.length))
-    : normalized;
+    ? chordMasked.replace(/\([^)]*\)/g, (m) => ' '.repeat(m.length))
+    : chordMasked;
 
   const tokens: TokenizedSyllable[] = [];
   const wordRegex = /[\p{L}\p{N}]+(?:['’][\p{L}\p{N}]+)*/gu;

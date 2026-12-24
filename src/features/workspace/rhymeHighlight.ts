@@ -1,8 +1,17 @@
+import { isValidChord } from '../../engines/chord';
 import type { LyricLine } from '../../shared/types';
 
 export interface RhymeToken {
   text: string;
   colorClass?: string;
+}
+
+function isSkippableToken(token: string): boolean {
+  const trimmed = token.trim();
+  if (!trimmed) return true;
+  if (trimmed.startsWith('(') && trimmed.endsWith(')')) return true;
+  if (trimmed.startsWith('[') && trimmed.endsWith(']') && isValidChord(trimmed)) return true;
+  return false;
 }
 
 const RHYME_PALETTE = [
@@ -79,7 +88,7 @@ export function computeSectionRhymeTokens(
   for (const line of lines) {
     const parts = line.text.split(/(\s+)/);
     for (const part of parts) {
-      if (!part || /^\s+$/.test(part)) continue;
+      if (!part || isSkippableToken(part)) continue;
       const key = extractRhymeKey(part);
       if (key) {
         keyCounts.set(key, (keyCounts.get(key) ?? 0) + 1);
@@ -100,7 +109,7 @@ export function computeSectionRhymeTokens(
   for (const line of lines) {
     const parts = line.text.split(/(\s+)/);
     const tokens: RhymeToken[] = parts.map((part) => {
-      if (!part || /^\s+$/.test(part)) return { text: part };
+      if (!part || isSkippableToken(part)) return { text: part };
       const key = extractRhymeKey(part);
       const colorClass = key ? keyColor.get(key) : undefined;
       return colorClass ? { text: part, colorClass } : { text: part };
