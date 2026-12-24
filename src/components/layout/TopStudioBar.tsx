@@ -1,7 +1,9 @@
+import { useEffect, useState } from 'react';
 import {
   Disc3,
   HardDrive,
   History,
+  Keyboard,
   Menu,
   PanelRight,
   Pause,
@@ -14,7 +16,7 @@ import { DIALECT_LABEL } from '../../shared/defaults';
 import { clampBpm, formatPosition } from '../../shared/timing';
 import type { Dialect } from '../../shared/types/phonology';
 import { useFlowStore, useProjectStore, useUiStore } from '../../state';
-import { Button } from '../ui';
+import { Button, Modal } from '../ui';
 import { ThemeRevealToggle } from './ThemeRevealToggle';
 
 const DIALECTS: Dialect[] = ['north', 'central', 'south'];
@@ -44,6 +46,22 @@ export function TopStudioBar() {
   const currentDialect: Dialect = activeProject?.dialect ?? prefs.defaultDialect;
   const experienceMode = prefs.experienceMode ?? 'beginner';
   const beatGrid = activeProject?.beatGrid ?? transport.beatGrid;
+  const [shortcutsOpen, setShortcutsOpen] = useState(false);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== '?' || e.ctrlKey || e.metaKey || e.altKey) return;
+      const target = e.target as HTMLElement | null;
+      const tag = target?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || target?.isContentEditable) {
+        return;
+      }
+      e.preventDefault();
+      setShortcutsOpen((prev) => !prev);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
 
   const handleDialectChange = (d: Dialect) => {
     updatePrefs({ defaultDialect: d });
@@ -135,6 +153,11 @@ export function TopStudioBar() {
         </button>
 
         <div className="mx-0.5 hidden h-4 w-px bg-line sm:block" aria-hidden="true" />
+
+        {/* Compact Mobile BPM Readout */}
+        <span className="rounded-md border border-line bg-panel px-1.5 py-0.5 font-mono text-[11px] font-semibold tabular-nums text-ink sm:hidden">
+          {beatGrid.bpm}
+        </span>
 
         {/* BPM LCD Readout */}
         <div className="hidden items-center gap-1 font-mono text-xs tabular-nums sm:flex">
@@ -292,6 +315,17 @@ export function TopStudioBar() {
         <Button
           variant="ghost"
           size="icon"
+          aria-label="Phím tắt bàn phím (?)"
+          title="Phím tắt bàn phím (?)"
+          onClick={() => setShortcutsOpen(true)}
+          className="hidden sm:inline-flex"
+        >
+          <Keyboard className="h-4 w-4" aria-hidden="true" />
+        </Button>
+
+        <Button
+          variant="ghost"
+          size="icon"
           aria-label={prefs.rightPanelCollapsed ? 'Mở bảng gợi ý bên phải' : 'Thu gọn bảng bên phải'}
           onClick={() => {
             if (window.innerWidth < 1280) {
@@ -304,6 +338,32 @@ export function TopStudioBar() {
           <PanelRight className="h-4 w-4" aria-hidden="true" />
         </Button>
       </div>
+
+      <Modal
+        open={shortcutsOpen}
+        onClose={() => setShortcutsOpen(false)}
+        title="Phím tắt Rhythm Studio"
+        subtitle="Thao tác nhanh khi không nhập liệu trong ô văn bản."
+      >
+        <div className="space-y-2 text-xs">
+          {[
+            { key: 'Space', desc: 'Phát / Tạm dừng nhịp' },
+            { key: 'Ctrl + S', desc: 'Lưu nhanh phiên bản dự án' },
+            { key: '?', desc: 'Mở / Đóng bảng phím tắt này' },
+            { key: 'Esc', desc: 'Đóng hộp thoại hiện tại' },
+          ].map((item) => (
+            <div
+              key={item.key}
+              className="flex items-center justify-between rounded-xl border border-line bg-elevated px-3 py-2"
+            >
+              <span className="text-ink-2">{item.desc}</span>
+              <kbd className="rounded-md border border-line bg-panel px-2 py-0.5 font-mono text-[11px] font-semibold text-ink">
+                {item.key}
+              </kbd>
+            </div>
+          ))}
+        </div>
+      </Modal>
     </header>
   );
 }
