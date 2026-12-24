@@ -20,7 +20,6 @@
     "@dnd-kit/utilities": "^3.2.2",
     "@fontsource/be-vietnam-pro": "^5.1.0",
     "@fontsource/jetbrains-mono": "^5.1.0",
-    "firebase": "^13.5.1",
     "idb": "^8.0.0",
     "lucide-react": "^0.468.0",
     "react": "^18.3.1",

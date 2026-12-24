@@ -4,4 +4,3 @@ export * from './useProjectStore';
 export * from './useRhymeStore';
 export * from './useFlowStore';
 export * from './useAdlibStore';
-export * from './useAuthStore';

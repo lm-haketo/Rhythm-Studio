@@ -12,7 +12,6 @@ import { DashboardPage, ProjectsPage } from './features/dashboard';
 import { SettingsPage } from './features/settings';
 import {
   useAdlibStore,
-  useAuthStore,
   useFlowStore,
   useProjectStore,
   useRhymeStore,
@@ -32,23 +31,17 @@ export function App() {
   const loadProjectAudio = useFlowStore((s) => s.loadProjectAudio);
   const loadRhymeBanks = useRhymeStore((s) => s.loadRhymeBanks);
   const loadAdlibLibrary = useAdlibStore((s) => s.loadLibrary);
-  const initAuth = useAuthStore((s) => s.initAuth);
-  const authUser = useAuthStore((s) => s.user);
-  const authModalOpen = useAuthStore((s) => s.authModalOpen);
-  const pushProjectToCloud = useAuthStore((s) => s.pushProjectToCloud);
 
-  // Khởi tạo dữ liệu cục bộ, Firebase Auth listener & hash routing
+  // Khởi tạo dữ liệu cục bộ & hash routing
   useEffect(() => {
     void hydrate();
     void loadAdlibLibrary();
-    const unsubAuth = initAuth();
     const onHash = () => syncFromHash();
     window.addEventListener('hashchange', onHash);
     return () => {
-      unsubAuth();
       window.removeEventListener('hashchange', onHash);
     };
-  }, [hydrate, loadAdlibLibrary, initAuth, syncFromHash]);
+  }, [hydrate, loadAdlibLibrary, syncFromHash]);
 
   // Đồng bộ BeatGrid, Audio và Rhyme Bank khi đổi project đang mở
   useEffect(() => {
@@ -68,15 +61,6 @@ export function App() {
     loadProjectAudio,
     loadRhymeBanks,
   ]);
-
-  // Tự đẩy project lên Cloud Firestore (debounced) khi đã đăng nhập
-  useEffect(() => {
-    if (!authUser || !activeProject) return;
-    const timer = window.setTimeout(() => {
-      void pushProjectToCloud(activeProject);
-    }, 1500);
-    return () => window.clearTimeout(timer);
-  }, [authUser, activeProject, pushProjectToCloud]);
 
   return (
     <div className="flex h-full flex-col overflow-hidden bg-canvas text-ink">
@@ -124,9 +108,6 @@ export function App() {
 
       <MobileNav />
       <LegalModal />
-      {authModalOpen && (
-        <FeatureSlot feature="auth" exportName="AuthModal" fallbackLabel="Tài khoản" />
-      )}
       <ToastBar />
     </div>
   );
