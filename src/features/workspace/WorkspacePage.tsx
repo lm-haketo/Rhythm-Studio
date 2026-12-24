@@ -9,6 +9,7 @@ import {
   Highlighter,
   Maximize2,
   Plus,
+  Sparkles,
 } from 'lucide-react';
 import { useProjectStore } from '../../state/useProjectStore';
 import { useUiStore } from '../../state/useUiStore';
@@ -279,7 +280,7 @@ export function WorkspacePage() {
       await navigator.clipboard.writeText(formatLyrics(false));
       showToast('Đã sao chép toàn bộ lyrics.', 'ok');
     } catch {
-      showToast('Không thể truy cập clipboard.', 'err');
+      showToast('Không thể truy cập clipboard.', 'danger');
     }
   };
 
@@ -779,7 +780,7 @@ export function WorkspacePage() {
       {teleprompterOpen && (
         <TeleprompterModal
           title={project.title}
-          bpm={project.bpm}
+          bpm={project.beatGrid.bpm}
           sections={sections}
           sectionLabel={SECTION_LABEL}
           onClose={() => setTeleprompterOpen(false)}
