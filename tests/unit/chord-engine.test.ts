@@ -17,10 +17,15 @@ import type { BeatGridConfig } from '../../src/shared/types/flow';
 
 const DEFAULT_GRID: BeatGridConfig = {
   bpm: 90,
-  timeSignature: '4/4',
-  subdivision: 16,
-  barsPerPage: 4,
-  snapToGrid: true,
+  bpmBasis: 'quarter',
+  timeSignature: { numerator: 4, denominator: 4 },
+  subdivision: '1/16',
+  beatOffsetSec: 0,
+  playbackRate: 1,
+  preservePitch: true,
+  loopEnabled: false,
+  loopStartTick: 0,
+  loopEndTick: 0,
 };
 
 describe('chord-engine parser', () => {
@@ -112,8 +117,8 @@ describe('phonology & density integration', () => {
 
   it('skips [Chord] and (cue) tokens in computeSectionRhymeTokens', () => {
     const lines = [
-      { id: '1', text: '[Am] Đêm nay (tacet)', isAdlib: false },
-      { id: '2', text: '[Am] Mưa bay (tacet)', isAdlib: false },
+      { id: '1', text: '[Am] Đêm nay (tacet)', isAdlib: false, barStart: 0, barSpan: 1, notes: '' },
+      { id: '2', text: '[Am] Mưa bay (tacet)', isAdlib: false, barStart: 1, barSpan: 1, notes: '' },
     ];
     const map = computeSectionRhymeTokens(lines);
     const tokens1 = map.get('1') ?? [];
