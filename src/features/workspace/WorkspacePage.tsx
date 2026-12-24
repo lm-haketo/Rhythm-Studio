@@ -1,4 +1,4 @@
-﻿import { useEffect, useMemo, useState } from 'react';
+﻿import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowRight,
   BookOpen,
@@ -55,6 +55,8 @@ export function WorkspacePage() {
   const restoreVersion = useProjectStore((s) => s.restoreVersion);
   const setView = useUiStore((s) => s.setView);
   const showToast = useUiStore((s) => s.showToast);
+  const editorFontSize = useUiStore((s) => s.prefs.editorFontSize);
+  const lineRefs = useRef<Record<string, HTMLInputElement | null>>({});
 
   const [drawer, setDrawer] = useState<'none' | 'story' | 'versions'>('none');
   const [diffIds, setDiffIds] = useState<[string, string] | null>(null);
@@ -231,6 +233,24 @@ export function WorkspacePage() {
       };
     });
     focus(activeSection.id, copy.id);
+  };
+
+  const removeLineAt = async (index: number) => {
+    if (!activeSection || activeSection.lines.length <= 1) return;
+    const prevLine = activeSection.lines[Math.max(0, index - 1)];
+    await updateSection(activeSection.id, (s) => {
+      const next = s.lines.filter((_, idx) => idx !== index);
+      return {
+        ...s,
+        lines: next.map((item, idx) => ({ ...item, barStart: idx })),
+      };
+    });
+    if (prevLine) {
+      focus(activeSection.id, prevLine.id);
+      window.requestAnimationFrame(() => {
+        lineRefs.current[prevLine.id]?.focus();
+      });
+    }
   };
 
   const formatLyrics = (markdown: boolean) =>
@@ -487,7 +507,8 @@ export function WorkspacePage() {
                         {rhymeHighlight && tokens && line.text && (
                           <div
                             aria-hidden="true"
-                            className="pointer-events-none absolute inset-0 overflow-hidden whitespace-pre py-1 text-base leading-[1.8] text-ink"
+                            style={{ fontSize: `${editorFontSize}px` }}
+                            className="pointer-events-none absolute inset-0 overflow-hidden whitespace-pre py-1 leading-[1.8] text-ink"
                           >
                             {tokens.map((tok, idx) =>
                               tok.colorClass ? (
@@ -501,8 +522,12 @@ export function WorkspacePage() {
                           </div>
                         )}
                         <input
+                          ref={(el) => {
+                            lineRefs.current[line.id] = el;
+                          }}
                           aria-label={`Bar ${line.barStart + 1} lyrics`}
-                          className={`relative w-full bg-transparent py-1 text-base leading-[1.8] outline-none placeholder:text-ink-3/45 ${
+                          style={{ fontSize: `${editorFontSize}px` }}
+                          className={`relative w-full bg-transparent py-1 leading-[1.8] outline-none placeholder:text-ink-3/45 ${
                             rhymeHighlight && line.text ? 'text-transparent caret-ink' : 'text-ink'
                           }`}
                           placeholder="Viết câu rap tại đây (nhấn Enter để xuống dòng mới)…"
@@ -515,6 +540,23 @@ export function WorkspacePage() {
                             } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'd') {
                               e.preventDefault();
                               void duplicateLineAfter(i);
+                            } else if (e.key === 'ArrowUp' && i > 0) {
+                              e.preventDefault();
+                              const prev = activeSection.lines[i - 1];
+                              if (prev) {
+                                focus(activeSection.id, prev.id);
+                                lineRefs.current[prev.id]?.focus();
+                              }
+                            } else if (e.key === 'ArrowDown' && i < activeSection.lines.length - 1) {
+                              e.preventDefault();
+                              const next = activeSection.lines[i + 1];
+                              if (next) {
+                                focus(activeSection.id, next.id);
+                                lineRefs.current[next.id]?.focus();
+                              }
+                            } else if (e.key === 'Backspace' && line.text === '' && activeSection.lines.length > 1) {
+                              e.preventDefault();
+                              void removeLineAt(i);
                             }
                           }}
                           onSelect={(e) => {

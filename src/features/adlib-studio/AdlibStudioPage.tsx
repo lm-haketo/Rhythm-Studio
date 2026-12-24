@@ -21,13 +21,23 @@ const CATEGORIES: AdlibCategory[] = [
 ];
 
 const COLORS: Record<AdlibCategory, string> = {
-  hype: 'border-amber-400/40 text-amber-300',
-  echo: 'border-sky-400/40 text-sky-300',
-  response: 'border-violet-400/40 text-violet-300',
-  emphasis: 'border-rose-400/40 text-rose-300',
-  background: 'border-slate-400/40 text-slate-300',
-  atmospheric: 'border-teal-400/40 text-teal-300',
-  breath_pause: 'border-slate-500 border-dashed text-slate-300',
+  hype: 'border-line text-ink',
+  echo: 'border-line text-ink',
+  response: 'border-line text-ink',
+  emphasis: 'border-line text-ink',
+  background: 'border-line text-ink-2',
+  atmospheric: 'border-line text-ink',
+  breath_pause: 'border-line border-dashed text-ink-2',
+};
+
+const COLOR_STYLE: Record<AdlibCategory, { color: string; borderColor: string }> = {
+  hype: { color: 'var(--adlib-hype)', borderColor: 'var(--adlib-hype)' },
+  echo: { color: 'var(--adlib-echo)', borderColor: 'var(--adlib-echo)' },
+  response: { color: 'var(--adlib-response)', borderColor: 'var(--adlib-response)' },
+  emphasis: { color: 'var(--adlib-emphasis)', borderColor: 'var(--adlib-emphasis)' },
+  background: { color: 'var(--adlib-background)', borderColor: 'var(--adlib-background)' },
+  atmospheric: { color: 'var(--adlib-atmospheric)', borderColor: 'var(--adlib-atmospheric)' },
+  breath_pause: { color: 'var(--adlib-breath)', borderColor: 'var(--adlib-breath)' },
 };
 
 const STARTER_ADLIB_PACKS: Array<{ text: string; category: AdlibCategory }> = [
@@ -313,7 +323,7 @@ export function AdlibStudioPage() {
               </span>
             </div>
             {visibleEntries.length ? (
-              <div className="divide-y divide-white/[0.06]">
+              <div className="divide-y divide-line">
                 {visibleEntries.map((entry) => {
                   const refLine = lineLookup.get(entry.lineId);
                   return (
@@ -397,6 +407,7 @@ export function AdlibStudioPage() {
                   key={pack.text}
                   type="button"
                   onClick={() => void addQuickAdlib(pack.text, pack.category)}
+                  style={COLOR_STYLE[pack.category]}
                   className={`rounded-full border bg-well px-2.5 py-1 text-xs font-medium transition-colors hover:bg-elevated ${COLORS[pack.category]}`}
                 >
                   + {pack.text}
