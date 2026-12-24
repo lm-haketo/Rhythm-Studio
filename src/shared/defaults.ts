@@ -45,6 +45,8 @@ export const DEFAULT_PREFS: UserPrefs = {
   metronomeSubdivisionClick: false,
   adlibDensityPreset: 'balanced',
   editorFontSize: 17,
+  stageFontSize: 24,
+  stageSplitColumn: true,
   rhymeOverlayMode: 'all',
   lastProjectId: null,
   reduceMotion: false,

@@ -33,7 +33,14 @@ export const projectsRepo = {
       await tx.objectStore('rhymeBanks').delete(key);
     }
     await tx.done;
-    if (project?.audioAssetId) await audioRepo.deleteIfOrphan(project.audioAssetId);
+    const audioIdsToCheck = new Set<string>();
+    if (project?.audioAssetId) audioIdsToCheck.add(project.audioAssetId);
+    for (const stem of project?.stems ?? []) {
+      if (stem.audioBlobId) audioIdsToCheck.add(stem.audioBlobId);
+    }
+    for (const audioId of audioIdsToCheck) {
+      await audioRepo.deleteIfOrphan(audioId);
+    }
   },
   async count(): Promise<number> {
     return (await getDB()).count('projects');
@@ -61,7 +68,10 @@ export const audioRepo = {
   /** Xóa audio nếu không còn dự án nào tham chiếu. */
   async deleteIfOrphan(id: string): Promise<void> {
     const projects = await projectsRepo.getAll();
-    if (!projects.some((p) => p.audioAssetId === id)) await audioRepo.delete(id);
+    const stillReferenced = projects.some(
+      (p) => p.audioAssetId === id || p.stems?.some((s) => s.audioBlobId === id) === true,
+    );
+    if (!stillReferenced) await audioRepo.delete(id);
   },
   async totalBytes(): Promise<number> {
     const metas = await audioRepo.listMeta();

@@ -49,8 +49,13 @@ export async function buildProjectExport(projectId: string, includeVersions = tr
   const project = await projectsRepo.get(projectId);
   if (!project) throw new ImportError('Không tìm thấy dự án.');
   const metas = await audioRepo.listMeta();
+  const referencedAudioIds = new Set<string>();
+  if (project.audioAssetId) referencedAudioIds.add(project.audioAssetId);
+  for (const stem of project.stems ?? []) {
+    if (stem.audioBlobId) referencedAudioIds.add(stem.audioBlobId);
+  }
   const audioManifest = metas
-    .filter((m) => m.id === project.audioAssetId)
+    .filter((m) => referencedAudioIds.has(m.id))
     .map((meta) => ({ meta, embedded: false as const }));
   return {
     app: 'rhythm-studio',
@@ -133,6 +138,23 @@ export interface ImportSummary {
   audioToReattach: string[];
 }
 
+async function reconcileProjectStems(
+  project: ProjectRecord,
+  audioToReattach: string[],
+): Promise<ProjectRecord> {
+  if (!project.stems || project.stems.length === 0) return project;
+  const keptStems = [];
+  for (const stem of project.stems) {
+    const have = await audioRepo.get(stem.audioBlobId);
+    if (have) {
+      keptStems.push(stem);
+    } else {
+      audioToReattach.push(`${stem.label} — ${stem.fileName} (sha256 ${stem.sha256.slice(0, 12)}…)`);
+    }
+  }
+  return { ...project, stems: keptStems };
+}
+
 /** Nhập 1 dự án. Luôn cấp id mới nếu id đã tồn tại (không ghi đè dữ liệu có sẵn). */
 export async function importProjectFromText(text: string): Promise<{ project: ProjectRecord; summary: ImportSummary }> {
   const data = parseProjectExport(parseJsonSafe(text));
@@ -160,6 +182,7 @@ export async function importProjectFromText(text: string): Promise<{ project: Pr
       project = { ...project, audioAssetId: undefined };
     }
   }
+  project = await reconcileProjectStems(project, audioToReattach);
   const newPid = project.id;
   await projectsRepo.put(project);
   const bankIdMap = new Map<string, string>();
@@ -199,6 +222,7 @@ export async function restoreBackupFromText(text: string, mode: RestoreMode): Pr
       audioToReattach.push(m ? m.meta.name : project.audioAssetId);
       project = { ...project, audioAssetId: undefined };
     }
+    project = await reconcileProjectStems(project, audioToReattach);
     await projectsRepo.put(project);
   }
   const keptProjects = new Set((await projectsRepo.getAll()).map((p) => p.id));

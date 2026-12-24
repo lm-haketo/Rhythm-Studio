@@ -8,6 +8,29 @@ export const SCHEMA_VERSION = 1;
 export const DB_NAME = 'RhythmStudioDB';
 export const DB_VERSION = 1;
 
+export type StemRole = 'beat' | 'drums' | 'bass' | 'melody' | 'vocal' | 'fx' | 'other';
+
+export interface StemTrackMeta {
+  id: string;
+  label: string;
+  role: StemRole;
+  audioBlobId: string;
+  sha256: string;
+  fileName: string;
+  durationSec: number;
+  volume: number;
+  muted: boolean;
+  solo: boolean;
+  offsetMs: number;
+}
+
+export interface KeyVariantPreset {
+  id: string;
+  label: string;
+  key: string;
+  note?: string;
+}
+
 export interface ProjectRecord {
   id: string;
   schemaVersion: number;
@@ -21,6 +44,9 @@ export interface ProjectRecord {
   beatGrid: BeatGridConfig;
   /** Nguồn sự thật DUY NHẤT của beat đang gắn với project (id trong store audioBlobs). */
   audioAssetId?: string;
+  musicalKey?: string;
+  stems?: StemTrackMeta[];
+  keyVariants?: KeyVariantPreset[];
   storyEnabled: boolean;
   storyBeats: StoryBeat[];
   sections: LyricSection[];
@@ -86,6 +112,8 @@ export interface UserPrefs {
   metronomeSubdivisionClick: boolean;
   adlibDensityPreset: AdlibDensityPreset;
   editorFontSize: number;
+  stageFontSize?: number;
+  stageSplitColumn?: boolean;
   rhymeOverlayMode: RhymeOverlayMode;
   lastProjectId: string | null;
   reduceMotion: boolean;

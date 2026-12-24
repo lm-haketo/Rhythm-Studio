@@ -7,8 +7,11 @@ import { SCHEMA_VERSION } from '../shared/types/project';
 import type {
   AudioManifestEntry,
   FullBackupFile,
+  KeyVariantPreset,
   ProjectExportFile,
   ProjectRecord,
+  StemRole,
+  StemTrackMeta,
   VersionSnapshot,
 } from '../shared/types/project';
 import type { AdlibCategory, AdlibEntry, AdlibTemplate } from '../shared/types/adlib';
@@ -71,6 +74,7 @@ const BEAT_TYPES = ['opening', 'character', 'context', 'conflict', 'development'
 const ADLIB_CATS = ['hype', 'echo', 'response', 'emphasis', 'background', 'atmospheric', 'breath_pause'] as const;
 const SUBS = ['1/4', '1/8', '1/16', '1/8T'] as const;
 const RHYME_TYPES = ['perfect', 'near', 'slant', 'assonance', 'consonance', 'end', 'internal', 'chain', 'multisyllabic'] as const;
+const STEM_ROLES = ['beat', 'drums', 'bass', 'melody', 'vocal', 'fx', 'other'] as const;
 
 export function parseBeatGrid(raw: unknown): BeatGridConfig {
   const d = createDefaultBeatGrid();
@@ -212,6 +216,33 @@ function parseFlowSession(raw: unknown, projectId: string): FlowSession {
   };
 }
 
+function parseStemTrack(raw: unknown): StemTrackMeta {
+  const r = isRec(raw) ? raw : {};
+  return {
+    id: id(r.id),
+    label: str(r.label, 60, 'Stem') || 'Stem',
+    role: oneOf<StemRole>(r.role, STEM_ROLES, 'other'),
+    audioBlobId: id(r.audioBlobId),
+    sha256: str(r.sha256, 128),
+    fileName: str(r.fileName, 300),
+    durationSec: num(r.durationSec, 0, LIMITS.AUDIO_MAX_DECODE_SEC, 0),
+    volume: num(r.volume, 0, 1, 1),
+    muted: bool(r.muted, false),
+    solo: bool(r.solo, false),
+    offsetMs: num(r.offsetMs, -30000, 120000, 0),
+  };
+}
+
+function parseKeyVariant(raw: unknown): KeyVariantPreset {
+  const r = isRec(raw) ? raw : {};
+  return {
+    id: id(r.id),
+    label: str(r.label, 60, 'Biến thể') || 'Biến thể',
+    key: str(r.key, LIMITS.MAX_KEY_CHARS),
+    note: r.note ? str(r.note, 200) : undefined,
+  };
+}
+
 export function parseProject(raw: unknown): ProjectRecord {
   if (!isRec(raw)) throw new ImportError('Dự án không hợp lệ.');
   const pid = id(raw.id);
@@ -227,6 +258,13 @@ export function parseProject(raw: unknown): ProjectRecord {
     updatedAt: num(raw.updatedAt, 0, 8.64e15, now),
     beatGrid: parseBeatGrid(raw.beatGrid),
     audioAssetId: raw.audioAssetId ? str(raw.audioAssetId, 120) : undefined,
+    musicalKey: raw.musicalKey ? str(raw.musicalKey, LIMITS.MAX_KEY_CHARS) || undefined : undefined,
+    stems: Array.isArray(raw.stems)
+      ? arr(raw.stems, LIMITS.MAX_STEMS_PER_PROJECT).map(parseStemTrack)
+      : undefined,
+    keyVariants: Array.isArray(raw.keyVariants)
+      ? arr(raw.keyVariants, LIMITS.MAX_KEY_VARIANTS).map(parseKeyVariant)
+      : undefined,
     storyEnabled: bool(raw.storyEnabled, true),
     storyBeats: arr(raw.storyBeats, 40).map(parseBeat),
     sections: arr(raw.sections, LIMITS.MAX_SECTIONS).map(parseSection),

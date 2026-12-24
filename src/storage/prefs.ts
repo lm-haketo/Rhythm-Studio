@@ -36,6 +36,8 @@ export function sanitizePrefs(raw: unknown): UserPrefs {
     metronomeSubdivisionClick: r.metronomeSubdivisionClick === true,
     adlibDensityPreset: pick(r.adlibDensityPreset, ['minimal', 'balanced', 'energetic'] as const, d.adlibDensityPreset),
     editorFontSize: clampNum(r.editorFontSize, 13, 26, d.editorFontSize),
+    stageFontSize: clampNum(r.stageFontSize, 14, 48, d.stageFontSize ?? 24),
+    stageSplitColumn: typeof r.stageSplitColumn === 'boolean' ? r.stageSplitColumn : (d.stageSplitColumn ?? true),
     rhymeOverlayMode: pick(r.rhymeOverlayMode, ['all', 'end', 'multi', 'off'] as const, d.rhymeOverlayMode),
     lastProjectId: typeof r.lastProjectId === 'string' && r.lastProjectId.length < 100 ? r.lastProjectId : null,
     reduceMotion: r.reduceMotion === true,
