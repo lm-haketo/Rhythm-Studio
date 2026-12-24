@@ -14,11 +14,16 @@ import type {
   PlayheadSnapshot,
 } from '../../shared/types/flow';
 import { analyzeLineDensity, tokenizeVietnameseLine } from './density';
+import { DrumLoopSynthesizer, type DrumPresetId } from './drumSynth';
 import { LookaheadMetronome } from './metronome';
 import { applyFlowPattern } from './patterns';
 import { TapTempoTracker } from './tapTempo';
 
-export function createFlowAudioEngine(): FlowAudioEngineAPI {
+export function createFlowAudioEngine(): FlowAudioEngineAPI & {
+  setDrumPreset: (presetId: DrumPresetId) => void;
+  getDrumPreset: () => DrumPresetId;
+  setDrumVolume: (volume: number) => void;
+} {
   let audioCtx: AudioContext | null = null;
   let audioBuffer: AudioBuffer | null = null;
   let sourceNode: AudioBufferSourceNode | null = null;
@@ -124,10 +129,19 @@ export function createFlowAudioEngine(): FlowAudioEngineAPI {
     },
   });
 
+  const drumSynth = new DrumLoopSynthesizer({
+    getAudioContext: () => audioCtx,
+    getGrid: () => grid,
+  });
+
   const handleVisibilityChange = (): void => {
     if (!document.hidden && isPlaying && audioCtx) {
       const snap = getSnapshot();
       metronome.resyncAfterVisibilityRestore(
+        snap.currentTick,
+        audioCtx.currentTime,
+      );
+      drumSynth.resyncAfterVisibilityRestore(
         snap.currentTick,
         audioCtx.currentTime,
       );
@@ -192,6 +206,7 @@ export function createFlowAudioEngine(): FlowAudioEngineAPI {
       const gridSec = Math.max(0, currentSongSec - grid.beatOffsetSec);
       const curTick = secondsToTicks(gridSec, grid);
       metronome.start(curTick, audioCtx.currentTime);
+      drumSynth.start(curTick, audioCtx.currentTime);
     }
 
     emitTransport();
@@ -225,6 +240,7 @@ export function createFlowAudioEngine(): FlowAudioEngineAPI {
 
     startAudioSourceAt(pausedSongSec, startTime);
     metronome.start(startTick, startTime);
+    drumSynth.start(startTick, startTime);
     emitTransport();
   }
 
@@ -234,6 +250,7 @@ export function createFlowAudioEngine(): FlowAudioEngineAPI {
     isPlaying = false;
     stopAudioSource();
     metronome.stop();
+    drumSynth.stop();
     emitTransport();
   }
 
@@ -243,6 +260,7 @@ export function createFlowAudioEngine(): FlowAudioEngineAPI {
     transportStartSongSec = pausedSongSec;
     stopAudioSource();
     metronome.stop();
+    drumSynth.stop();
     emitTransport();
   }
 
@@ -258,6 +276,7 @@ export function createFlowAudioEngine(): FlowAudioEngineAPI {
       transportStartSongSec = targetSongSec;
       startAudioSourceAt(targetSongSec, startTime);
       metronome.start(clampedTick, startTime);
+      drumSynth.start(clampedTick, startTime);
     }
     emitTransport();
   }
@@ -311,5 +330,14 @@ export function createFlowAudioEngine(): FlowAudioEngineAPI {
     getPlayheadSnapshot: getSnapshot,
     subscribeTransport,
     dispose,
+    setDrumPreset: (presetId: DrumPresetId) => {
+      drumSynth.setPreset(presetId);
+      if (isPlaying && audioCtx) {
+        const snap = getSnapshot();
+        drumSynth.start(snap.currentTick, audioCtx.currentTime);
+      }
+    },
+    getDrumPreset: () => drumSynth.getPreset(),
+    setDrumVolume: (volume: number) => drumSynth.setVolume(volume),
   };
 }

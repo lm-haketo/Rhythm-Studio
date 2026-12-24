@@ -6,3 +6,5 @@ export { TapTempoTracker } from './tapTempo';
 export { computeSha256, validateAudioFile } from './audioValidation';
 export type { AudioValidationResult } from './audioValidation';
 export { LookaheadMetronome } from './metronome';
+export { DrumLoopSynthesizer, DRUM_PRESETS } from './drumSynth';
+export type { DrumPreset, DrumPresetId } from './drumSynth';

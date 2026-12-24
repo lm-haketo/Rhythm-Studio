@@ -12,6 +12,7 @@ import {
   ticksToSeconds,
 } from '../../src/shared/timing';
 import {
+  DRUM_PRESETS,
   FLOW_PATTERN_PRESETS,
   TapTempoTracker,
   analyzeLineDensity,
@@ -125,5 +126,23 @@ describe('Flow Lab Engine — Density, 6 Patterns, Tap Tempo & Audio Validation'
     const ok = validateAudioFile({ name: 'beat.mp3', type: 'audio/mpeg', size: 5 * 1024 * 1024 });
     expect(ok.ok).toBe(true);
     expect(ok.warning).toBeUndefined();
+  });
+
+  it('DRUM_PRESETS có đủ 6 preset hợp lệ với 16 bước cho mỗi nhạc cụ', () => {
+    const presets = Object.values(DRUM_PRESETS);
+    expect(presets).toHaveLength(6);
+    expect(DRUM_PRESETS['boom-bap'].bpm).toBe(90);
+    expect(DRUM_PRESETS.trap.bpm).toBe(140);
+    expect(DRUM_PRESETS.drill.bpm).toBe(142);
+    expect(DRUM_PRESETS.lofi.bpm).toBe(82);
+    expect(DRUM_PRESETS.oldschool.bpm).toBe(95);
+    for (const p of presets) {
+      expect(p.steps.kick).toHaveLength(16);
+      expect(p.steps.sub808).toHaveLength(16);
+      expect(p.steps.snare).toHaveLength(16);
+      expect(p.steps.clap).toHaveLength(16);
+      expect(p.steps.closedHat).toHaveLength(16);
+      expect(p.steps.openHat).toHaveLength(16);
+    }
   });
 });
