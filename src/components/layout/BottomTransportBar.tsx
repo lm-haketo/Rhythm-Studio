@@ -1,14 +1,10 @@
 import { useShallow } from 'zustand/react/shallow';
 import { History, Pause, Play, Square, Volume2, VolumeX } from 'lucide-react';
-import { DIALECT_LABEL } from '../../shared/defaults';
 import { clampBpm, formatPosition } from '../../shared/timing';
-import type { Dialect } from '../../shared/types/phonology';
 import { useFlowStore } from '../../state/useFlowStore';
 import { useProjectStore } from '../../state/useProjectStore';
 import { useUiStore } from '../../state/useUiStore';
 import { Button } from '../ui';
-
-const DIALECTS: Dialect[] = ['north', 'central', 'south'];
 
 export function BottomTransportBar() {
   const activeProject = useProjectStore(
@@ -18,7 +14,6 @@ export function BottomTransportBar() {
       return {
         id: p.id,
         title: p.title,
-        dialect: p.dialect,
         beatGrid: p.beatGrid,
       };
     }),
@@ -38,7 +33,6 @@ export function BottomTransportBar() {
   const setMetronome = useFlowStore((s) => s.setMetronome);
   const syncBeatGrid = useFlowStore((s) => s.syncBeatGrid);
 
-  const currentDialect: Dialect = activeProject?.dialect ?? prefs.defaultDialect;
   const experienceMode = prefs.experienceMode ?? 'beginner';
   const beatGrid = activeProject?.beatGrid ?? transport.beatGrid;
 
@@ -54,13 +48,6 @@ export function BottomTransportBar() {
       : saveStatus === 'saving'
         ? 'Đang lưu cục bộ trên thiết bị...'
         : 'Đã lưu cục bộ trên thiết bị';
-
-  const handleDialectChange = (d: Dialect) => {
-    updatePrefs({ defaultDialect: d });
-    if (activeProject) {
-      void updateProject({ dialect: d });
-    }
-  };
 
   const handleBpmStep = (delta: number) => {
     const nextBpm = clampBpm(beatGrid.bpm + delta);
@@ -224,29 +211,8 @@ export function BottomTransportBar() {
         </button>
       </div>
 
-      {/* Phải (Phương ngữ Bắc/Trung/Nam + Chế độ Người mới/Chuyên nghiệp) */}
+      {/* Phải (Chế độ Người mới/Chuyên nghiệp) */}
       <div className="hidden min-w-0 items-center justify-end gap-2 lg:flex">
-        <div
-          className="studio-tab-rail shrink-0"
-          role="group"
-          aria-label="Chọn phương ngữ phát âm"
-        >
-          {DIALECTS.map((d) => (
-            <button
-              key={d}
-              type="button"
-              onClick={() => handleDialectChange(d)}
-              className={`shrink-0 whitespace-nowrap rounded-md px-2 py-0.5 text-[11px] font-medium transition-all duration-150 ${
-                currentDialect === d
-                  ? 'border border-line bg-panel font-semibold text-ink shadow-sm'
-                  : 'text-ink-3 hover:text-ink-2'
-              }`}
-            >
-              {DIALECT_LABEL[d].replace('Miền ', '')}
-            </button>
-          ))}
-        </div>
-
         <div
           className="studio-tab-rail shrink-0"
           role="group"
