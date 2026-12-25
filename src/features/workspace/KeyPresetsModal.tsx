@@ -158,13 +158,13 @@ export function KeyPresetsModal({
         <section className="space-y-2.5">
           <div className="flex items-center justify-between">
             <h3 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-ink-2">
-              <Music className="h-3.5 w-3.5 text-amber-400" aria-hidden="true" />
+              <Music className="h-3.5 w-3.5 text-beat" aria-hidden="true" />
               Preset đã lưu ({keyVariants.length}/{LIMITS.MAX_KEY_VARIANTS})
             </h3>
           </div>
 
           {keyVariants.length === 0 ? (
-            <p className="rounded-xl border border-dashed border-line px-4 py-5 text-center text-xs text-ink-3">
+            <p className="rounded-lg border border-line bg-panel/60 px-4 py-5 text-center text-xs text-ink-3">
               Chưa có preset nào. Thêm phiên bản giọng cho ca sĩ khách mời hoặc bản acoustic bên dưới.
             </p>
           ) : (
@@ -300,7 +300,7 @@ export function KeyPresetsModal({
 
           <div className="flex items-center justify-between gap-2 pt-1">
             {atLimit ? (
-              <p className="text-[11px] text-amber-500">
+              <p className="text-[11px] text-amber-700 dark:text-amber-300">
                 Đã đạt tối đa {LIMITS.MAX_KEY_VARIANTS} preset cho dự án này.
               </p>
             ) : (

@@ -9,21 +9,19 @@ import {
   TopStudioBar,
 } from './components/layout';
 import { DashboardPage, ProjectsPage } from './features/dashboard';
-import { SettingsPage } from './features/settings';
-import {
-  useAdlibStore,
-  useAuthStore,
-  useFlowStore,
-  useProjectStore,
-  useRhymeStore,
-  useUiStore,
-} from './state';
+import { useAdlibStore } from './state/useAdlibStore';
+import { useAuthStore } from './state/useAuthStore';
+import { useFlowStore } from './state/useFlowStore';
+import { useProjectStore } from './state/useProjectStore';
+import { useRhymeStore } from './state/useRhymeStore';
+import { useUiStore } from './state/useUiStore';
 
 export function App() {
   const activeView = useUiStore((s) => s.activeView);
   const syncFromHash = useUiStore((s) => s.syncFromHash);
 
   const hydrate = useProjectStore((s) => s.hydrate);
+  const lastSavedAt = useProjectStore((s) => s.lastSavedAt);
   const activeProject = useProjectStore((s) =>
     s.projects.find((p) => p.id === s.activeProjectId) ?? null,
   );
@@ -50,33 +48,31 @@ export function App() {
     };
   }, [hydrate, loadAdlibLibrary, initAuth, syncFromHash]);
 
-  // Đồng bộ BeatGrid, Audio và Rhyme Bank khi đổi project đang mở
+  // Đồng bộ BeatGrid khi đổi project hoặc beatGrid
   useEffect(() => {
-    if (!activeProject) {
-      void loadProjectAudio(undefined);
-      void loadRhymeBanks(null);
-      return;
-    }
+    if (!activeProject) return;
     syncBeatGrid(activeProject.beatGrid);
-    void loadProjectAudio(activeProject.audioAssetId);
-    void loadRhymeBanks(activeProject.id);
-  }, [
-    activeProject?.id,
-    activeProject?.audioAssetId,
-    activeProject?.beatGrid,
-    syncBeatGrid,
-    loadProjectAudio,
-    loadRhymeBanks,
-  ]);
+  }, [activeProject?.id, activeProject?.beatGrid, syncBeatGrid]);
 
-  // Tự đẩy project lên Cloud Firestore (debounced) khi đã đăng nhập
+  // Tải audio của project chỉ khi audioAssetId thay đổi
   useEffect(() => {
-    if (!authUser || !activeProject) return;
+    void loadProjectAudio(activeProject?.audioAssetId);
+  }, [activeProject?.audioAssetId, loadProjectAudio]);
+
+  // Tải Rhyme Bank chỉ khi đổi project đang mở
+  useEffect(() => {
+    void loadRhymeBanks(activeProject?.id ?? null);
+  }, [activeProject?.id, loadRhymeBanks]);
+
+  // Tự đẩy project lên Cloud Firestore (debounced) khi có thay đổi đã lưu cục bộ
+  useEffect(() => {
+    if (!authUser || !activeProject || lastSavedAt === null) return;
+    if (activeProject.updatedAt !== lastSavedAt) return;
     const timer = window.setTimeout(() => {
       void pushProjectToCloud(activeProject);
     }, 1500);
     return () => window.clearTimeout(timer);
-  }, [authUser, activeProject, pushProjectToCloud]);
+  }, [authUser, activeProject, lastSavedAt, pushProjectToCloud]);
 
   return (
     <div className="flex h-full flex-col overflow-hidden bg-canvas text-ink">
@@ -97,7 +93,7 @@ export function App() {
           )}
           {activeView === 'chord-studio' && (
             <FeatureSlot
-              feature={'chord-studio' as never}
+              feature="chord-studio"
               exportName="ChordStudioPage"
               fallbackLabel="Hợp âm & Vòng hòa thanh"
             />
@@ -123,7 +119,13 @@ export function App() {
               fallbackLabel="Adlib Studio"
             />
           )}
-          {activeView === 'settings' && <SettingsPage />}
+          {activeView === 'settings' && (
+            <FeatureSlot
+              feature="settings"
+              exportName="SettingsPage"
+              fallbackLabel="Cài đặt & Quyền riêng tư"
+            />
+          )}
         </main>
 
         <RightPanel />

@@ -1,5 +1,5 @@
 import { DICTIONARY_ATTRIBUTION, LEGAL_VERSION, PRIVACY_SECTIONS, TERMS_SECTIONS } from '../../shared/legal';
-import { useUiStore } from '../../state';
+import { useUiStore } from '../../state/useUiStore';
 import { Modal } from '../ui';
 
 export function LegalModal() {

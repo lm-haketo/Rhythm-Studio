@@ -372,7 +372,7 @@ export function ChordStudioPage() {
   const isCustomKey = !ALL_24_KEYS.includes(activeKey as (typeof ALL_24_KEYS)[number]);
 
   return (
-    <div className="flex h-full min-h-0 flex-col bg-canvas text-ink">
+    <div className="flex h-full min-h-0 min-w-0 flex-col overflow-x-hidden bg-canvas text-ink">
       {/* Top Key, Transpose, Capo & Stage Bar */}
       <header className="border-b border-line bg-panel/70 px-4 py-3 sm:px-6">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3">
@@ -497,9 +497,9 @@ export function ChordStudioPage() {
 
       {/* Main Content */}
       <div className="min-h-0 flex-1 overflow-y-auto px-4 py-5 sm:px-6">
-        <div className="mx-auto grid max-w-6xl grid-cols-1 gap-5 lg:grid-cols-12">
+        <div className="mx-auto grid min-w-0 max-w-6xl grid-cols-1 gap-5 lg:grid-cols-12">
           {/* Left / Main Column: Diatonic Palette + Progression Builder + Live Sheet */}
-          <div className="space-y-5 lg:col-span-7">
+          <div className="min-w-0 space-y-5 lg:col-span-7">
             {/* Diatonic Chord Palette */}
             <section className="rounded-2xl border border-line bg-panel p-4">
               <div className="mb-3 flex flex-wrap items-center justify-between gap-2">

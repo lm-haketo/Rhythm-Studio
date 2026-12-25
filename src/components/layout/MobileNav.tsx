@@ -1,6 +1,6 @@
 import { AudioWaveform, LayoutDashboard, Mic2, Music2, PenTool, Sparkles } from 'lucide-react';
 import type { AppView } from '../../shared/types/project';
-import { useUiStore } from '../../state';
+import { useUiStore } from '../../state/useUiStore';
 
 const ITEMS: Array<{ id: AppView; label: string; icon: typeof PenTool }> = [
   { id: 'dashboard', label: 'Tổng quan', icon: LayoutDashboard },
@@ -18,7 +18,7 @@ export function MobileNav() {
   return (
     <nav
       aria-label="Điều hướng nhanh trên di động"
-      className="flex h-[58px] w-full shrink-0 items-center justify-between overflow-x-hidden border-t border-line bg-panel/95 px-0.5 backdrop-blur-md md:hidden"
+      className="flex h-[56px] w-full shrink-0 items-stretch justify-between overflow-x-hidden border-t border-line bg-panel px-1 md:hidden"
       style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
     >
       {ITEMS.map((item) => {
@@ -30,17 +30,20 @@ export function MobileNav() {
             type="button"
             onClick={() => setView(item.id)}
             aria-current={active ? 'page' : undefined}
-            className={`relative flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-lg px-0.5 py-1.5 text-[10px] font-medium transition-colors ${
-              active ? 'text-beat' : 'text-ink-3 hover:text-ink-2'
+            className={`relative flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 px-0.5 py-1.5 text-[10px] transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-beat ${
+              active ? 'font-semibold text-ink' : 'font-medium text-ink-3 hover:text-ink-2'
             }`}
           >
             {active && (
               <span
-                className="absolute top-0 h-0.5 w-5 rounded-full bg-beat shadow-[0_0_8px_rgba(245,158,11,0.85)]"
+                className="absolute top-0 h-[2px] w-6 rounded-b bg-beat"
                 aria-hidden="true"
               />
             )}
-            <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <Icon
+              className={`h-4 w-4 shrink-0 ${active ? 'text-beat' : 'text-ink-3'}`}
+              aria-hidden="true"
+            />
             <span className="max-w-full truncate whitespace-nowrap leading-tight">{item.label}</span>
           </button>
         );

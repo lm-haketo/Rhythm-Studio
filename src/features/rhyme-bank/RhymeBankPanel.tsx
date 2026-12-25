@@ -23,6 +23,7 @@ export function RhymeBankPanel() {
 
   const [filterText, setFilterText] = useState('');
   const [copiedId, setCopiedId] = useState('');
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
 
   useEffect(() => {
     void load(projectId);
@@ -134,23 +135,41 @@ export function RhymeBankPanel() {
                     : 'Nam'}
               </p>
             </div>
-            <Button
-              variant="ghost"
-              size="icon"
-              aria-label={`Xóa nhóm ${group.title}`}
-              onClick={() => {
-                if (window.confirm(`Xóa nhóm “${group.title}”?`)) {
-                  void remove(group.id, group.projectId).then(() =>
-                    notify('Đã xóa nhóm vần.', 'ok'),
-                  );
-                }
-              }}
-            >
-              <Trash2 className="h-4 w-4 text-danger" aria-hidden="true" />
-            </Button>
+            {confirmDeleteId === group.id ? (
+              <div className="flex shrink-0 items-center gap-1" role="group" aria-label={`Xác nhận xóa nhóm ${group.title}`}>
+                <Button
+                  variant="danger"
+                  size="sm"
+                  onClick={() => {
+                    setConfirmDeleteId(null);
+                    void remove(group.id, group.projectId).then(() =>
+                      notify('Đã xóa nhóm vần.', 'ok'),
+                    );
+                  }}
+                >
+                  Xóa?
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setConfirmDeleteId(null)}
+                >
+                  Hủy
+                </Button>
+              </div>
+            ) : (
+              <Button
+                variant="ghost"
+                size="icon"
+                aria-label={`Xóa nhóm ${group.title}`}
+                onClick={() => setConfirmDeleteId(group.id)}
+              >
+                <Trash2 className="h-4 w-4 text-danger" aria-hidden="true" />
+              </Button>
+            )}
           </header>
 
-          <ul className="mt-4 grid min-w-0 gap-2 sm:grid-cols-2">
+          <ul className="mt-4 grid min-w-0 grid-cols-1 gap-2">
             {group.items.map((item) => (
               <li
                 key={item.id}

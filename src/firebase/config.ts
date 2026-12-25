@@ -1,6 +1,6 @@
 import { getApp, getApps, initializeApp, type FirebaseApp } from 'firebase/app';
 import { getAuth, type Auth } from 'firebase/auth';
-import { getFirestore, type Firestore } from 'firebase/firestore';
+import type { Firestore } from 'firebase/firestore';
 
 const DEFAULT_CONFIG = {
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY || 'AIzaSyDivadlw3u7g3s_isUTb3NSTs92ob1FA1k',
@@ -33,8 +33,9 @@ export function getFirebaseAuth(): Auth {
   return cachedAuth;
 }
 
-export function getFirebaseDb(): Firestore {
+export async function getFirebaseDb(): Promise<Firestore> {
   if (!cachedDb) {
+    const { getFirestore } = await import('firebase/firestore');
     cachedDb = getFirestore(getFirebaseApp());
   }
   return cachedDb;

@@ -516,7 +516,7 @@ export function RhymeFinderPage() {
   const currentLimit = filter.limit ?? 200;
 
   return (
-    <div className="mx-auto max-w-6xl space-y-6 p-4 md:p-6">
+    <div className="mx-auto min-w-0 max-w-6xl space-y-6 overflow-x-hidden p-4 md:p-6">
       {/* Header tối giản */}
       <header className="flex flex-wrap items-end justify-between gap-3 border-b border-line pb-4">
         <div>
@@ -561,8 +561,11 @@ export function RhymeFinderPage() {
         </section>
       )}
 
-      {/* Command Search Bar + Chip Filters */}
-      <section className="space-y-3 rounded-2xl border border-line bg-panel p-3.5 sm:p-4">
+      {/* Unified Phonology Search Desk Console */}
+      <section
+        aria-label="Bảng tìm vần và bộ lọc"
+        className="min-w-0 space-y-3 rounded-2xl border border-line bg-panel p-3.5 shadow-sm sm:p-4"
+      >
         <form
           onSubmit={(e) => {
             e.preventDefault();
@@ -592,10 +595,10 @@ export function RhymeFinderPage() {
           </Button>
         </form>
 
-        {/* Chip Filters 1 chạm */}
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pt-1 text-xs">
+        {/* Inline Filter Rail */}
+        <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2 border-t border-line/70 pt-2.5 text-xs">
           <div
-            className="flex items-center gap-1 rounded-full border border-line bg-well p-0.5"
+            className="flex flex-wrap items-center gap-1 rounded-full border border-line bg-well p-0.5"
             role="group"
             aria-label="Chọn vùng miền phát âm"
           >
@@ -670,7 +673,7 @@ export function RhymeFinderPage() {
             })}
           </div>
 
-          <label className="ml-auto flex items-center gap-2 font-mono text-[11px] text-ink-3">
+          <label className="flex w-full items-center justify-between gap-2 font-mono text-[11px] text-ink-2 sm:ml-auto sm:w-auto sm:justify-start">
             <span>Tối thiểu {filter.minScore ?? 55}%</span>
             <input
               aria-label="Điểm phát âm tối thiểu"
@@ -681,7 +684,7 @@ export function RhymeFinderPage() {
               onChange={(e) =>
                 updateFilterAndSearch({ minScore: Number(e.target.value) })
               }
-              className="w-24 accent-ink"
+              className="w-28 accent-ink sm:w-24"
             />
           </label>
         </div>

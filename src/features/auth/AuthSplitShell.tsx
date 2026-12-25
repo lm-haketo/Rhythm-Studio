@@ -1,5 +1,5 @@
 import React, { type ReactNode } from 'react';
-import { ArrowLeft, Disc3, Mic2, SlidersHorizontal, Sparkles } from 'lucide-react';
+import { ArrowLeft, Disc3, ShieldCheck } from 'lucide-react';
 import { ThemeRevealToggle } from '../../components/layout/ThemeRevealToggle';
 import { CanvasGridBeamHero } from '../../components/ui/CanvasGridBeamHero';
 
@@ -8,110 +8,169 @@ interface AuthSplitShellProps {
   footerNote: string;
 }
 
+const STUDIO_CAPABILITIES: ReadonlyArray<{
+  code: string;
+  title: string;
+  spec: string;
+}> = [
+  {
+    code: '01',
+    title: 'Bản thảo Lyrics & Hòa thanh',
+    spec: 'Viết lời theo bar, khung tự sự 8 đoạn, vòng hợp âm 24 giọng & lịch sử phiên bản.',
+  },
+  {
+    code: '02',
+    title: 'Ngữ âm Tiếng Việt 3 Miền',
+    spec: 'Tách 5 thành phần âm vị, đối chiếu Bắc · Trung · Nam & tra vần đơn, đôi, ba.',
+  },
+  {
+    code: '03',
+    title: 'Flow Lab & Tách Stem',
+    spec: 'Khóa âm tiết trên lưới phách 4/4, máy đếm nhịp chính xác & thu nháp trực tiếp.',
+  },
+  {
+    code: '04',
+    title: 'Adlib Cue & Xuất bản mở',
+    spec: 'Bảng cue 7 nhóm adlib thực chiến, xuất lời TXT & sao lưu JSON không khóa định dạng.',
+  },
+];
+
 export const AuthSplitShell: React.FC<AuthSplitShellProps> = ({ children, footerNote }) => {
   return (
     <div
-      className="min-h-screen w-full grid grid-cols-1 lg:grid-cols-[1fr_minmax(440px,520px)]"
+      className="grid min-h-screen w-full grid-cols-1 lg:grid-cols-[1fr_minmax(440px,510px)]"
       style={{ background: 'var(--ux-page)', color: 'var(--ux-ink)' }}
     >
-      {/* Left showcase column (#226 CanvasGridBeamHero) */}
-      <aside className="hidden lg:flex p-6 min-w-0">
-        <CanvasGridBeamHero className="w-full h-full min-h-[calc(100vh-3rem)] rounded-[28px] p-10 flex flex-col justify-between">
-          <div className="relative z-10 flex items-center justify-between">
-            <span
-              className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold"
-              style={{
-                background: 'var(--ux-surface)',
-                border: '1px solid var(--ux-line)',
-                color: 'var(--ux-ink)',
-              }}
-            >
-              <Disc3 size={14} style={{ color: 'var(--ux-accent)' }} />
-              Rhythm Studio · Vietnamese Rap Storytelling
-            </span>
-          </div>
-
-          <div className="relative z-10 max-w-lg my-auto py-8">
-            <h2
-              className="text-3xl xl:text-4xl font-extrabold tracking-tight leading-[1.15]"
-              style={{ color: 'var(--ux-ink)' }}
-            >
-              Phòng sáng tác Rap tiếng Việt toàn diện
-            </h2>
-            <p className="mt-3 text-sm leading-relaxed" style={{ color: 'var(--ux-ink-2)' }}>
-              Viết lyrics theo bar, tìm vần đơn/đôi/ba theo 3 miền Bắc – Trung – Nam, thử flow trên
-              beat và bố trí adlib ngay trong một không gian làm việc thống nhất.
-            </p>
-
-            <div className="mt-7 grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div
-                className="p-3.5 rounded-2xl"
-                style={{
-                  background: 'var(--ux-surface)',
-                  border: '1px solid var(--ux-line)',
-                }}
-              >
-                <Sparkles size={16} style={{ color: 'var(--ux-accent)' }} />
-                <div className="mt-2 text-xs font-bold" style={{ color: 'var(--ux-ink)' }}>
-                  Rhyme Finder
-                </div>
-                <div className="mt-0.5 text-[11px]" style={{ color: 'var(--ux-ink-3)' }}>
-                  Vần đa âm & phương ngữ
-                </div>
+      {/* Left column: Editorial Vietnamese Rap & Songwriting Studio Spec Sheet */}
+      <aside className="hidden min-w-0 p-6 lg:flex">
+        <CanvasGridBeamHero className="flex h-full min-h-[calc(100vh-3rem)] w-full flex-col justify-between rounded-[14px] p-8 xl:p-10">
+          <div className="flex h-full flex-col justify-between gap-8">
+            {/* Top Studio Nameplate */}
+            <div className="flex items-center justify-between gap-4">
+              <div className="inline-flex items-center gap-2.5">
+                <span
+                  className="inline-grid h-7 w-7 place-items-center rounded-md"
+                  style={{
+                    border: '1px solid rgb(var(--c-beat) / 0.4)',
+                    background: 'rgb(var(--c-beat) / 0.14)',
+                    color: 'rgb(var(--c-beat))',
+                  }}
+                  aria-hidden="true"
+                >
+                  <Disc3 size={15} />
+                </span>
+                <span
+                  className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em]"
+                  style={{ color: 'var(--ux-ink-2)' }}
+                >
+                  Rhythm Studio · Bàn sáng tác Rap Việt
+                </span>
               </div>
-
-              <div
-                className="p-3.5 rounded-2xl"
-                style={{
-                  background: 'var(--ux-surface)',
-                  border: '1px solid var(--ux-line)',
-                }}
+              <span
+                className="font-mono text-[10px] uppercase tracking-[0.14em]"
+                style={{ color: 'var(--ux-ink-3)' }}
               >
-                <SlidersHorizontal size={16} style={{ color: 'var(--ux-accent-2)' }} />
-                <div className="mt-2 text-xs font-bold" style={{ color: 'var(--ux-ink)' }}>
-                  Flow Lab
-                </div>
-                <div className="mt-0.5 text-[11px]" style={{ color: 'var(--ux-ink-3)' }}>
-                  BPM, bar & nhịp 4/4
-                </div>
-              </div>
-
-              <div
-                className="p-3.5 rounded-2xl"
-                style={{
-                  background: 'var(--ux-surface)',
-                  border: '1px solid var(--ux-line)',
-                }}
-              >
-                <Mic2 size={16} style={{ color: 'var(--ux-mint)' }} />
-                <div className="mt-2 text-xs font-bold" style={{ color: 'var(--ux-ink)' }}>
-                  Adlib Studio
-                </div>
-                <div className="mt-0.5 text-[11px]" style={{ color: 'var(--ux-ink-3)' }}>
-                  Điểm nhấn & cao trào
-                </div>
-              </div>
+                LOCAL-FIRST · V2
+              </span>
             </div>
-          </div>
 
-          <div
-            className="relative z-10 text-xs font-medium"
-            style={{ color: 'var(--ux-ink-3)' }}
-          >
-            Local-first IndexedDB · Đồng bộ tài khoản Firebase
+            {/* Editorial Headline & Hairline Capability Spec Sheet */}
+            <div className="my-auto max-w-xl space-y-7 py-4">
+              <div className="space-y-3">
+                <p
+                  className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em]"
+                  style={{ color: 'rgb(var(--c-beat))' }}
+                >
+                  Hồ sơ kỹ thuật phòng thu
+                </p>
+                <h2
+                  className="text-3xl font-bold leading-[1.16] tracking-[-0.03em] xl:text-[34px]"
+                  style={{ color: 'var(--ux-ink)' }}
+                >
+                  Viết lời theo khuôn nhịp, dò vần 3 miền và dựng hòa thanh trên một mặt bàn.
+                </h2>
+                <p
+                  className="text-sm leading-relaxed"
+                  style={{ color: 'var(--ux-ink-2)' }}
+                >
+                  Không gian làm việc chuyên biệt cho rapper và người viết nhạc Việt: loại bỏ sự
+                  rời rạc giữa sổ tay viết lời, từ điển vần, vòng hợp âm và lưới beat.
+                </p>
+              </div>
+
+              <dl
+                className="divide-y border-y"
+                style={{
+                  borderColor: 'var(--ux-line-2)',
+                }}
+              >
+                {STUDIO_CAPABILITIES.map((item) => (
+                  <div
+                    key={item.code}
+                    className="grid grid-cols-[2.25rem_1fr] items-baseline gap-3 py-3"
+                    style={{ borderColor: 'var(--ux-line)' }}
+                  >
+                    <dt
+                      className="font-mono text-xs font-semibold tabular-nums"
+                      style={{ color: 'rgb(var(--c-beat))' }}
+                    >
+                      {item.code}
+                    </dt>
+                    <dd className="min-w-0">
+                      <div
+                        className="text-xs font-semibold tracking-tight"
+                        style={{ color: 'var(--ux-ink)' }}
+                      >
+                        {item.title}
+                      </div>
+                      <div
+                        className="mt-0.5 text-xs leading-relaxed"
+                        style={{ color: 'var(--ux-ink-2)' }}
+                      >
+                        {item.spec}
+                      </div>
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+
+            {/* Bottom Local-First Privacy Guarantee (Luật 91/2025/QH15) */}
+            <div
+              className="space-y-1.5 border-t pt-4"
+              style={{ borderColor: 'var(--ux-line)' }}
+            >
+              <div className="flex items-center gap-2 font-mono text-[10px] font-semibold uppercase tracking-[0.12em]">
+                <ShieldCheck
+                  size={14}
+                  style={{ color: 'var(--ux-mint)' }}
+                  aria-hidden="true"
+                />
+                <span style={{ color: 'var(--ux-ink)' }}>
+                  Bảo đảm quyền riêng tư · Luật 91/2025/QH15
+                </span>
+              </div>
+              <p
+                className="text-xs leading-relaxed"
+                style={{ color: 'var(--ux-ink-2)' }}
+              >
+                Mặc định lưu cục bộ trên trình duyệt (IndexedDB, 0 tracker, không tải file beat lên
+                máy chủ). Tài khoản là tùy chọn chỉ để đồng bộ văn bản dự án và kho vần cá nhân.
+              </p>
+            </div>
           </div>
         </CanvasGridBeamHero>
       </aside>
 
       {/* Right-docked auth column */}
       <section
-        className="flex flex-col justify-between px-5 py-6 sm:px-8 min-w-0 lg:border-l"
+        className="flex min-w-0 flex-col justify-between px-4 py-5 sm:px-8 sm:py-6 lg:border-l"
         style={{ borderColor: 'var(--ux-line)' }}
       >
-        <header className="w-full max-w-[420px] mx-auto flex items-center justify-between gap-3">
+        <header className="mx-auto flex w-full max-w-[420px] items-center justify-between gap-3">
           <a
             href="./index.html"
-            className="inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1.5 rounded-lg transition-colors"
+            className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors"
             style={{
               color: 'var(--ux-ink-2)',
               background: 'var(--ux-surface)',
@@ -124,12 +183,12 @@ export const AuthSplitShell: React.FC<AuthSplitShellProps> = ({ children, footer
           <ThemeRevealToggle />
         </header>
 
-        <main className="w-full max-w-[420px] mx-auto my-auto py-5 min-w-0 flex justify-center">
+        <main className="mx-auto my-auto flex w-full max-w-[420px] min-w-0 justify-center py-5">
           {children}
         </main>
 
         <footer
-          className="w-full max-w-[420px] mx-auto text-center text-[11px]"
+          className="mx-auto w-full max-w-[420px] text-center text-[11px]"
           style={{ color: 'var(--ux-ink-3)' }}
         >
           {footerNote}

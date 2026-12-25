@@ -49,13 +49,13 @@ const SECTION_LABEL: Record<string, string> = {
 };
 
 const SECTION_BADGE_CLASS: Record<string, string> = {
-  intro: 'bg-sky-400/15 text-sky-300',
-  verse: 'bg-emerald-400/15 text-emerald-300',
-  pre_hook: 'bg-amber-400/15 text-amber-300',
-  hook: 'bg-rose-400/15 text-rose-300',
-  bridge: 'bg-violet-400/15 text-violet-300',
-  outro: 'bg-slate-400/15 text-slate-300',
-  skit: 'bg-cyan-400/15 text-cyan-300',
+  intro: 'border border-sky-500/25 bg-sky-500/[0.12] text-sky-700 dark:text-sky-300',
+  verse: 'border border-emerald-500/25 bg-emerald-500/[0.12] text-emerald-700 dark:text-emerald-300',
+  pre_hook: 'border border-amber-500/25 bg-amber-500/[0.12] text-amber-700 dark:text-amber-300',
+  hook: 'border border-rose-500/25 bg-rose-500/[0.12] text-rose-700 dark:text-rose-300',
+  bridge: 'border border-violet-500/25 bg-violet-500/[0.12] text-violet-700 dark:text-violet-300',
+  outro: 'border border-slate-500/25 bg-slate-500/[0.12] text-slate-700 dark:text-slate-300',
+  skit: 'border border-cyan-500/25 bg-cyan-500/[0.12] text-cyan-700 dark:text-cyan-300',
 };
 
 export function WorkspacePage() {
@@ -103,6 +103,14 @@ export function WorkspacePage() {
     () => getDiatonicChords(project?.musicalKey),
     [project?.musicalKey],
   );
+
+  const sectionSyllableTotal = useMemo(() => {
+    if (!activeSection) return 0;
+    return activeSection.lines.reduce((acc, l) => {
+      const stripped = stripChordsForPhonology(l.text);
+      return acc + (stripped ? stripped.split(/\s+/).length : 0);
+    }, 0);
+  }, [activeSection]);
 
   useEffect(() => {
     if (!project) return;
@@ -213,10 +221,7 @@ export function WorkspacePage() {
     focus(activeSection.id, line.id);
   };
 
-  const addSectionTemplate = async (
-    type: LyricSection['type'],
-    barCount: number,
-  ) => {
+  const addSectionTemplate = async (type: LyricSection['type'], barCount: number) => {
     const count = sections.filter((s) => s.type === type).length + 1;
     const lines: LyricLine[] = Array.from({ length: barCount }, (_, idx) => ({
       id: uid('line'),
@@ -394,158 +399,201 @@ export function WorkspacePage() {
 
   return (
     <div className="flex h-full min-h-0 flex-col bg-canvas text-ink">
-      {/* Sub-header gọn: Section tabs + 2 công cụ phụ (Mạch truyện / Phiên bản) */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-panel/60 px-4 py-2">
-        <nav aria-label="Sections" className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-          {sections.map((s) => (
-            <button
-              key={s.id}
-              type="button"
-              onClick={() => focus(s.id, s.lines[0]?.id)}
-              className={`flex items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors ${
-                activeSection?.id === s.id
-                  ? 'bg-elevated text-ink'
-                  : 'text-ink-3 hover:bg-hover hover:text-ink-2'
-              }`}
-            >
-              <span
-                className={`rounded px-1.5 py-0.5 font-mono text-[10px] uppercase ${
-                  SECTION_BADGE_CLASS[s.type] ?? 'bg-panel text-ink-3'
-                }`}
-              >
-                {SECTION_LABEL[s.type] ?? s.type}
-              </span>
-              <span>{s.title}</span>
-            </button>
-          ))}
-          <button
-            type="button"
-            aria-label="Thêm section"
-            onClick={() => void addSection()}
-            className="shrink-0 rounded-lg p-1.5 text-ink-3 transition-colors hover:bg-hover hover:text-ink"
+      {/* Studio Workspace Console: Section Strip + Structured Tool Clusters */}
+      <div className="border-b border-line bg-panel">
+        {/* Tier 1: Section Navigation Rail */}
+        <div className="flex items-center justify-between gap-2 border-b border-line/70 px-3 py-1.5 sm:px-4">
+          <nav
+            aria-label="Sections"
+            className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           >
-            <Plus className="h-4 w-4" aria-hidden="true" />
-          </button>
-        </nav>
+            {sections.map((s) => {
+              const isActive = activeSection?.id === s.id;
+              return (
+                <button
+                  key={s.id}
+                  type="button"
+                  onClick={() => focus(s.id, s.lines[0]?.id)}
+                  className={`relative flex items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-1 text-xs transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-beat ${
+                    isActive
+                      ? 'border border-line bg-elevated font-semibold text-ink'
+                      : 'border border-transparent font-medium text-ink-3 hover:bg-hover hover:text-ink-2'
+                  }`}
+                >
+                  <span
+                    className={`rounded px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase leading-none ${
+                      SECTION_BADGE_CLASS[s.type] ??
+                      'border border-line bg-panel text-ink-3'
+                    }`}
+                  >
+                    {SECTION_LABEL[s.type] ?? s.type}
+                  </span>
+                  <span>{s.title}</span>
+                  <span className="font-mono text-[10px] tabular-nums text-ink-3">
+                    {s.lines.length}b
+                  </span>
+                  {isActive && (
+                    <span
+                      className="absolute inset-x-2 bottom-0 h-[2px] rounded-t bg-beat"
+                      aria-hidden="true"
+                    />
+                  )}
+                </button>
+              );
+            })}
+            <button
+              type="button"
+              aria-label="Thêm section"
+              title="Thêm đoạn mới"
+              onClick={() => void addSection()}
+              className="shrink-0 rounded-lg border border-transparent p-1.5 text-ink-3 transition-colors hover:border-line hover:bg-hover hover:text-ink"
+            >
+              <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+          </nav>
+        </div>
 
-        <div className="flex shrink-0 flex-wrap items-center gap-1.5">
-          {/* Key badge + apply transpose controls */}
-          <div className="flex items-center gap-0.5 rounded-lg border border-line bg-well px-1 py-0.5">
-            <button
-              type="button"
-              onClick={() => setKeyPresetsOpen(true)}
-              title="Quản lý giọng bài & preset chuyển giọng"
-              className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 font-mono text-xs font-semibold text-amber-700 transition-colors hover:bg-hover dark:text-amber-300"
+        {/* Tier 2: Grouped Studio Controls (Harmony · Editor Craft · Structure & Export) */}
+        <div className="flex flex-wrap items-center justify-between gap-2 bg-well/45 px-3 py-1.5 sm:px-4">
+          {/* Left clusters: Key/Harmony + Editor Toggles */}
+          <div className="flex flex-wrap items-center gap-1.5">
+            {/* Cluster 1: Key & Harmony */}
+            <div className="flex items-center gap-0.5 rounded-lg border border-line bg-panel px-1 py-0.5">
+              <button
+                type="button"
+                onClick={() => setKeyPresetsOpen(true)}
+                title="Quản lý giọng bài & preset chuyển giọng"
+                className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 font-mono text-xs font-semibold text-amber-700 transition-colors hover:bg-hover dark:text-amber-300"
+              >
+                <Music className="h-3 w-3" aria-hidden="true" />
+                <span>{project.musicalKey || 'Giọng'}</span>
+              </button>
+              <button
+                type="button"
+                aria-label="Hạ giọng toàn bài 1 bán cung"
+                title="Hạ toàn bộ hợp âm 1 bán cung"
+                onClick={() => void applyTransposeToProject(-1)}
+                className="rounded p-1 text-ink-2 transition-colors hover:bg-hover hover:text-ink"
+              >
+                <ArrowDown className="h-3 w-3" aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                aria-label="Tăng giọng toàn bài 1 bán cung"
+                title="Tăng toàn bộ hợp âm 1 bán cung"
+                onClick={() => void applyTransposeToProject(1)}
+                className="rounded p-1 text-ink-2 transition-colors hover:bg-hover hover:text-ink"
+              >
+                <ArrowUp className="h-3 w-3" aria-hidden="true" />
+              </button>
+            </div>
+
+            <Button
+              size="sm"
+              variant={showChordOverlay ? 'secondary' : 'ghost'}
+              aria-pressed={showChordOverlay}
+              title="Hiển thị thẻ hợp âm & cue ngay trên dòng lời"
+              onClick={() => setShowChordOverlay((v) => !v)}
             >
-              <Music className="h-3 w-3" aria-hidden="true" />
-              <span>{project.musicalKey || 'Giọng'}</span>
-            </button>
-            <button
-              type="button"
-              aria-label="Hạ giọng toàn bài 1 bán cung"
-              title="Hạ toàn bộ hợp âm 1 bán cung"
-              onClick={() => void applyTransposeToProject(-1)}
-              className="rounded p-1 text-ink-2 transition-colors hover:bg-hover hover:text-ink"
+              <Music className="h-3.5 w-3.5" aria-hidden="true" />
+              Hợp âm
+            </Button>
+            <Button
+              size="sm"
+              variant={showQuickChordBar ? 'secondary' : 'ghost'}
+              aria-pressed={showQuickChordBar}
+              title="Bật/tắt thanh chèn nhanh 7 hợp âm theo giọng bài"
+              onClick={() => setShowQuickChordBar((v) => !v)}
             >
-              <ArrowDown className="h-3 w-3" aria-hidden="true" />
-            </button>
-            <button
-              type="button"
-              aria-label="Tăng giọng toàn bài 1 bán cung"
-              title="Tăng toàn bộ hợp âm 1 bán cung"
-              onClick={() => void applyTransposeToProject(1)}
-              className="rounded p-1 text-ink-2 transition-colors hover:bg-hover hover:text-ink"
+              <Music className="h-3.5 w-3.5" aria-hidden="true" />
+              Thanh hợp âm
+            </Button>
+
+            <span className="mx-0.5 hidden h-4 w-px bg-line sm:inline-block" aria-hidden="true" />
+
+            {/* Cluster 2: Lyric Craft Overlays */}
+            <Button
+              size="sm"
+              variant={rhymeHighlight ? 'secondary' : 'ghost'}
+              aria-pressed={rhymeHighlight}
+              title="Tô màu vần (Ctrl+Shift+R)"
+              onClick={() => setRhymeHighlight((v) => !v)}
             >
-              <ArrowUp className="h-3 w-3" aria-hidden="true" />
-            </button>
+              <Highlighter className="h-3.5 w-3.5" aria-hidden="true" />
+              Vần
+            </Button>
+            <Button
+              size="sm"
+              variant={showHints ? 'secondary' : 'ghost'}
+              aria-pressed={showHints}
+              onClick={() => setShowHints((v) => !v)}
+            >
+              <HelpCircle className="h-3.5 w-3.5" aria-hidden="true" />
+              Gợi ý
+            </Button>
+            <Button
+              size="sm"
+              variant="ghost"
+              title="Chế độ Teleprompter (Ctrl+Shift+P)"
+              onClick={() => setTeleprompterOpen(true)}
+            >
+              <Maximize2 className="h-3.5 w-3.5" aria-hidden="true" />
+              Teleprompter
+            </Button>
           </div>
 
-          <Button
-            size="sm"
-            variant={showChordOverlay ? 'secondary' : 'ghost'}
-            title="Hiển thị thẻ hợp âm & cue ngay trên dòng lời"
-            onClick={() => setShowChordOverlay((v) => !v)}
-          >
-            <Music className="h-3.5 w-3.5" aria-hidden="true" />
-            Hợp âm
-          </Button>
-          <Button
-            size="sm"
-            variant={showQuickChordBar ? 'secondary' : 'ghost'}
-            aria-pressed={showQuickChordBar}
-            title="Bật/tắt thanh chèn nhanh 7 hợp âm theo giọng bài"
-            onClick={() => setShowQuickChordBar((v) => !v)}
-          >
-            <Music className="h-3.5 w-3.5" aria-hidden="true" />
-            Thanh hợp âm
-          </Button>
-          <Button
-            size="sm"
-            variant={rhymeHighlight ? 'secondary' : 'ghost'}
-            title="Tô màu vần (Ctrl+Shift+R)"
-            onClick={() => setRhymeHighlight((v) => !v)}
-          >
-            <Highlighter className="h-3.5 w-3.5" aria-hidden="true" />
-            Vần
-          </Button>
-          <Button
-            size="sm"
-            variant={showHints ? 'secondary' : 'ghost'}
-            onClick={() => setShowHints((v) => !v)}
-          >
-            <HelpCircle className="h-3.5 w-3.5" aria-hidden="true" />
-            Gợi ý
-          </Button>
-          <Button
-            size="sm"
-            variant="ghost"
-            title="Chế độ Teleprompter (Ctrl+Shift+P)"
-            onClick={() => setTeleprompterOpen(true)}
-          >
-            <Maximize2 className="h-3.5 w-3.5" aria-hidden="true" />
-            Teleprompter
-          </Button>
-          <Button
-            size="sm"
-            variant="ghost"
-            title="Sao chép lyrics"
-            onClick={() => void copyFormattedLyrics()}
-          >
-            <Copy className="h-3.5 w-3.5" aria-hidden="true" />
-          </Button>
-          <Button
-            size="sm"
-            variant="ghost"
-            title="Xuất .txt"
-            onClick={() => exportFile('txt')}
-          >
-            <Download className="h-3.5 w-3.5" aria-hidden="true" />
-            .txt
-          </Button>
-          <Button
-            size="sm"
-            variant="ghost"
-            title="Xuất .md"
-            onClick={() => exportFile('md')}
-          >
-            .md
-          </Button>
-          <Button
-            size="sm"
-            variant={drawer === 'story' ? 'secondary' : 'ghost'}
-            onClick={() => setDrawer((d) => (d === 'story' ? 'none' : 'story'))}
-          >
-            <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
-            Mạch truyện
-          </Button>
-          <Button
-            size="sm"
-            variant={drawer === 'versions' ? 'secondary' : 'ghost'}
-            onClick={() => setDrawer((d) => (d === 'versions' ? 'none' : 'versions'))}
-          >
-            <Clock3 className="h-3.5 w-3.5" aria-hidden="true" />
-            Phiên bản ({versions.length})
-          </Button>
+          {/* Right clusters: Story/Versions + Export */}
+          <div className="flex flex-wrap items-center gap-1.5">
+            <Button
+              size="sm"
+              variant={drawer === 'story' ? 'secondary' : 'ghost'}
+              aria-pressed={drawer === 'story'}
+              onClick={() => setDrawer((d) => (d === 'story' ? 'none' : 'story'))}
+            >
+              <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
+              Mạch truyện
+            </Button>
+            <Button
+              size="sm"
+              variant={drawer === 'versions' ? 'secondary' : 'ghost'}
+              aria-pressed={drawer === 'versions'}
+              onClick={() => setDrawer((d) => (d === 'versions' ? 'none' : 'versions'))}
+            >
+              <Clock3 className="h-3.5 w-3.5" aria-hidden="true" />
+              Phiên bản ({versions.length})
+            </Button>
+
+            <span className="mx-0.5 hidden h-4 w-px bg-line sm:inline-block" aria-hidden="true" />
+
+            <div className="inline-flex items-center gap-0.5 rounded-lg border border-line bg-panel p-0.5">
+              <button
+                type="button"
+                aria-label="Sao chép lyrics"
+                title="Sao chép lyrics"
+                onClick={() => void copyFormattedLyrics()}
+                className="inline-flex h-6 items-center gap-1 rounded-md px-2 text-[11px] font-medium text-ink-2 transition-colors hover:bg-hover hover:text-ink"
+              >
+                <Copy className="h-3 w-3" aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                title="Xuất .txt"
+                onClick={() => exportFile('txt')}
+                className="inline-flex h-6 items-center gap-1 rounded-md px-2 font-mono text-[11px] font-medium text-ink-2 transition-colors hover:bg-hover hover:text-ink"
+              >
+                <Download className="h-3 w-3" aria-hidden="true" />
+                .txt
+              </button>
+              <button
+                type="button"
+                title="Xuất .md"
+                onClick={() => exportFile('md')}
+                className="inline-flex h-6 items-center rounded-md px-2 font-mono text-[11px] font-medium text-ink-2 transition-colors hover:bg-hover hover:text-ink"
+              >
+                .md
+              </button>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -553,9 +601,9 @@ export function WorkspacePage() {
       {showQuickChordBar && (
         <div
           data-testid="quick-chord-bar"
-          className="border-b border-line bg-panel/50 px-4 py-2 text-xs text-ink-2"
+          className="border-b border-line bg-panel/75 px-4 py-2 text-xs text-ink-2"
         >
-          <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-2">
+          <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-1.5">
               <span className="font-mono text-[11px] font-semibold text-amber-700 dark:text-amber-300">
                 Giọng {project.musicalKey || 'C'}:
@@ -567,7 +615,7 @@ export function WorkspacePage() {
                   data-quick-chord={item.chord}
                   title={`${item.functionVi} — Bấm để nghe & chèn [${item.chord}]`}
                   onClick={() => void handleQuickInsertChord(item.chord)}
-                  className="inline-flex items-center gap-1 rounded-lg border border-amber-500/30 bg-amber-500/10 px-2 py-1 font-mono text-xs font-semibold text-amber-800 transition-colors hover:bg-amber-500/25 dark:border-amber-400/30 dark:bg-amber-400/10 dark:text-amber-200 dark:hover:bg-amber-400/25"
+                  className="inline-flex items-center gap-1 rounded-md border border-amber-500/30 bg-amber-500/[0.12] px-2 py-1 font-mono text-xs font-semibold text-amber-800 transition-colors hover:bg-amber-500/25 dark:border-amber-400/30 dark:text-amber-200 dark:hover:bg-amber-400/25"
                 >
                   <span>{item.chord}</span>
                   <span className="text-[10px] font-normal opacity-75">{item.degree}</span>
@@ -585,25 +633,25 @@ export function WorkspacePage() {
         </div>
       )}
 
-      {/* Thanh gợi ý cho người mới + mẫu section nhanh */}
+      {/* Thanh gợi ý sáng tác + mẫu section nhanh */}
       {showHints && (
-        <div className="border-b border-line bg-panel/40 px-4 py-2.5 text-xs text-ink-2">
-          <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3">
-            <div className="flex flex-wrap items-center gap-3">
+        <div className="border-b border-line bg-panel/60 px-4 py-2 text-xs text-ink-2">
+          <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-2.5">
               <span>
                 <strong className="text-ink">Độ dài gợi ý:</strong> 8–14 âm tiết / bar
               </span>
               <span className="text-ink-3">·</span>
               <span>
-                <strong className="text-ink">Kiểu vần:</strong> AABB (liền kề), ABAB (chéo), Multisyllabic (vần đa âm)
+                <strong className="text-ink">Kiểu vần:</strong> AABB, ABAB, Vần đa âm
               </span>
               <span className="text-ink-3">·</span>
               <span className="font-mono text-[11px] text-ink-3">
-                Ctrl+D nhân đôi · Ctrl+S lưu snapshot · Ctrl+Shift+R vần
+                Ctrl+D nhân đôi · Ctrl+S snapshot · Ctrl+Shift+R vần
               </span>
             </div>
             <div className="flex flex-wrap items-center gap-1">
-              <span className="mr-1 text-ink-3">Chèn nhanh:</span>
+              <span className="mr-1 text-ink-3">Chèn mẫu:</span>
               {(
                 [
                   ['intro', 4, 'Intro (4b)'],
@@ -616,7 +664,7 @@ export function WorkspacePage() {
                   key={type}
                   type="button"
                   onClick={() => void addSectionTemplate(type, bars)}
-                  className="rounded-md border border-line bg-well px-2 py-0.5 text-[11px] text-ink-2 hover:bg-elevated hover:text-ink"
+                  className="rounded-md border border-line bg-well px-2 py-0.5 font-mono text-[11px] text-ink-2 transition-colors hover:border-beat/45 hover:bg-elevated hover:text-ink"
                 >
                   + {label}
                 </button>
@@ -626,18 +674,34 @@ export function WorkspacePage() {
         </div>
       )}
 
-      {/* Không gian viết chính rộng thoáng + Drawer phụ chỉ mở khi cần */}
-      <div className="flex min-h-0 flex-1 overflow-hidden">
-        <section className="min-w-0 flex-1 overflow-y-auto px-4 py-6 sm:px-8 lg:px-12">
+      {/* Studio Lyric Manuscript Sheet + Optional Contextual Drawer */}
+      <div className="relative flex min-h-0 flex-1 overflow-hidden">
+        <section className="min-w-0 flex-1 overflow-y-auto px-4 py-6 sm:px-8 lg:px-14">
           {!activeSection ? (
             <div className="py-12 text-center text-sm text-ink-3">Chưa có section nào.</div>
           ) : (
             <div className="mx-auto max-w-3xl">
-              <div className="mb-6 border-b border-line pb-4">
+              {/* Manuscript Header & Telemetry Strip */}
+              <div className="mb-5 border-b border-line pb-4">
+                <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] tabular-nums text-ink-3">
+                  <span className="truncate uppercase tracking-[0.08em]">
+                    BẢN THẢO · {project.title}
+                  </span>
+                  <span>
+                    {activeSection.lines.length} BAR · {sectionSyllableTotal} ÂM ·{' '}
+                    {project.beatGrid.bpm} BPM · {project.beatGrid.timeSignature.numerator}/
+                    {project.beatGrid.timeSignature.denominator}
+                    {project.musicalKey ? ` · ${project.musicalKey}` : ''}
+                  </span>
+                </div>
+
                 <div className="flex items-center gap-2.5">
                   <select
                     aria-label="Loại section"
-                    className="rounded-lg border border-line bg-panel px-2.5 py-1 text-xs text-ink-2 outline-none"
+                    className={`rounded-md px-2 py-1 font-mono text-[11px] font-semibold uppercase outline-none transition-colors focus-visible:ring-2 focus-visible:ring-beat ${
+                      SECTION_BADGE_CLASS[activeSection.type] ??
+                      'border border-line bg-panel text-ink-2'
+                    }`}
                     value={activeSection.type}
                     onChange={(e) =>
                       void updateSection(activeSection.id, (s) => ({
@@ -647,14 +711,14 @@ export function WorkspacePage() {
                     }
                   >
                     {SECTION_TYPES.map((t) => (
-                      <option key={t} value={t}>
+                      <option key={t} value={t} className="bg-panel text-ink">
                         {SECTION_LABEL[t]}
                       </option>
                     ))}
                   </select>
                   <input
                     aria-label="Tiêu đề section"
-                    className="min-w-0 flex-1 bg-transparent text-2xl font-bold tracking-tight text-ink outline-none"
+                    className="min-w-0 flex-1 bg-transparent text-2xl font-bold tracking-tight text-ink outline-none placeholder:text-ink-3/50"
                     value={activeSection.title}
                     onChange={(e) =>
                       void updateSection(activeSection.id, (s) => ({ ...s, title: e.target.value }))
@@ -663,8 +727,8 @@ export function WorkspacePage() {
                 </div>
                 <input
                   aria-label="Ghi chú section"
-                  className="mt-2 w-full bg-transparent text-xs text-ink-3 outline-none placeholder:text-ink-3/70"
-                  placeholder="Ghi chú cảm xúc, bối cảnh hoặc ý đồ kể chuyện…"
+                  className="mt-2 w-full bg-transparent text-xs text-ink-3 outline-none placeholder:text-ink-3/65"
+                  placeholder="Ghi chú cảm xúc, flow cue hoặc ý đồ kể chuyện cho đoạn này…"
                   value={activeSection.notes}
                   onChange={(e) =>
                     void updateSection(activeSection.id, (s) => ({ ...s, notes: e.target.value }))
@@ -672,114 +736,144 @@ export function WorkspacePage() {
                 />
               </div>
 
-              <div className="space-y-1">
+              {/* Authentic Studio Lyric Manuscript — Gutter + Ruled Sheet (Zero Box-Inside-Box) */}
+              <div className="relative">
                 {activeSection.lines.map((line, i) => {
                   const strippedText = stripChordsForPhonology(line.text);
                   const syllableCount = strippedText ? strippedText.split(/\s+/).length : 0;
                   const isFocused = activeLine?.id === line.id;
                   const tokens = rhymeTokensByLine?.get(line.id);
                   const lineHasChords = showChordOverlay && hasChordsOrCues(line.text);
+                  const isFourBarBoundary =
+                    (i + 1) % 4 === 0 && i < activeSection.lines.length - 1;
+
                   return (
                     <div
                       key={line.id}
                       onFocus={() => focus(activeSection.id, line.id)}
-                      className={`group flex items-baseline gap-2 rounded-xl px-2 py-1.5 transition-colors sm:gap-3 sm:px-3 ${
-                        isFocused ? 'bg-panel' : 'hover:bg-panel/50'
-                      }`}
+                      className={`group relative flex items-baseline transition-colors duration-100 ${
+                        isFocused ? 'bg-panel/80' : 'hover:bg-panel/35'
+                      } ${isFourBarBoundary ? 'mb-2 border-b border-line/70 pb-2' : ''}`}
                     >
-                      <span className="w-5 shrink-0 text-right font-mono text-[10px] tabular-nums text-ink-3 sm:w-6 sm:text-[11px]">
+                      {/* Left Active Tally Indicator */}
+                      {isFocused && (
+                        <span
+                          className="absolute bottom-1 left-0 top-1 w-[2px] bg-beat"
+                          aria-hidden="true"
+                        />
+                      )}
+
+                      {/* Manuscript Bar-Number Gutter */}
+                      <span
+                        className={`w-9 shrink-0 select-none border-r border-line/70 py-1.5 pr-2.5 text-right font-mono text-[11px] tabular-nums transition-colors sm:w-11 sm:pr-3 ${
+                          isFocused
+                            ? 'font-semibold text-beat'
+                            : 'text-ink-3 group-hover:text-ink-2'
+                        }`}
+                      >
                         {String(line.barStart + 1).padStart(2, '0')}
                       </span>
-                      <div className="min-w-0 flex-1">
+
+                      {/* Lyric Column */}
+                      <div className="min-w-0 flex-1 pl-3 pr-2 sm:pl-4">
                         {lineHasChords && (
-                          <div className="mb-0.5 text-xs leading-snug text-ink-2">
+                          <div className="pt-1 text-xs leading-snug text-ink-2">
                             <ChordInlineText text={line.text} compact />
                           </div>
                         )}
                         <div className="relative min-w-0">
-                        {rhymeHighlight && tokens && line.text && (
-                          <div
-                            aria-hidden="true"
+                          {rhymeHighlight && tokens && line.text && (
+                            <div
+                              aria-hidden="true"
+                              style={{ fontSize: `${editorFontSize}px` }}
+                              className="pointer-events-none absolute inset-0 whitespace-pre-wrap break-words py-1.5 leading-[1.8] text-ink"
+                            >
+                              {tokens.map((tok, idx) =>
+                                tok.colorClass ? (
+                                  <span key={idx} className={tok.colorClass}>
+                                    {tok.text}
+                                  </span>
+                                ) : (
+                                  <span key={idx}>{tok.text}</span>
+                                ),
+                              )}
+                            </div>
+                          )}
+                          <textarea
+                            rows={1}
+                            ref={(el) => {
+                              lineRefs.current[line.id] = el;
+                              if (el) {
+                                el.style.height = 'auto';
+                                el.style.height = `${el.scrollHeight}px`;
+                              }
+                            }}
+                            aria-label={`Bar ${line.barStart + 1} lyrics`}
                             style={{ fontSize: `${editorFontSize}px` }}
-                            className="pointer-events-none absolute inset-0 whitespace-pre-wrap break-words py-1 leading-[1.8] text-ink"
-                          >
-                            {tokens.map((tok, idx) =>
-                              tok.colorClass ? (
-                                <span key={idx} className={tok.colorClass}>
-                                  {tok.text}
-                                </span>
-                              ) : (
-                                <span key={idx}>{tok.text}</span>
-                              ),
-                            )}
-                          </div>
-                        )}
-                        <textarea
-                          rows={1}
-                          ref={(el) => {
-                            lineRefs.current[line.id] = el;
-                            if (el) {
-                              el.style.height = 'auto';
-                              el.style.height = `${el.scrollHeight}px`;
-                            }
-                          }}
-                          aria-label={`Bar ${line.barStart + 1} lyrics`}
-                          style={{ fontSize: `${editorFontSize}px` }}
-                          className={`relative block w-full resize-none overflow-hidden whitespace-pre-wrap break-words bg-transparent py-1 leading-[1.8] outline-none placeholder:text-ink-3/45 ${
-                            rhymeHighlight && line.text ? 'text-transparent caret-ink' : 'text-ink'
-                          }`}
-                          placeholder="Viết câu rap tại đây (nhấn Enter để xuống dòng mới)…"
-                          value={line.text}
-                          onChange={(e) => {
-                            e.currentTarget.style.height = 'auto';
-                            e.currentTarget.style.height = `${e.currentTarget.scrollHeight}px`;
-                            void updateLine(line.id, e.target.value);
-                          }}
-                          onKeyDown={(e) => {
-                            if (e.key === 'Enter' && !e.shiftKey) {
-                              e.preventDefault();
-                              void addLineAfter(i);
-                            } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'd') {
-                              e.preventDefault();
-                              void duplicateLineAfter(i);
-                            } else if (e.key === 'ArrowUp' && i > 0) {
-                              e.preventDefault();
-                              const prev = activeSection.lines[i - 1];
-                              if (prev) {
-                                focus(activeSection.id, prev.id);
-                                lineRefs.current[prev.id]?.focus();
+                            className={`relative block w-full resize-none overflow-hidden whitespace-pre-wrap break-words bg-transparent py-1.5 leading-[1.8] outline-none placeholder:text-ink-3/45 ${
+                              rhymeHighlight && line.text ? 'text-transparent caret-ink' : 'text-ink'
+                            }`}
+                            placeholder="Viết câu rap tại đây (nhấn Enter để xuống bar mới)…"
+                            value={line.text}
+                            onChange={(e) => {
+                              e.currentTarget.style.height = 'auto';
+                              e.currentTarget.style.height = `${e.currentTarget.scrollHeight}px`;
+                              void updateLine(line.id, e.target.value);
+                            }}
+                            onKeyDown={(e) => {
+                              if (e.key === 'Enter' && !e.shiftKey) {
+                                e.preventDefault();
+                                void addLineAfter(i);
+                              } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'd') {
+                                e.preventDefault();
+                                void duplicateLineAfter(i);
+                              } else if (e.key === 'ArrowUp' && i > 0) {
+                                e.preventDefault();
+                                const prev = activeSection.lines[i - 1];
+                                if (prev) {
+                                  focus(activeSection.id, prev.id);
+                                  lineRefs.current[prev.id]?.focus();
+                                }
+                              } else if (e.key === 'ArrowDown' && i < activeSection.lines.length - 1) {
+                                e.preventDefault();
+                                const next = activeSection.lines[i + 1];
+                                if (next) {
+                                  focus(activeSection.id, next.id);
+                                  lineRefs.current[next.id]?.focus();
+                                }
+                              } else if (
+                                e.key === 'Backspace' &&
+                                line.text === '' &&
+                                activeSection.lines.length > 1
+                              ) {
+                                e.preventDefault();
+                                void removeLineAt(i);
                               }
-                            } else if (e.key === 'ArrowDown' && i < activeSection.lines.length - 1) {
-                              e.preventDefault();
-                              const next = activeSection.lines[i + 1];
-                              if (next) {
-                                focus(activeSection.id, next.id);
-                                lineRefs.current[next.id]?.focus();
-                              }
-                            } else if (e.key === 'Backspace' && line.text === '' && activeSection.lines.length > 1) {
-                              e.preventDefault();
-                              void removeLineAt(i);
-                            }
-                          }}
-                          onSelect={(e) => {
-                            const t = e.currentTarget;
-                            const value = t.value.slice(t.selectionStart ?? 0, t.selectionEnd ?? 0);
-                            useProjectStore.getState().setSelection(
-                              value
-                                ? {
-                                    sectionId: activeSection.id,
-                                    lineId: line.id,
-                                    selectedText: value,
-                                    charStart: t.selectionStart ?? 0,
-                                    charEnd: t.selectionEnd ?? 0,
-                                  }
-                                : null,
-                            );
-                          }}
-                        />
+                            }}
+                            onSelect={(e) => {
+                              const t = e.currentTarget;
+                              const value = t.value.slice(
+                                t.selectionStart ?? 0,
+                                t.selectionEnd ?? 0,
+                              );
+                              useProjectStore.getState().setSelection(
+                                value
+                                  ? {
+                                      sectionId: activeSection.id,
+                                      lineId: line.id,
+                                      selectedText: value,
+                                      charStart: t.selectionStart ?? 0,
+                                      charEnd: t.selectionEnd ?? 0,
+                                    }
+                                  : null,
+                              );
+                            }}
+                          />
                         </div>
                       </div>
-                      <span className="shrink-0 font-mono text-[10px] tabular-nums text-ink-3 sm:text-[11px]">
+
+                      {/* Right Margin Syllable Counter */}
+                      <span className="w-12 shrink-0 select-none pr-2 text-right font-mono text-[10px] tabular-nums text-ink-3 sm:w-14 sm:text-[11px]">
                         {syllableCount > 0 ? `${syllableCount} âm` : ''}
                       </span>
                     </div>
@@ -787,36 +881,42 @@ export function WorkspacePage() {
                 })}
               </div>
 
-              <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-line pt-4">
-                <Button size="sm" variant="secondary" onClick={() => void addLineAfter()}>
-                  <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-                  Thêm dòng
-                </Button>
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  onClick={() => {
-                    useProjectStore.getState().handoffToFlowLab(activeSection.id, activeLine?.id);
-                  }}
-                >
-                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                  Đẩy sang Flow Lab
-                </Button>
+              {/* Manuscript Footer Actions */}
+              <div className="mt-6 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-4">
+                <div className="flex flex-wrap items-center gap-2">
+                  <Button size="sm" variant="secondary" onClick={() => void addLineAfter()}>
+                    <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                    Thêm dòng
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    onClick={() => {
+                      useProjectStore.getState().handoffToFlowLab(activeSection.id, activeLine?.id);
+                    }}
+                  >
+                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                    Đẩy sang Flow Lab
+                  </Button>
+                </div>
+                <span className="hidden font-mono text-[11px] text-ink-3 sm:inline">
+                  Enter: thêm bar · Ctrl+D: nhân đôi · Backspace: xóa bar trống
+                </span>
               </div>
             </div>
           )}
         </section>
 
-        {/* Drawer phụ bên phải: chỉ hiện khi bấm Mạch truyện hoặc Phiên bản */}
+        {/* Drawer phụ bên phải: Mạch truyện (8-beat) hoặc Lịch sử phiên bản */}
         {drawer !== 'none' && (
-          <aside className="w-80 shrink-0 overflow-y-auto border-l border-line bg-panel p-4">
+          <aside className="absolute inset-y-0 right-0 z-20 w-[min(340px,92vw)] shrink-0 overflow-y-auto border-l border-line bg-panel p-4 shadow-studio lg:static lg:z-auto lg:w-80 lg:shadow-none">
             {drawer === 'story' && (
               <div>
-                <div className="mb-3 flex items-center justify-between">
+                <div className="mb-2 flex items-center justify-between border-b border-line pb-2.5">
                   <h2 className="text-sm font-semibold text-ink">Mạch truyện (8 phần)</h2>
                   <button
                     type="button"
-                    className="text-xs text-ink-3 hover:text-ink"
+                    className="text-xs text-ink-3 transition-colors hover:text-ink"
                     onClick={() => setDrawer('none')}
                   >
                     Đóng
@@ -825,18 +925,19 @@ export function WorkspacePage() {
                 <p className="mb-3 text-xs text-ink-3">
                   Khung tham khảo — tùy chỉnh, bật/tắt hoặc liên kết với section.
                 </p>
-                <ol className="space-y-2">
+                <ol className="divide-y divide-line border-y border-line">
                   {project.storyBeats
                     .slice()
                     .sort((a, b) => a.order - b.order)
-                    .map((beat) => (
-                      <li
-                        key={beat.id}
-                        className="rounded-xl border border-line bg-well p-3"
-                      >
+                    .map((beat, idx) => (
+                      <li key={beat.id} className="py-3">
                         <label className="flex items-center gap-2 text-xs font-medium text-ink">
+                          <span className="w-5 font-mono text-[10px] tabular-nums text-ink-3">
+                            {String(idx + 1).padStart(2, '0')}
+                          </span>
                           <input
                             type="checkbox"
+                            className="accent-amber-500"
                             checked={beat.enabled}
                             onChange={(e) =>
                               void changeStoryBeat(beat.id, { enabled: e.target.checked })
@@ -844,7 +945,7 @@ export function WorkspacePage() {
                           />
                           <input
                             aria-label="Tên phần truyện"
-                            className="min-w-0 flex-1 bg-transparent outline-none"
+                            className="min-w-0 flex-1 bg-transparent font-semibold outline-none"
                             value={beat.label}
                             onChange={(e) =>
                               void changeStoryBeat(beat.id, { label: e.target.value })
@@ -853,7 +954,7 @@ export function WorkspacePage() {
                         </label>
                         <textarea
                           aria-label={`Ghi chú ${beat.label}`}
-                          className="mt-2 w-full resize-y bg-transparent text-xs text-ink-2 outline-none placeholder:text-ink-3"
+                          className="mt-1.5 w-full resize-y rounded-md border border-line/60 bg-well/60 px-2 py-1.5 text-xs text-ink-2 outline-none placeholder:text-ink-3 focus:border-beat/60"
                           rows={2}
                           placeholder="Ghi chú ý tưởng…"
                           value={beat.promptNote}
@@ -861,28 +962,31 @@ export function WorkspacePage() {
                             void changeStoryBeat(beat.id, { promptNote: e.target.value })
                           }
                         />
-                        <div className="mt-1.5 flex flex-wrap gap-1">
-                          {sections.map((s) => (
-                            <button
-                              key={s.id}
-                              type="button"
-                              aria-pressed={beat.linkedSectionIds.includes(s.id)}
-                              className={`rounded px-1.5 py-0.5 text-[10px] ${
-                                beat.linkedSectionIds.includes(s.id)
-                                  ? 'bg-ink text-canvas'
-                                  : 'bg-elevated text-ink-3'
-                              }`}
-                              onClick={() =>
-                                void changeStoryBeat(beat.id, {
-                                  linkedSectionIds: beat.linkedSectionIds.includes(s.id)
-                                    ? beat.linkedSectionIds.filter((id) => id !== s.id)
-                                    : [...beat.linkedSectionIds, s.id],
-                                })
-                              }
-                            >
-                              {s.title}
-                            </button>
-                          ))}
+                        <div className="mt-2 flex flex-wrap gap-1">
+                          {sections.map((s) => {
+                            const linked = beat.linkedSectionIds.includes(s.id);
+                            return (
+                              <button
+                                key={s.id}
+                                type="button"
+                                aria-pressed={linked}
+                                className={`rounded border px-1.5 py-0.5 text-[10px] font-medium transition-colors ${
+                                  linked
+                                    ? 'border-amber-500/40 bg-amber-500/15 text-amber-800 dark:text-amber-200'
+                                    : 'border-line bg-elevated text-ink-3 hover:text-ink-2'
+                                }`}
+                                onClick={() =>
+                                  void changeStoryBeat(beat.id, {
+                                    linkedSectionIds: linked
+                                      ? beat.linkedSectionIds.filter((id) => id !== s.id)
+                                      : [...beat.linkedSectionIds, s.id],
+                                  })
+                                }
+                              >
+                                {s.title}
+                              </button>
+                            );
+                          })}
                         </div>
                       </li>
                     ))}
@@ -892,11 +996,11 @@ export function WorkspacePage() {
 
             {drawer === 'versions' && (
               <div>
-                <div className="mb-3 flex items-center justify-between">
+                <div className="mb-2 flex items-center justify-between border-b border-line pb-2.5">
                   <h2 className="text-sm font-semibold text-ink">Lịch sử phiên bản</h2>
                   <button
                     type="button"
-                    className="text-xs text-ink-3 hover:text-ink"
+                    className="text-xs text-ink-3 transition-colors hover:text-ink"
                     onClick={() => setDrawer('none')}
                   >
                     Đóng
@@ -905,26 +1009,37 @@ export function WorkspacePage() {
                 <p className="mb-3 text-xs text-ink-3">
                   Chọn 2 mốc để đối chiếu khác biệt. Khôi phục sẽ tự tạo bản sao an toàn trước.
                 </p>
-                <div className="space-y-1.5">
-                  {versions.slice(0, 15).map((v) => (
-                    <div
-                      key={v.id}
-                      className="flex items-center gap-2 rounded-xl border border-line bg-well p-2 text-xs"
-                    >
-                      <button
-                        type="button"
-                        className="min-w-0 flex-1 truncate text-left text-ink-2 hover:text-ink"
-                        onClick={() => selectVersion(v.id)}
-                      >
-                        {v.label}
-                      </button>
-                      <Badge tone={v.kind === 'manual' ? 'beat' : 'neutral'}>{v.kind}</Badge>
-                      <Button size="sm" onClick={() => void restoreVersion(v.id)}>
-                        Khôi phục
-                      </Button>
-                    </div>
-                  ))}
-                </div>
+                {versions.length === 0 ? (
+                  <p className="rounded-lg border border-line bg-well/60 px-3 py-4 text-center text-xs text-ink-3">
+                    Chưa có bản lưu nào. Bấm Ctrl+S hoặc nút Lưu bản trên thanh công cụ.
+                  </p>
+                ) : (
+                  <div className="divide-y divide-line border-y border-line">
+                    {versions.slice(0, 15).map((v) => {
+                      const isSelected = diffIds?.includes(v.id) ?? false;
+                      return (
+                        <div
+                          key={v.id}
+                          className={`flex items-center gap-2 py-2 text-xs transition-colors ${
+                            isSelected ? 'bg-beat/10 px-1.5' : ''
+                          }`}
+                        >
+                          <button
+                            type="button"
+                            className="min-w-0 flex-1 truncate text-left font-medium text-ink-2 hover:text-ink"
+                            onClick={() => selectVersion(v.id)}
+                          >
+                            {v.label}
+                          </button>
+                          <Badge tone={v.kind === 'manual' ? 'beat' : 'neutral'}>{v.kind}</Badge>
+                          <Button size="sm" onClick={() => void restoreVersion(v.id)}>
+                            Khôi phục
+                          </Button>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
                 {diffIds && (
                   <div
                     className="mt-4 space-y-1 border-t border-line pt-3"
@@ -967,7 +1082,7 @@ export function WorkspacePage() {
       </div>
 
       {lastDraft && (
-        <div className="studio-glass fixed bottom-4 right-4 max-w-sm rounded-xl border border-line p-3 shadow-studio">
+        <div className="studio-glass fixed bottom-4 right-4 max-w-sm rounded-lg border border-line p-3 shadow-studio">
           <button
             type="button"
             className="float-right text-xs text-ink-3 hover:text-ink"
@@ -1027,9 +1142,9 @@ export function ContextualSuggestionsPanel({ onDraft }: { onDraft?: (value: stri
   };
   return (
     <section className="space-y-3 p-3">
-      <div className="flex items-center justify-between">
-        <h3 className="flex items-center gap-1.5 text-sm font-semibold text-ink">
-          <Sparkles className="h-3.5 w-3.5 text-ink-2" aria-hidden="true" />
+      <div className="flex items-center justify-between border-b border-line pb-2">
+        <h3 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.06em] text-ink-2">
+          <Sparkles className="h-3.5 w-3.5 text-beat" aria-hidden="true" />
           Trợ lý ngữ cảnh
         </h3>
         {selected && (
@@ -1048,7 +1163,7 @@ export function ContextualSuggestionsPanel({ onDraft }: { onDraft?: (value: stri
         </p>
       ) : (
         <div className="space-y-2.5">
-          <div className="rounded-xl border border-line bg-well px-3 py-2 text-xs">
+          <div className="rounded-lg border border-line bg-well px-3 py-2 text-xs">
             <span className="text-ink-3">Đang chọn: </span>
             <strong className="text-ink">{selected}</strong>
             {linkedBeat && <span className="ml-2 text-ink-3">· {linkedBeat.label}</span>}
@@ -1115,7 +1230,7 @@ export function ContextualSuggestionsPanel({ onDraft }: { onDraft?: (value: stri
                       updatedAt: Date.now(),
                     })
                   }
-                  className="rounded-lg border border-line bg-panel px-2.5 py-1 text-xs text-ink-2 hover:bg-elevated hover:text-ink"
+                  className="rounded-md border border-line bg-panel px-2.5 py-1 text-xs text-ink-2 transition-colors hover:border-beat/45 hover:bg-elevated hover:text-ink"
                 >
                   {item}
                 </button>
@@ -1127,4 +1242,3 @@ export function ContextualSuggestionsPanel({ onDraft }: { onDraft?: (value: stri
     </section>
   );
 }
-

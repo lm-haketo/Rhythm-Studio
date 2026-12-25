@@ -180,7 +180,7 @@ export function BeatAudioPanel({ grid }: { grid: BeatGridConfig }) {
               value={drumVolume}
               onChange={(e) => setDrumVolume(Number(e.target.value))}
               aria-label="Âm lượng trống nền"
-              className="w-20 accent-[var(--color-beat)]"
+              className="w-20 accent-beat"
             />
           </label>
         </div>
@@ -201,13 +201,13 @@ export function BeatAudioPanel({ grid }: { grid: BeatGridConfig }) {
                 }}
                 className={`rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors ${
                   active
-                    ? 'bg-beat text-void shadow-sm'
+                    ? 'bg-beat text-[#0A0D12] shadow-sm'
                     : 'bg-elevated text-ink-2 hover:bg-panel hover:text-ink'
                 }`}
               >
                 {preset.label}
                 {preset.id !== 'metronome' && (
-                  <span className={`ml-1 font-mono text-[10px] ${active ? 'text-void/80' : 'text-ink-3'}`}>
+                  <span className={`ml-1 font-mono text-[10px] ${active ? 'text-[#0A0D12]/80' : 'text-ink-3'}`}>
                     {preset.bpm}
                   </span>
                 )}

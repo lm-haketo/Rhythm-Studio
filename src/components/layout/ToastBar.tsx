@@ -1,5 +1,5 @@
 import { X } from 'lucide-react';
-import { useUiStore } from '../../state';
+import { useUiStore } from '../../state/useUiStore';
 
 const LED = {
   info: 'bg-info text-info',
@@ -25,7 +25,7 @@ export function ToastBar() {
     <div
       role="status"
       aria-live="polite"
-      className={`studio-glass fixed bottom-16 right-4 z-50 flex max-w-sm items-center gap-3 rounded-xl px-3.5 py-2.5 text-xs text-ink md:bottom-4 ${BORDER[toast.kind]}`}
+      className={`studio-glass fixed bottom-16 right-4 z-50 flex max-w-sm items-center gap-3 rounded-lg px-3.5 py-2.5 text-xs text-ink md:bottom-4 ${BORDER[toast.kind]}`}
     >
       <span className={`studio-led ${LED[toast.kind]}`} aria-hidden="true" />
       <span className="leading-snug">{toast.text}</span>

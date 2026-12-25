@@ -35,6 +35,14 @@ import { Badge, Button, Modal } from '../../components/ui';
 
 type SettingsTab = 'general' | 'account' | 'data' | 'dictionary' | 'legal';
 
+const SETTINGS_TABS: Array<{ id: SettingsTab; label: string }> = [
+  { id: 'general', label: 'Chung & Giao diện' },
+  { id: 'account', label: 'Tài khoản & Đồng bộ' },
+  { id: 'data', label: 'Dữ liệu & Sao lưu' },
+  { id: 'dictionary', label: 'Từ điển mở' },
+  { id: 'legal', label: 'Pháp lý & Quyền riêng tư' },
+];
+
 export function SettingsPage() {
   const [tab, setTab] = useState<SettingsTab>('general');
   const [audioBytes, setAudioBytes] = useState(0);
@@ -42,6 +50,7 @@ export function SettingsPage() {
   const [wipeModalOpen, setWipeModalOpen] = useState(false);
   const [wipeConfirmText, setWipeConfirmText] = useState('');
   const restoreInputRef = useRef<HTMLInputElement>(null);
+  const tabRefs = useRef<Partial<Record<SettingsTab, HTMLButtonElement | null>>>({});
 
   const prefs = useUiStore((s) => s.prefs);
   const updatePrefs = useUiStore((s) => s.updatePrefs);
@@ -123,19 +132,43 @@ export function SettingsPage() {
       </div>
 
       {/* Tabs */}
-      <div className="studio-tab-rail flex flex-wrap" role="tablist">
-        {[
-          { id: 'general' as const, label: 'Chung & Giao diện' },
-          { id: 'account' as const, label: 'Tài khoản & Đồng bộ', icon: Cloud },
-          { id: 'data' as const, label: 'Dữ liệu & Sao lưu', icon: Database },
-          { id: 'dictionary' as const, label: 'Từ điển mở', icon: BookOpen },
-          { id: 'legal' as const, label: 'Pháp lý & Quyền riêng tư', icon: ShieldCheck },
-        ].map((t) => (
+      <div
+        className="studio-tab-rail flex flex-wrap"
+        role="tablist"
+        aria-label="Danh mục cài đặt"
+        onKeyDown={(e) => {
+          const idx = SETTINGS_TABS.findIndex((t) => t.id === tab);
+          if (idx === -1) return;
+          let nextIdx: number | null = null;
+          if (e.key === 'ArrowRight') {
+            nextIdx = (idx + 1) % SETTINGS_TABS.length;
+          } else if (e.key === 'ArrowLeft') {
+            nextIdx = (idx - 1 + SETTINGS_TABS.length) % SETTINGS_TABS.length;
+          } else if (e.key === 'Home') {
+            nextIdx = 0;
+          } else if (e.key === 'End') {
+            nextIdx = SETTINGS_TABS.length - 1;
+          }
+          if (nextIdx !== null) {
+            e.preventDefault();
+            const nextTab = SETTINGS_TABS[nextIdx].id;
+            setTab(nextTab);
+            tabRefs.current[nextTab]?.focus();
+          }
+        }}
+      >
+        {SETTINGS_TABS.map((t) => (
           <button
             key={t.id}
+            ref={(el) => {
+              tabRefs.current[t.id] = el;
+            }}
+            id={`settings-tab-${t.id}`}
             type="button"
             role="tab"
             aria-selected={tab === t.id}
+            aria-controls={`settings-panel-${t.id}`}
+            tabIndex={tab === t.id ? 0 : -1}
             onClick={() => setTab(t.id)}
             className={tab === t.id ? 'studio-tab-active' : 'studio-tab'}
           >
@@ -146,7 +179,12 @@ export function SettingsPage() {
 
       {/* Tab: General */}
       {tab === 'general' && (
-        <div className="studio-card space-y-5 rounded-2xl p-5">
+        <div
+          id="settings-panel-general"
+          role="tabpanel"
+          aria-labelledby="settings-tab-general"
+          className="studio-card space-y-5 rounded-2xl p-5"
+        >
           {/* Chọn chế độ Sáng / Tối */}
           <div className="flex flex-col justify-between gap-3 border-b border-line pb-4 sm:flex-row sm:items-center">
             <div>
@@ -288,7 +326,12 @@ export function SettingsPage() {
 
       {/* Tab: Account & Cloud Sync */}
       {tab === 'account' && (
-        <div className="studio-card space-y-4 rounded-2xl p-5">
+        <div
+          id="settings-panel-account"
+          role="tabpanel"
+          aria-labelledby="settings-tab-account"
+          className="studio-card space-y-4 rounded-2xl p-5"
+        >
           {user ? (
             <>
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-4">
@@ -372,7 +415,12 @@ export function SettingsPage() {
 
       {/* Tab: Data & Backup */}
       {tab === 'data' && (
-        <div className="space-y-4">
+        <div
+          id="settings-panel-data"
+          role="tabpanel"
+          aria-labelledby="settings-tab-data"
+          className="space-y-4"
+        >
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
             <div className="studio-card rounded-2xl p-4">
               <p className="studio-label">Số dự án</p>
@@ -459,7 +507,12 @@ export function SettingsPage() {
 
       {/* Tab: Dictionary */}
       {tab === 'dictionary' && (
-        <div className="studio-card space-y-4 rounded-2xl p-5">
+        <div
+          id="settings-panel-dictionary"
+          role="tabpanel"
+          aria-labelledby="settings-tab-dictionary"
+          className="studio-card space-y-4 rounded-2xl p-5"
+        >
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-sm font-semibold text-ink">Nguồn dữ liệu & Độ bao phủ từ điển</h2>
             <Badge tone="info">CC BY-SA 4.0 + CC0</Badge>
@@ -495,7 +548,12 @@ export function SettingsPage() {
 
       {/* Tab: Legal & Privacy (vn-law-check) */}
       {tab === 'legal' && (
-        <div className="studio-card space-y-5 rounded-2xl p-5">
+        <div
+          id="settings-panel-legal"
+          role="tabpanel"
+          aria-labelledby="settings-tab-legal"
+          className="studio-card space-y-5 rounded-2xl p-5"
+        >
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-3.5">
             <div>
               <h2 className="text-sm font-semibold text-ink">

@@ -12,7 +12,7 @@ export function EmptyState({
   action?: ReactNode;
 }) {
   return (
-    <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-line bg-panel px-6 py-8 text-center">
+    <div className="flex flex-col items-center justify-center rounded-xl border border-line bg-panel/60 px-6 py-8 text-center">
       {icon && (
         <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-xl border border-line bg-elevated text-ink">
           {icon}

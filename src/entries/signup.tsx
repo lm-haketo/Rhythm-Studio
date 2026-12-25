@@ -76,10 +76,10 @@ const SignUpPage: React.FC = () => {
     <AuthSplitShell footerNote="Rhythm Studio · Tuân thủ Luật Bảo vệ dữ liệu cá nhân 91/2025/QH15">
       <div
         data-testid="signup-card"
-        className="w-full min-w-0 overflow-hidden p-6 sm:p-7 rounded-[30px]"
+        className="w-full min-w-0 overflow-hidden rounded-[14px] p-6 sm:p-7"
         style={{
           background: 'var(--ux-surface)',
-          boxShadow: '0 0 0 1px var(--ux-line), 0 30px 60px -36px var(--ux-shadow-strong)',
+          boxShadow: '0 0 0 1px var(--ux-line), 0 24px 48px -32px var(--ux-shadow-strong)',
         }}
       >
         <div className="mb-5">
@@ -100,7 +100,7 @@ const SignUpPage: React.FC = () => {
         {status === 'authenticated' && user ? (
           <div className="space-y-4">
             <div
-              className="p-4 rounded-2xl text-sm"
+              className="rounded-lg p-4 text-sm"
               style={{
                 background: 'var(--ux-surface-2)',
                 border: '1px solid var(--ux-line)',
@@ -201,7 +201,7 @@ const SignUpPage: React.FC = () => {
             {displayError && (
               <div
                 role="alert"
-                className="text-xs px-3 py-2 rounded-xl"
+                className="rounded-lg px-3 py-2 text-xs"
                 style={{
                   background: 'color-mix(in srgb, var(--ux-danger) 12%, transparent)',
                   border: '1px solid color-mix(in srgb, var(--ux-danger) 35%, transparent)',

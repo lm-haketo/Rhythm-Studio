@@ -354,8 +354,8 @@ export function StemMixerPanel({ project }: { project: ProjectRecord }) {
                 return (
                   <div
                     key={stem.id}
-                    className={`rounded-xl border border-line bg-panel px-3 py-2.5 space-y-2 transition-opacity ${
-                      isAudible ? 'opacity-100' : 'opacity-60'
+                    className={`rounded-lg border bg-panel px-3 py-2.5 space-y-2 transition-all duration-150 motion-reduce:transition-none ${
+                      isAudible ? 'border-line opacity-100' : 'border-line/60 opacity-60'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2 min-w-0">
@@ -384,10 +384,10 @@ export function StemMixerPanel({ project }: { project: ProjectRecord }) {
                           onClick={() =>
                             updateStemMix(stem.id, { muted: !stem.muted })
                           }
-                          className={`h-7 w-7 rounded-md font-mono text-xs font-bold transition-colors ${
+                          className={`h-7 w-7 rounded-md font-mono text-xs font-bold transition-all duration-150 active:scale-95 motion-reduce:transition-none ${
                             stem.muted
-                              ? 'bg-danger text-void shadow-sm'
-                              : 'bg-elevated text-ink-2 hover:text-ink'
+                              ? 'bg-danger text-white shadow-sm ring-1 ring-danger/60'
+                              : 'border border-line bg-elevated text-ink-2 hover:border-ink-3 hover:text-ink'
                           }`}
                         >
                           M
@@ -399,10 +399,10 @@ export function StemMixerPanel({ project }: { project: ProjectRecord }) {
                           onClick={() =>
                             updateStemMix(stem.id, { solo: !stem.solo })
                           }
-                          className={`h-7 w-7 rounded-md font-mono text-xs font-bold transition-colors ${
+                          className={`h-7 w-7 rounded-md font-mono text-xs font-bold transition-all duration-150 active:scale-95 motion-reduce:transition-none ${
                             stem.solo
-                              ? 'bg-beat text-void shadow-sm'
-                              : 'bg-elevated text-ink-2 hover:text-ink'
+                              ? 'bg-beat text-[#0A0D12] shadow-sm ring-1 ring-beat/60'
+                              : 'border border-line bg-elevated text-ink-2 hover:border-ink-3 hover:text-ink'
                           }`}
                         >
                           S
@@ -439,7 +439,7 @@ export function StemMixerPanel({ project }: { project: ProjectRecord }) {
                             volume: Number(e.target.value),
                           })
                         }
-                        className="w-full accent-[var(--color-beat)]"
+                        className="w-full accent-beat"
                       />
                       <span className="font-mono text-[11px] text-ink-2 tabular-nums w-9 text-right shrink-0">
                         {Math.round(stem.volume * 100)}%

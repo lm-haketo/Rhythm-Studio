@@ -65,7 +65,10 @@ All Wave 2 modules (`rhyme-finder`, `rhyme-bank`, `flow-lab`, `workspace`, `adli
 | `.studio-well` | Recessed dark hardware console container (`#06080C`, inset shadow, crisp hairline border) |
 | `.studio-card` | Elevated studio card with subtle vertical gradient + top specular rim (`inset 0 1px 0 rgba(255,255,255,0.06)`) |
 | `.studio-card-interactive` | `.studio-card` with smooth `150ms` hover border/elevation glow & subtle active press feedback |
-| `.studio-glass` | Frosted translucent dark surface (`backdrop-blur-md`) for modals, popovers, sticky headers, Contextual Assistant |
+| `.studio-glass` | Translucent dark surface (`backdrop-blur-[8px]`) for popovers and sticky headers |
+| `.studio-ledger` | Hairline top/bottom bordered list with `divide-y divide-line` |
+| `.studio-ledger-row` | Interactive ledger row (`hover:bg-hover/60`) |
+| `.studio-section-head` | Uppercase section header with bottom hairline divider |
 | `.studio-readout` | Hardware LCD readout pill (`JetBrains Mono`, `tabular-nums`, recessed well, amber/info glow) |
 | `.studio-label` | Uppercase console micro-label (`11px`, `tracking-[0.08em]`, `font-semibold`, `text-ink-3`) |
 | `.studio-tab-rail` | Segmented switch container (recessed well with `p-1` gap) |

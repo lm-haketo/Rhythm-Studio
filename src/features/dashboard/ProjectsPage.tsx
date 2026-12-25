@@ -3,9 +3,24 @@ import { Copy, Download, FileText, FolderOpen, Plus, Search, Trash2 } from 'luci
 import { DIALECT_LABEL } from '../../shared/defaults';
 import { matchesAnyViField } from '../../shared/utils/viSearch';
 import { exportLyricsTxt, exportProjectJson } from '../../storage/backup';
-import { useProjectStore, useUiStore } from '../../state';
-import { Badge, Button, DeleteConfirmDialog, EmptyState } from '../../components/ui';
+import { useProjectStore } from '../../state/useProjectStore';
+import { useUiStore } from '../../state/useUiStore';
+import { Button, DeleteConfirmDialog, EmptyState } from '../../components/ui';
 import { NewProjectModal } from './NewProjectModal';
+
+function formatUpdatedTimestamp(ts: number): string {
+  const d = new Date(ts);
+  const datePart = d.toLocaleDateString('vi-VN', {
+    day: '2-digit',
+    month: '2-digit',
+    year: '2-digit',
+  });
+  const timePart = d.toLocaleTimeString('vi-VN', {
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+  return `${datePart} · ${timePart}`;
+}
 
 export function ProjectsPage() {
   const projects = useProjectStore((s) => s.projects);
@@ -42,15 +57,17 @@ export function ProjectsPage() {
 
   return (
     <div className="mx-auto max-w-5xl space-y-5 p-4 sm:p-6">
-      <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-        <div>
-          <p className="studio-label">Thư viện cục bộ</p>
-          <h1 className="mt-0.5 text-xl font-bold tracking-tight text-ink">Dự án của tôi</h1>
+      <div className="flex flex-col justify-between gap-3 border-b border-line pb-4 sm:flex-row sm:items-end">
+        <div className="min-w-0">
+          <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-ink-3">
+            Sổ cái bản thảo · {projects.length} bài lưu cục bộ
+          </p>
+          <h1 className="mt-1 text-2xl font-bold tracking-tight text-ink">Dự án của tôi</h1>
           <p className="mt-0.5 text-xs text-ink-2">
-            Quản lý, nhân bản, xuất lời TXT hoặc sao lưu JSON từng bài.
+            Quản lý danh mục bài viết, nhân bản phiên bản nháp, xuất lời TXT hoặc sao lưu JSON.
           </p>
         </div>
-        <Button variant="primary" onClick={() => setNewOpen(true)}>
+        <Button variant="primary" onClick={() => setNewOpen(true)} className="shrink-0">
           <Plus className="h-4 w-4" aria-hidden="true" />
           Tạo dự án mới
         </Button>
@@ -65,7 +82,8 @@ export function ProjectsPage() {
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Tìm theo tên bài, chủ đề hoặc tông cảm xúc..."
+          placeholder="Lọc theo tên bài, chủ đề hoặc tông cảm xúc..."
+          aria-label="Tìm kiếm dự án"
           className="studio-input py-2.5 pl-10"
         />
       </div>
@@ -89,41 +107,86 @@ export function ProjectsPage() {
           }
         />
       ) : (
-        <div className="space-y-2.5">
-          {filtered.map((p) => {
+        <div className="overflow-hidden rounded-xl border border-line bg-panel divide-y divide-line">
+          {/* Desktop / Tablet Master Track Sheet Column Header */}
+          <div
+            aria-hidden="true"
+            className="hidden bg-well/65 px-4 py-2.5 font-mono text-[10px] font-semibold uppercase tracking-[0.1em] text-ink-3 sm:grid sm:grid-cols-[2.25rem_minmax(0,1.45fr)_minmax(0,1.25fr)_7.75rem_auto] sm:items-center sm:gap-3"
+          >
+            <span>#</span>
+            <span>Tên bài & Chủ đề</span>
+            <span>Thông số (BPM · Nhịp · Vùng · Dòng)</span>
+            <span>Cập nhật</span>
+            <span className="text-right">Thao tác</span>
+          </div>
+
+          {filtered.map((p, idx) => {
             const isActive = p.id === activeProjectId;
             const lineCount = p.sections.reduce((acc, s) => acc + s.lines.length, 0);
+            const trackNum = String(idx + 1).padStart(2, '0');
+            const dialectShort = DIALECT_LABEL[p.dialect].replace('Miền ', '');
+
             return (
               <div
                 key={p.id}
-                className={`studio-card flex flex-col justify-between gap-3 rounded-2xl p-4 transition-colors sm:flex-row sm:items-center ${
-                  isActive ? 'border-beat/45 shadow-[0_0_0_1px_rgba(245,158,11,0.18)]' : ''
+                className={`flex flex-col gap-2.5 px-4 py-3.5 transition-colors duration-150 hover:bg-hover/50 sm:grid sm:grid-cols-[2.25rem_minmax(0,1.45fr)_minmax(0,1.25fr)_7.75rem_auto] sm:items-center sm:gap-3 ${
+                  isActive ? 'bg-beat/[0.04]' : ''
                 }`}
               >
-                <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-center gap-2">
+                {/* Desktop Index # */}
+                <span className="hidden font-mono text-xs tabular-nums text-ink-3 sm:inline">
+                  {trackNum}
+                </span>
+
+                {/* Title + Active LED + Theme */}
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <span className="font-mono text-xs tabular-nums text-ink-3 sm:hidden">
+                      {trackNum}
+                    </span>
+                    {isActive && (
+                      <span
+                        className="studio-led bg-beat text-beat"
+                        title="Dự án đang mở"
+                        aria-label="Đang mở"
+                      />
+                    )}
                     <button
                       type="button"
                       onClick={() => void handleOpen(p.id)}
-                      className="truncate text-left text-sm font-semibold text-ink transition-colors hover:text-beat"
+                      className="min-w-0 truncate text-left text-sm font-semibold text-ink transition-colors hover:text-beat"
                     >
                       {p.title}
                     </button>
-                    {isActive && <Badge tone="beat">Đang mở</Badge>}
-                    <Badge>{DIALECT_LABEL[p.dialect]}</Badge>
-                    <span className="studio-readout rounded-md px-1.5 py-0.5 text-[11px] text-ink-2">
-                      {p.beatGrid.bpm} BPM · {p.beatGrid.timeSignature.numerator}/
-                      {p.beatGrid.timeSignature.denominator}
-                    </span>
+                    {isActive && (
+                      <span className="shrink-0 rounded border border-beat/35 bg-beat/10 px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-beat">
+                        Đang mở
+                      </span>
+                    )}
                   </div>
-                  {p.theme && <p className="mt-1.5 truncate text-xs text-ink-2">{p.theme}</p>}
-                  <p className="mt-1.5 font-mono text-[11px] text-ink-3">
-                    {p.sections.length} phần · {lineCount} dòng · {p.adlibs.length} adlib · Cập nhật{' '}
-                    {new Date(p.updatedAt).toLocaleString('vi-VN')}
+                  <p className="mt-0.5 truncate text-xs text-ink-2">
+                    {p.theme || `Tông ${p.mood} · ${p.sections.length} phần · ${p.adlibs.length} adlib`}
                   </p>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-1.5">
+                {/* Mono Telemetry: BPM · TimeSig · Dialect · Lines */}
+                <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-xs tabular-nums text-ink-2 sm:block sm:truncate">
+                  <span>
+                    {p.beatGrid.bpm} BPM · {p.beatGrid.timeSignature.numerator}/
+                    {p.beatGrid.timeSignature.denominator} · {dialectShort} · {lineCount} dòng
+                  </span>
+                  <span className="text-[11px] text-ink-3 sm:hidden">
+                    {formatUpdatedTimestamp(p.updatedAt)}
+                  </span>
+                </div>
+
+                {/* Desktop Updated Timestamp */}
+                <div className="hidden font-mono text-[11px] tabular-nums text-ink-3 sm:block">
+                  {formatUpdatedTimestamp(p.updatedAt)}
+                </div>
+
+                {/* Inline Actions */}
+                <div className="flex flex-wrap items-center gap-1.5 sm:justify-end">
                   <Button variant="primary" size="sm" onClick={() => void handleOpen(p.id)}>
                     Mở bài
                   </Button>

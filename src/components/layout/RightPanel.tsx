@@ -1,6 +1,7 @@
+import type { KeyboardEvent } from 'react';
 import { Bookmark, BookOpen, Compass, Sparkles, X } from 'lucide-react';
 import type { RightPanelTab } from '../../shared/types/project';
-import { useUiStore } from '../../state';
+import { useUiStore } from '../../state/useUiStore';
 import { Button } from '../ui';
 import { FeatureSlot } from './FeatureSlot';
 
@@ -15,10 +16,32 @@ function RightPanelInner({ onClose }: { onClose?: () => void }) {
   const activeTab = useUiStore((s) => s.prefs.activeRightTab);
   const setActiveRightTab = useUiStore((s) => s.setActiveRightTab);
 
+  const handleTabKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+    const idx = TABS.findIndex((t) => t.id === activeTab);
+    if (idx === -1) return;
+    let nextIdx = -1;
+    if (e.key === 'ArrowRight') nextIdx = (idx + 1) % TABS.length;
+    else if (e.key === 'ArrowLeft') nextIdx = (idx - 1 + TABS.length) % TABS.length;
+    else if (e.key === 'Home') nextIdx = 0;
+    else if (e.key === 'End') nextIdx = TABS.length - 1;
+    if (nextIdx !== -1) {
+      e.preventDefault();
+      const nextTab = TABS[nextIdx];
+      setActiveRightTab(nextTab.id);
+      const el = e.currentTarget.querySelector<HTMLButtonElement>(`[data-tab-id="${nextTab.id}"]`);
+      el?.focus();
+    }
+  };
+
   return (
-    <div className="flex h-full flex-col bg-panel/95">
-      <div className="flex items-center justify-between gap-2 border-b border-line px-2.5 py-2">
-        <div className="studio-tab-rail flex-1 overflow-x-auto" role="tablist">
+    <div className="flex h-full flex-col bg-panel">
+      <div className="flex items-stretch justify-between border-b border-line bg-well/60 px-1.5">
+        <div
+          className="grid min-w-0 flex-1 grid-cols-4"
+          role="tablist"
+          aria-label="Công cụ kiểm tra ngữ cảnh"
+          onKeyDown={handleTabKeyDown}
+        >
           {TABS.map((t) => {
             const Icon = t.icon;
             const active = activeTab === t.id;
@@ -27,29 +50,49 @@ function RightPanelInner({ onClose }: { onClose?: () => void }) {
                 key={t.id}
                 type="button"
                 role="tab"
+                id={`right-tab-${t.id}`}
+                data-tab-id={t.id}
                 aria-selected={active}
+                aria-controls={`right-panel-${t.id}`}
+                tabIndex={active ? 0 : -1}
                 onClick={() => setActiveRightTab(t.id)}
                 title={t.label}
-                className={`flex flex-1 shrink-0 items-center justify-center gap-1 rounded-md px-2 py-1.5 text-[11px] font-semibold transition-all duration-150 ${
+                className={`relative flex min-w-0 items-center justify-center gap-1 px-1 py-2.5 text-[11px] transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-beat ${
                   active
-                    ? 'border border-line bg-panel text-beat shadow-sm'
-                    : 'text-ink-2 hover:text-ink'
+                    ? 'font-semibold text-ink'
+                    : 'font-medium text-ink-3 hover:bg-hover/50 hover:text-ink-2'
                 }`}
               >
-                <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                <span>{t.short}</span>
+                <Icon
+                  className={`h-3.5 w-3.5 shrink-0 ${active ? 'text-beat' : 'text-ink-3'}`}
+                  aria-hidden="true"
+                />
+                <span className="truncate">{t.short}</span>
+                {active && (
+                  <span
+                    className="absolute inset-x-1.5 bottom-0 h-[2px] rounded-t bg-beat"
+                    aria-hidden="true"
+                  />
+                )}
               </button>
             );
           })}
         </div>
         {onClose && (
-          <Button variant="ghost" size="icon" aria-label="Đóng bảng gợi ý" onClick={onClose}>
-            <X className="h-4 w-4" aria-hidden="true" />
-          </Button>
+          <div className="flex items-center pl-1">
+            <Button variant="ghost" size="icon" aria-label="Đóng bảng gợi ý" onClick={onClose}>
+              <X className="h-4 w-4" aria-hidden="true" />
+            </Button>
+          </div>
         )}
       </div>
 
-      <div className="flex-1 overflow-y-auto">
+      <div
+        role="tabpanel"
+        id={`right-panel-${activeTab}`}
+        aria-labelledby={`right-tab-${activeTab}`}
+        className="flex-1 overflow-y-auto"
+      >
         {activeTab === 'rhyme-suggestions' && (
           <FeatureSlot
             feature="rhyme-finder"
@@ -108,7 +151,7 @@ export function RightPanel() {
             if (e.target === e.currentTarget) setMobileOpen(false);
           }}
         >
-          <div className="studio-glass h-[80vh] w-full overflow-hidden rounded-t-2xl sm:h-full sm:w-[376px] sm:rounded-none sm:border-l sm:border-t-0">
+          <div className="h-[80vh] w-full overflow-hidden rounded-t-xl border-t border-line bg-panel shadow-studio sm:h-full sm:w-[376px] sm:rounded-none sm:border-l sm:border-t-0">
             <RightPanelInner onClose={() => setMobileOpen(false)} />
           </div>
         </div>

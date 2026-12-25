@@ -42,7 +42,7 @@ export function Modal({
       }}
     >
       <div
-        className={`studio-glass flex max-h-[88vh] w-full flex-col overflow-hidden rounded-2xl ${maxWidthClass}`}
+        className={`flex max-h-[88vh] w-full flex-col overflow-hidden rounded-xl border border-line bg-panel shadow-studio ${maxWidthClass}`}
       >
         <div className="flex items-start justify-between gap-3 border-b border-line px-5 py-4">
           <div>

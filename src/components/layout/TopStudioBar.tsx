@@ -18,7 +18,10 @@ import {
 import { DIALECT_LABEL } from '../../shared/defaults';
 import { clampBpm, formatPosition } from '../../shared/timing';
 import type { Dialect } from '../../shared/types/phonology';
-import { useAuthStore, useFlowStore, useProjectStore, useUiStore } from '../../state';
+import { useAuthStore } from '../../state/useAuthStore';
+import { useFlowStore } from '../../state/useFlowStore';
+import { useProjectStore } from '../../state/useProjectStore';
+import { useUiStore } from '../../state/useUiStore';
 import { Button, Modal } from '../ui';
 import { ThemeRevealToggle } from './ThemeRevealToggle';
 
@@ -96,7 +99,7 @@ export function TopStudioBar() {
   };
 
   return (
-    <header className="relative z-20 flex h-[52px] shrink-0 items-center justify-between gap-2 border-b border-line bg-panel/95 px-3 backdrop-blur-md">
+    <header className="relative z-20 flex h-[52px] shrink-0 items-center justify-between gap-2 border-b border-line bg-panel px-3">
       {/* Trái: Menu mobile + Brand + Tên bài */}
       <div className="flex min-w-0 items-center gap-2.5">
         <Button
@@ -121,12 +124,14 @@ export function TopStudioBar() {
         {activeProject && (
           <div className="hidden min-w-0 items-center gap-2 sm:flex">
             <span className="h-4 w-px bg-line" aria-hidden="true" />
-            <span
-              className="max-w-[130px] truncate rounded-md border border-line bg-elevated px-2 py-0.5 text-xs font-medium text-ink-2 md:max-w-[190px]"
-              title={activeProject.title}
+            <button
+              type="button"
+              onClick={() => setView('workspace')}
+              className="max-w-[130px] truncate rounded-md border border-line bg-elevated px-2 py-0.5 text-xs font-medium text-ink-2 transition-colors duration-150 hover:border-beat/45 hover:bg-hover hover:text-ink active:translate-y-[0.5px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-beat md:max-w-[190px]"
+              title={`Mở phòng viết lời: ${activeProject.title}`}
             >
               {activeProject.title}
-            </span>
+            </button>
           </div>
         )}
       </div>
@@ -245,8 +250,14 @@ export function TopStudioBar() {
 
         {activeProject && (
           <span
-            className="hidden items-center gap-1.5 rounded-md border border-line bg-elevated px-2 py-1 text-[11px] text-ink-3 2xl:inline-flex"
-            title="Lưu cục bộ trên thiết bị"
+            className="hidden h-7 items-center gap-1.5 rounded-md border border-line bg-elevated px-2 text-[11px] font-medium text-ink-3 md:inline-flex"
+            title={
+              saveStatus === 'error'
+                ? 'Lỗi lưu cục bộ trên thiết bị'
+                : saveStatus === 'saving'
+                  ? 'Đang lưu cục bộ trên thiết bị...'
+                  : 'Đã lưu cục bộ trên thiết bị'
+            }
           >
             <span
               className={`studio-led ${
@@ -258,7 +269,13 @@ export function TopStudioBar() {
               }`}
               aria-hidden="true"
             />
-            {saveStatus === 'saving' ? 'Đang lưu...' : 'Đã lưu'}
+            <span className="hidden 2xl:inline">
+              {saveStatus === 'error'
+                ? 'Lỗi lưu'
+                : saveStatus === 'saving'
+                  ? 'Đang lưu...'
+                  : 'Đã lưu'}
+            </span>
           </span>
         )}
 

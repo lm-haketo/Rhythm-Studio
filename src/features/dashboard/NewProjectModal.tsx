@@ -2,7 +2,8 @@ import { useState, type FormEvent } from 'react';
 import { DIALECT_LABEL, MOODS, STARTER_TEMPLATES } from '../../shared/defaults';
 import { clampBpm } from '../../shared/timing';
 import type { Dialect } from '../../shared/types/phonology';
-import { useProjectStore, useUiStore } from '../../state';
+import { useProjectStore } from '../../state/useProjectStore';
+import { useUiStore } from '../../state/useUiStore';
 import { Button, Modal } from '../../components/ui';
 
 const TIME_SIGS: Array<{ label: string; n: 2 | 3 | 4 | 6; d: 4 | 8 }> = [
@@ -189,7 +190,7 @@ export function NewProjectModal({ open, onClose }: { open: boolean; onClose: () 
           </div>
         </div>
 
-        <label className="studio-well flex cursor-pointer items-start gap-2.5 rounded-xl p-3.5 transition-colors hover:border-beat/35">
+        <label className="studio-well flex cursor-pointer items-start gap-2.5 rounded-lg p-3.5 transition-colors hover:border-beat/40">
           <input
             type="checkbox"
             checked={storyEnabled}

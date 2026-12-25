@@ -322,6 +322,7 @@ export function FlowTimelineGrid({
             {/* Draggable Syllable Tokens */}
             {tokens.map((token) => {
               const isSelected = token.id === selectedTokenId;
+              const isDragging = dragState?.tokenId === token.id;
               const isOverlap = overlappingIds.has(token.id);
               const accent = token.rhymeGroupId
                 ? rhymeColor(
@@ -347,22 +348,25 @@ export function FlowTimelineGrid({
                     e.stopPropagation();
                     setSelectedTokenId(token.id);
                   }}
-                  className={`absolute top-6 h-11 rounded-lg border px-2.5 flex flex-col justify-center cursor-grab active:cursor-grabbing transition-shadow duration-150 ${
-                    isSelected
-                      ? 'border-beat bg-beat/20 shadow-[0_0_0_1px_#F59E0B,0_4px_14px_-4px_rgba(245,158,11,0.45)]'
-                      : isOverlap
-                        ? 'border-danger bg-danger/15 shadow-[0_0_0_1px_#EF4444]'
-                        : 'border-line bg-elevated hover:border-beat/50 shadow-sm'
+                  title={token.syllable}
+                  className={`absolute top-6 h-11 rounded-lg border px-1.5 flex flex-col justify-center cursor-grab active:cursor-grabbing transition-[box-shadow,transform,border-color] duration-150 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-beat ${
+                    isDragging
+                      ? 'z-20 scale-[1.03] border-beat bg-elevated shadow-lg ring-2 ring-beat/50'
+                      : isSelected
+                        ? 'z-10 border-beat bg-elevated shadow-md ring-1 ring-beat/40'
+                        : isOverlap
+                          ? 'border-warn/80 bg-warn/15 hover:border-warn'
+                          : 'border-line bg-panel hover:border-ink-3 hover:bg-elevated/80'
                   }`}
                   style={{
                     left: token.startTick * pxPerTick,
-                    minWidth: Math.max(42, token.durationTicks * pxPerTick - 2),
+                    width: Math.max(36, token.durationTicks * pxPerTick - 3),
                     borderBottomWidth: accent ? 3 : undefined,
                     borderBottomColor: accent,
                   }}
                 >
                   <div className="flex items-center justify-between gap-1">
-                    <span className="text-xs font-medium text-ink truncate">
+                    <span className="text-[11px] font-medium text-ink truncate">
                       {token.syllable}
                     </span>
                     {token.stress > 0 && (

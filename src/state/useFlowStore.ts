@@ -104,6 +104,10 @@ export const useFlowStore = create<FlowState>((set, get) => {
         });
         unsubscribeEngine?.();
         unsubscribeEngine = flowEngineSingleton.subscribeTransport((snap) => {
+          const prev = get().transport;
+          if (!snap.isPlaying && !prev.isPlaying && snap.currentTick === prev.currentTick) {
+            return;
+          }
           set({ transport: snap });
         });
       }

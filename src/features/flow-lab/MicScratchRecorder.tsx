@@ -188,13 +188,13 @@ export function MicScratchRecorder() {
           <span
             className={`studio-led ${
               status === 'recording'
-                ? 'bg-danger text-danger animate-pulse'
+                ? 'bg-danger text-danger animate-pulse motion-reduce:animate-none'
                 : status === 'recorded'
                   ? 'bg-ok text-ok'
                   : 'bg-ink-3 text-ink-3'
             }`}
           />
-          <Mic className="h-4 w-4 text-accent shrink-0" aria-hidden="true" />
+          <Mic className="h-4 w-4 text-beat shrink-0" aria-hidden="true" />
           <h3 className="text-sm font-semibold text-ink">
             Thu âm nháp tại chỗ (Local Mic Scratch)
           </h3>
@@ -206,7 +206,7 @@ export function MicScratchRecorder() {
             type="checkbox"
             checked={autoPlayBeat}
             onChange={(e) => setAutoPlayBeat(e.target.checked)}
-            className="rounded border-border accent-[var(--color-beat)]"
+            className="rounded border-line accent-beat"
           />
           Tự phát beat khi thu
         </label>
@@ -221,7 +221,11 @@ export function MicScratchRecorder() {
         </div>
       )}
 
-      <div className="studio-well flex flex-wrap items-center justify-between gap-3 rounded-xl px-4 py-3">
+      <div
+        className={`studio-well flex flex-wrap items-center justify-between gap-3 rounded-xl border px-4 py-3 transition-colors duration-150 motion-reduce:transition-none ${
+          status === 'recording' ? 'border-danger/50 bg-danger/5' : 'border-line'
+        }`}
+      >
         <div className="flex items-center gap-3">
           {status !== 'recording' ? (
             <Button
@@ -244,8 +248,9 @@ export function MicScratchRecorder() {
           )}
 
           {status === 'recording' && (
-            <span className="text-xs font-mono text-danger">
-              ● Đang thu âm...
+            <span className="inline-flex items-center gap-1.5 text-xs font-mono tabular-nums text-danger">
+              <span className="h-2 w-2 rounded-full bg-danger animate-pulse motion-reduce:animate-none" aria-hidden="true" />
+              Đang thu âm · {formatElapsed(elapsedSec)}
             </span>
           )}
         </div>

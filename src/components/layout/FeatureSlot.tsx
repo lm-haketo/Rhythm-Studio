@@ -4,16 +4,29 @@ import { Loader2 } from 'lucide-react';
 type FeatureModule = Record<string, ComponentType | undefined>;
 type FeatureLoader = () => Promise<FeatureModule>;
 
-// Tự động phát hiện 5 feature Wave 2 mà không gây lỗi biên dịch khi chưa tạo xong.
-const featureLoaders = import.meta.glob<FeatureModule>('../../features/*/index.ts');
+const featureLoaders: Record<Wave2FeatureDir, FeatureLoader> = {
+  workspace: () => import('../../features/workspace/index') as unknown as Promise<FeatureModule>,
+  'chord-studio': () =>
+    import('../../features/chord-studio/index') as unknown as Promise<FeatureModule>,
+  'rhyme-finder': () =>
+    import('../../features/rhyme-finder/index') as unknown as Promise<FeatureModule>,
+  'rhyme-bank': () => import('../../features/rhyme-bank/index') as unknown as Promise<FeatureModule>,
+  'flow-lab': () => import('../../features/flow-lab/index') as unknown as Promise<FeatureModule>,
+  'adlib-studio': () =>
+    import('../../features/adlib-studio/index') as unknown as Promise<FeatureModule>,
+  auth: () => import('../../features/auth/index') as unknown as Promise<FeatureModule>,
+  settings: () => import('../../features/settings/index') as unknown as Promise<FeatureModule>,
+};
 
 export type Wave2FeatureDir =
   | 'rhyme-finder'
   | 'rhyme-bank'
   | 'flow-lab'
   | 'workspace'
+  | 'chord-studio'
   | 'adlib-studio'
-  | 'auth';
+  | 'auth'
+  | 'settings';
 
 class SlotErrorBoundary extends Component<
   { name: string; children: ReactNode },
@@ -48,7 +61,7 @@ function getLazyComponent(feature: Wave2FeatureDir, exportName: string, fallback
   const cached = lazyCache.get(cacheKey);
   if (cached) return cached;
 
-  const loader: FeatureLoader | undefined = featureLoaders[`../../features/${feature}/index.ts`];
+  const loader: FeatureLoader | undefined = featureLoaders[feature];
   const Comp = lazy<ComponentType>(async (): Promise<{ default: ComponentType }> => {
     if (!loader) {
       return {

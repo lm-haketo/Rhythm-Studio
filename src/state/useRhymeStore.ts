@@ -15,6 +15,7 @@ import { useUiStore } from './useUiStore';
 
 let engineSingleton: IRhymeEngine | null = null;
 let initPromise: Promise<LexiconCoverageStats | null> | null = null;
+let searchSeq = 0;
 
 function ensureEngine(): IRhymeEngine | null {
   if (!engineSingleton) {
@@ -112,23 +113,28 @@ export const useRhymeStore = create<RhymeState>((set, get) => ({
   },
 
   async searchRhymes(input, overrideFilter) {
+    const seq = ++searchSeq;
     const text = (input ?? get().query).trim();
     const filter = { ...get().filter, ...overrideFilter };
     set({ query: text, filter });
     if (!text) {
-      set({ results: [] });
+      set({ results: [], isSearching: false });
       return [];
     }
     await get().initEngine(filter.dialect);
+    if (seq !== searchSeq) return [];
     const eng = ensureEngine();
     if (!eng) return [];
     set({ isSearching: true });
     try {
       const results = await eng.findRhymes(text, filter);
+      if (seq !== searchSeq) return results;
       set({ results, isSearching: false });
       return results;
     } catch {
-      set({ isSearching: false });
+      if (seq === searchSeq) {
+        set({ isSearching: false });
+      }
       return [];
     }
   },

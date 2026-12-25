@@ -1,6 +1,6 @@
 import type { MouseEvent } from 'react';
 import { Moon, Sun } from 'lucide-react';
-import { useUiStore } from '../../state';
+import { useUiStore } from '../../state/useUiStore';
 
 /**
  * Lucian #219 — Circular-reveal theme toggle button.
@@ -26,7 +26,7 @@ export function ThemeRevealToggle({ className = '' }: { className?: string }) {
       aria-label={isDark ? 'Chuyển sang chế độ Sáng' : 'Chuyển sang chế độ Tối'}
       title={isDark ? 'Chuyển sang chế độ Sáng' : 'Chuyển sang chế độ Tối'}
       data-testid="theme-toggle"
-      className={`inline-flex h-8 w-8 items-center justify-center rounded-lg border border-line bg-elevated text-ink-2 transition-all duration-150 hover:border-beat/50 hover:bg-hover hover:text-beat ${className}`}
+      className={`inline-flex h-8 w-8 items-center justify-center rounded-lg border border-line bg-elevated text-ink-2 transition-colors duration-150 hover:border-beat/50 hover:bg-hover hover:text-beat active:translate-y-[0.5px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-beat focus-visible:ring-offset-1 focus-visible:ring-offset-canvas ${className}`}
     >
       {isDark ? (
         <Sun className="h-4 w-4 transition-transform duration-200" aria-hidden="true" />

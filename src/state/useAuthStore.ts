@@ -40,6 +40,10 @@ export interface AuthState {
   initAuth: () => () => void;
 }
 
+let syncInFlight: Promise<void> | null = null;
+let lastFullSyncUid: string | null = null;
+let lastFullSyncTime = 0;
+
 export const useAuthStore = create<AuthState>((set, get) => ({
   user: null,
   status: 'guest',
@@ -125,14 +129,26 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   async syncAllFromCloud() {
     const user = get().user;
     if (!user) return;
-    set({ syncStatus: 'syncing', error: null });
-    try {
-      await syncAllWithCloud(user.uid);
-      await useProjectStore.getState().hydrate();
-      set({ syncStatus: 'synced', lastSyncedAt: Date.now(), error: null });
-    } catch (err) {
-      set({ syncStatus: 'error', error: translateFirebaseError(err) });
+    const now = Date.now();
+    if (syncInFlight) return syncInFlight;
+    if (lastFullSyncUid === user.uid && now - lastFullSyncTime < 3000) {
+      return;
     }
+    syncInFlight = (async () => {
+      set({ syncStatus: 'syncing', error: null });
+      try {
+        await syncAllWithCloud(user.uid);
+        await useProjectStore.getState().hydrate();
+        lastFullSyncUid = user.uid;
+        lastFullSyncTime = Date.now();
+        set({ syncStatus: 'synced', lastSyncedAt: lastFullSyncTime, error: null });
+      } catch (err) {
+        set({ syncStatus: 'error', error: translateFirebaseError(err) });
+      } finally {
+        syncInFlight = null;
+      }
+    })();
+    return syncInFlight;
   },
 
   async pushProjectToCloud(project) {
