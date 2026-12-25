@@ -5,6 +5,7 @@ import {
   getBeatsPerBar,
   getTicksPerBar,
   getTicksPerBeat,
+  PPQ,
   snapTick,
   subdivisionTicks,
 } from '../../shared/timing';
@@ -18,7 +19,7 @@ import type {
 import { uid } from '../../shared/unicode';
 import { useFlowStore } from '../../state/useFlowStore';
 
-const PX_PER_BEAT = 112; // 4/4 -> 448px mỗi bar
+const PX_PER_QUARTER = 192; // 4/4 -> 768px mỗi bar (~64px/âm tiết với 12 âm/bar)
 
 export function FlowTimelineGrid({
   grid,
@@ -35,17 +36,35 @@ export function FlowTimelineGrid({
   const [selectedTokenId, setSelectedTokenId] = useState<string | null>(null);
   const [dragState, setDragState] = useState<{
     tokenId: string;
+    draftTick: number;
+  } | null>(null);
+  const dragMetaRef = useRef<{
+    tokenId: string;
     startX: number;
     originTick: number;
+    draftTick: number;
+    committed: boolean;
   } | null>(null);
+
+  const tokensRef = useRef(tokens);
+  const restsRef = useRef(rests);
+  const onUpdateRef = useRef(onUpdateVariation);
+
+  useEffect(() => {
+    tokensRef.current = tokens;
+    restsRef.current = rests;
+    onUpdateRef.current = onUpdateVariation;
+  }, [tokens, rests, onUpdateVariation]);
 
   const getEngine = useFlowStore((s) => s.getEngine);
   const seekToTick = useFlowStore((s) => s.seekToTick);
+  const isPlaying = useFlowStore((s) => s.transport.isPlaying);
+  const currentTick = useFlowStore((s) => s.transport.currentTick);
 
   const ticksPerBeat = getTicksPerBeat(grid.timeSignature);
   const ticksPerBar = getTicksPerBar(grid.timeSignature);
   const beatsPerBar = getBeatsPerBar(grid.timeSignature);
-  const pxPerTick = PX_PER_BEAT / ticksPerBeat;
+  const pxPerTick = PX_PER_QUARTER / PPQ;
   const stepTicks = subdivisionTicks(grid.subdivision);
 
   const totalBars = useMemo(() => {
@@ -81,8 +100,17 @@ export function FlowTimelineGrid({
     return dup;
   }, [tokens]);
 
-  // 60fps Playhead via requestAnimationFrame + DOM ref (0 React re-render)
+  // Đồng bộ playhead khi đứng yên (seek / stop) mà không chạy rAF nền
   useEffect(() => {
+    const el = playheadRef.current;
+    if (!el || isPlaying) return;
+    const x = Math.max(0, currentTick * pxPerTick);
+    el.style.transform = `translateX(${x}px)`;
+  }, [currentTick, pxPerTick, isPlaying]);
+
+  // 60fps Playhead chỉ chạy requestAnimationFrame khi transport.isPlaying === true
+  useEffect(() => {
+    if (!isPlaying) return;
     let rafId = 0;
     const tick = () => {
       const eng = getEngine();
@@ -96,33 +124,60 @@ export function FlowTimelineGrid({
     };
     rafId = window.requestAnimationFrame(tick);
     return () => window.cancelAnimationFrame(rafId);
-  }, [getEngine, pxPerTick]);
+  }, [isPlaying, getEngine, pxPerTick]);
 
-  // Pointer drag handlers
+  const dragTokenId = dragState?.tokenId ?? null;
+
+  // Pointer drag handlers: giữ draftTick local trong lúc kéo, chỉ commit khi pointerup
   useEffect(() => {
-    if (!dragState) return;
-    const onMove = (e: PointerEvent) => {
-      const dx = e.clientX - dragState.startX;
-      const deltaTicks = Math.round(dx / pxPerTick);
-      const rawTick = Math.max(0, dragState.originTick + deltaTicks);
-      const nextTick = e.altKey ? rawTick : snapTick(rawTick, stepTicks);
+    if (!dragTokenId) return;
 
-      const nextTokens = tokens.map((t) =>
-        t.id === dragState.tokenId
-          ? { ...t, startTick: nextTick, isAutoPlaced: false }
-          : t,
-      );
-      onUpdateVariation(nextTokens, rests);
+    const onMove = (e: PointerEvent) => {
+      const meta = dragMetaRef.current;
+      if (!meta || meta.committed) return;
+      const dx = e.clientX - meta.startX;
+      const deltaTicks = Math.round(dx / pxPerTick);
+      const rawTick = Math.max(0, meta.originTick + deltaTicks);
+      const nextTick = e.altKey ? rawTick : snapTick(rawTick, stepTicks);
+      if (nextTick !== meta.draftTick) {
+        meta.draftTick = nextTick;
+        setDragState({ tokenId: meta.tokenId, draftTick: nextTick });
+      }
     };
-    const onUp = () => setDragState(null);
+
+    const onUp = () => {
+      const meta = dragMetaRef.current;
+      if (!meta || meta.committed) return;
+      meta.committed = true;
+      const finalTick = meta.draftTick;
+      const { tokenId, originTick } = meta;
+      dragMetaRef.current = null;
+      setDragState(null);
+      if (finalTick !== originTick) {
+        const nextTokens = tokensRef.current.map((t) =>
+          t.id === tokenId ? { ...t, startTick: finalTick, isAutoPlaced: false } : t,
+        );
+        onUpdateRef.current(nextTokens, restsRef.current);
+      }
+    };
+
+    const onCancel = () => {
+      const meta = dragMetaRef.current;
+      if (!meta || meta.committed) return;
+      meta.committed = true;
+      dragMetaRef.current = null;
+      setDragState(null);
+    };
 
     window.addEventListener('pointermove', onMove);
     window.addEventListener('pointerup', onUp);
+    window.addEventListener('pointercancel', onCancel);
     return () => {
       window.removeEventListener('pointermove', onMove);
       window.removeEventListener('pointerup', onUp);
+      window.removeEventListener('pointercancel', onCancel);
     };
-  }, [dragState, pxPerTick, stepTicks, tokens, rests, onUpdateVariation]);
+  }, [dragTokenId, pxPerTick, stepTicks]);
 
   // Keyboard navigation cho token đang chọn
   const handleKeyDown = (e: React.KeyboardEvent) => {
@@ -230,14 +285,40 @@ export function FlowTimelineGrid({
       {/* Scrollable DAW Well Grid */}
       <div className="studio-well relative overflow-x-auto rounded-xl">
         <div className="relative select-none" style={{ width: totalWidthPx, minHeight: 208 }}>
-          {/* Ruler Header (Click để seek playhead) */}
+          {/* Ruler Header (Click hoặc bàn phím để seek playhead) */}
           <div
-            className="relative h-9 border-b border-line bg-elevated/55 cursor-pointer"
+            role="button"
+            tabIndex={0}
+            aria-label="Thanh tua nhịp timeline"
+            className="relative h-9 border-b border-line bg-elevated/55 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-beat"
             onClick={(e) => {
               const rect = e.currentTarget.getBoundingClientRect();
               const x = e.clientX - rect.left;
               const tick = snapTick(Math.round(x / pxPerTick), stepTicks);
               seekToTick(tick);
+            }}
+            onKeyDown={(e) => {
+              if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+                e.preventDefault();
+                e.stopPropagation();
+                const delta =
+                  (e.shiftKey ? ticksPerBeat : stepTicks) *
+                  (e.key === 'ArrowLeft' ? -1 : 1);
+                const maxTick = totalBars * ticksPerBar;
+                const baseTick =
+                  getEngine()?.getPlayheadSnapshot().currentTick ?? currentTick;
+                const nextTick = Math.max(
+                  0,
+                  Math.min(maxTick, snapTick(baseTick + delta, stepTicks)),
+                );
+                seekToTick(nextTick);
+              } else if (e.key === 'Enter') {
+                e.preventDefault();
+                e.stopPropagation();
+                const baseTick =
+                  getEngine()?.getPlayheadSnapshot().currentTick ?? currentTick;
+                seekToTick(snapTick(baseTick, stepTicks));
+              }
             }}
           >
             {Array.from({ length: totalBars }).map((_, barIdx) => (
@@ -323,6 +404,8 @@ export function FlowTimelineGrid({
             {tokens.map((token) => {
               const isSelected = token.id === selectedTokenId;
               const isDragging = dragState?.tokenId === token.id;
+              const displayTick =
+                isDragging && dragState ? dragState.draftTick : token.startTick;
               const isOverlap = overlappingIds.has(token.id);
               const accent = token.rhymeGroupId
                 ? rhymeColor(
@@ -335,13 +418,21 @@ export function FlowTimelineGrid({
                   key={token.id}
                   role="button"
                   tabIndex={0}
+                  onFocus={() => setSelectedTokenId(token.id)}
                   onPointerDown={(e) => {
+                    if (e.pointerType === 'mouse' && e.button !== 0) return;
                     e.stopPropagation();
                     setSelectedTokenId(token.id);
-                    setDragState({
+                    dragMetaRef.current = {
                       tokenId: token.id,
                       startX: e.clientX,
                       originTick: token.startTick,
+                      draftTick: token.startTick,
+                      committed: false,
+                    };
+                    setDragState({
+                      tokenId: token.id,
+                      draftTick: token.startTick,
                     });
                   }}
                   onClick={(e) => {
@@ -359,8 +450,8 @@ export function FlowTimelineGrid({
                           : 'border-line bg-panel hover:border-ink-3 hover:bg-elevated/80'
                   }`}
                   style={{
-                    left: token.startTick * pxPerTick,
-                    width: Math.max(36, token.durationTicks * pxPerTick - 3),
+                    left: displayTick * pxPerTick,
+                    width: Math.max(44, token.durationTicks * pxPerTick - 3),
                     borderBottomWidth: accent ? 3 : undefined,
                     borderBottomColor: accent,
                   }}

@@ -13,7 +13,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { DIALECT_LABEL, STARTER_TEMPLATES, type StarterTemplate } from '../../shared/defaults';
-import { DISCLAIMER_SHORT } from '../../shared/legal';
+import { LIMITS } from '../../shared/limits';
 import type { AppView } from '../../shared/types/project';
 import { importProjectFromText } from '../../storage/backup';
 import { useProjectStore } from '../../state/useProjectStore';
@@ -137,6 +137,13 @@ export function DashboardPage() {
 
   const handleImportProject = async (file: File | null) => {
     if (!file) return;
+    if (file.size > LIMITS.JSON_IMPORT_MAX_BYTES) {
+      showToast(
+        `Tệp JSON vượt quá giới hạn ${Math.round(LIMITS.JSON_IMPORT_MAX_BYTES / (1024 * 1024))} MB.`,
+        'danger',
+      );
+      return;
+    }
     try {
       const text = await file.text();
       const { project, summary } = await importProjectFromText(text);
@@ -249,7 +256,15 @@ export function DashboardPage() {
                       </p>
                     ) : (
                       <p className="mt-1 text-xs text-ink-3">
-                        Tông {activeSession.mood} · Sẵn sàng tiếp tục biên tập lời và nhịp.
+                        {[
+                          activeSession.musicalKey?.trim()
+                            ? `Tông ${activeSession.musicalKey.trim()}`
+                            : null,
+                          activeSession.mood?.trim() || null,
+                          'Sẵn sàng tiếp tục biên tập lời và nhịp.',
+                        ]
+                          .filter(Boolean)
+                          .join(' · ')}
                       </p>
                     )}
                   </div>
@@ -443,7 +458,14 @@ export function DashboardPage() {
                           </h3>
                         </div>
                         <p className="mt-0.5 truncate text-xs text-ink-2">
-                          {p.theme || `Tông ${p.mood} · ${p.sections.length} phần`}
+                          {p.theme ||
+                            [
+                              p.musicalKey?.trim() ? `Tông ${p.musicalKey.trim()}` : null,
+                              p.mood?.trim() || null,
+                              `${p.sections.length} phần`,
+                            ]
+                              .filter(Boolean)
+                              .join(' · ')}
                         </p>
                       </div>
                     </div>
@@ -520,7 +542,7 @@ export function DashboardPage() {
       <footer className="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-4 text-xs text-ink-3">
         <div className="flex items-center gap-2">
           <ShieldCheck className="h-4 w-4 shrink-0 text-ok" aria-hidden="true" />
-          <span>{DISCLAIMER_SHORT}</span>
+          <span>Mặc định lưu cục bộ · Đồng bộ tài khoản tùy chọn · File beat không rời thiết bị.</span>
         </div>
         <button
           type="button"

@@ -1,4 +1,4 @@
-﻿import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { AlertTriangle, Plus, Search, Sparkles, Trash2 } from 'lucide-react';
 import { matchesAnyViField } from '../../shared/utils/viSearch';
 import { Button } from '../../components/ui/Button';
@@ -8,6 +8,7 @@ import { useAdlibStore } from '../../state/useAdlibStore';
 import { useProjectStore } from '../../state/useProjectStore';
 import { useUiStore } from '../../state/useUiStore';
 import { ADLIB_CATEGORY_LABEL, acceptAdlibSuggestion } from '../../engines/adlib';
+import { getTicksPerBar, getTicksPerBeat } from '../../shared/timing';
 import { uid } from '../../shared/unicode';
 import type { AdlibCategory, AdlibEntry, AdlibTemplate } from '../../shared/types';
 
@@ -80,6 +81,15 @@ export function AdlibStudioPage() {
   const [targetLineId, setTargetLineId] = useState<string>('');
   const [message, setMessage] = useState('');
   const [lastInsertedPack, setLastInsertedPack] = useState<string | null>(null);
+  const insertTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (insertTimerRef.current !== null) {
+        window.clearTimeout(insertTimerRef.current);
+      }
+    };
+  }, []);
 
   const allLines = useMemo(() => {
     if (!project) return [];
@@ -87,6 +97,13 @@ export function AdlibStudioPage() {
       sec.lines.map((line) => ({ sectionId: sec.id, sectionTitle: sec.title, line })),
     );
   }, [project]);
+
+  const effectiveTargetLineId = useMemo(() => {
+    if (targetLineId && allLines.some((item) => item.line.id === targetLineId)) {
+      return targetLineId;
+    }
+    return allLines[0]?.line.id ?? '';
+  }, [targetLineId, allLines]);
 
   const entries = project?.adlibs ?? [];
   const totalBars = Math.max(1, allLines.length);
@@ -133,6 +150,9 @@ export function AdlibStudioPage() {
     );
   }
 
+  const ticksPerBar = getTicksPerBar(project.beatGrid.timeSignature);
+  const ticksPerBeat = getTicksPerBeat(project.beatGrid.timeSignature);
+
   const accept = async (id: string) => {
     const suggestion = suggestions.find((s) => s.id === id);
     if (!suggestion) return;
@@ -142,7 +162,7 @@ export function AdlibStudioPage() {
 
   const addQuickAdlib = async (text: string, category: AdlibCategory) => {
     const target =
-      allLines.find((item) => item.line.id === targetLineId) ?? allLines[0];
+      allLines.find((item) => item.line.id === effectiveTargetLineId) ?? allLines[0];
     if (!target) {
       setMessage('Hãy thêm section và dòng rap trước khi đặt adlib.');
       return;
@@ -156,7 +176,7 @@ export function AdlibStudioPage() {
       text,
       category,
       relativePosition: 'after',
-      startTick: Math.round(target.line.barStart * 384) + 384,
+      startTick: Math.round(target.line.barStart * ticksPerBar) + ticksPerBar,
       durationTicks: 24,
       followLine: true,
       intensity: 1,
@@ -165,10 +185,14 @@ export function AdlibStudioPage() {
       updatedAt: now,
     };
     await addEntry(entry);
+    if (insertTimerRef.current !== null) {
+      window.clearTimeout(insertTimerRef.current);
+    }
     setLastInsertedPack(text);
     setMessage(`Đã thêm "${text}" vào bar ${target.line.barStart + 1}.`);
-    window.setTimeout(() => {
+    insertTimerRef.current = window.setTimeout(() => {
       setLastInsertedPack((prev) => (prev === text ? null : prev));
+      insertTimerRef.current = null;
     }, 1200);
   };
 
@@ -217,6 +241,7 @@ export function AdlibStudioPage() {
               <button
                 key={val}
                 type="button"
+                aria-pressed={density === val}
                 onClick={() => setDensity(val)}
                 className={`rounded-full px-2.5 py-1 transition-colors ${
                   density === val ? 'bg-elevated font-medium text-ink' : 'text-ink-3 hover:text-ink-2'
@@ -287,6 +312,7 @@ export function AdlibStudioPage() {
           <div className="flex flex-wrap gap-1.5" role="group" aria-label="Lọc loại adlib">
             <button
               type="button"
+              aria-pressed={filter === 'all'}
               className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs transition-all duration-150 motion-reduce:transition-none ${
                 filter === 'all'
                   ? 'bg-ink font-medium text-canvas shadow-sm'
@@ -300,6 +326,7 @@ export function AdlibStudioPage() {
               <button
                 key={c}
                 type="button"
+                aria-pressed={filter === c}
                 className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs transition-all duration-150 motion-reduce:transition-none ${
                   filter === c
                     ? 'bg-elevated font-medium text-ink ring-1 ring-line'
@@ -334,7 +361,7 @@ export function AdlibStudioPage() {
                       <p className="text-sm font-semibold text-ink">{s.suggestedText}</p>
                       <p className="mt-1 text-xs text-ink-2">{s.reason}</p>
                       <p className="mt-1 font-mono text-[10px] text-ink-3">
-                        {s.relativePosition} · bar {Math.floor(s.startTick / 384) + 1} ·{' '}
+                        {s.relativePosition} · bar {Math.floor(s.startTick / ticksPerBar) + 1} ·{' '}
                         {Math.round(s.confidence * 100)}%
                       </p>
                     </div>
@@ -395,8 +422,8 @@ export function AdlibStudioPage() {
                       )}
                       <div className="grid grid-cols-[56px_minmax(0,1fr)_110px_auto] items-center gap-2 text-sm">
                         <span className="font-mono text-xs tabular-nums text-ink-3">
-                          {Math.floor(entry.startTick / 384) + 1}.
-                          {Math.floor((entry.startTick % 384) / 96) + 1}
+                          {Math.floor(entry.startTick / ticksPerBar) + 1}.
+                          {Math.floor((entry.startTick % ticksPerBar) / ticksPerBeat) + 1}
                         </span>
                         <input
                           aria-label="Nội dung adlib"
@@ -479,7 +506,7 @@ export function AdlibStudioPage() {
                       style={{ backgroundColor: COLOR_STYLE[pack.category].color }}
                       aria-hidden="true"
                     />
-                    {isInserted ? `✓ ${pack.text}` : `+ ${pack.text}`}
+                    {isInserted ? `✓ ${pack.text}` : pack.text}
                   </button>
                 );
               })}
@@ -493,7 +520,7 @@ export function AdlibStudioPage() {
                 Đặt tại bar
                 <select
                   className="studio-input mt-1 h-9 w-full px-2 text-xs"
-                  value={targetLineId || allLines[0]?.line.id || ''}
+                  value={effectiveTargetLineId}
                   onChange={(e) => setTargetLineId(e.target.value)}
                 >
                   {allLines.map((item) => (

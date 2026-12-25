@@ -1,18 +1,18 @@
 import { create } from 'zustand';
+import { isFirebaseConfigured } from '../firebase/config';
 import {
-  isFirebaseConfigured,
-  pushProjectToCloud as pushProjectDoc,
   sendPasswordReset,
   signInWithEmail,
   signOutUser,
   signUpWithEmail,
   subscribeAuthState,
-  syncAllWithCloud,
   translateFirebaseError,
   type AuthUser,
-} from '../firebase';
+} from '../firebase/auth';
 import type { ProjectRecord } from '../shared/types/project';
+import { useAdlibStore } from './useAdlibStore';
 import { useProjectStore } from './useProjectStore';
+import { useRhymeStore } from './useRhymeStore';
 
 export type AuthStatus = 'idle' | 'loading' | 'authenticated' | 'guest';
 export type SyncStatus = 'idle' | 'syncing' | 'synced' | 'error';
@@ -35,12 +35,12 @@ export interface AuthState {
   signUp: (email: string, password: string, displayName?: string) => Promise<boolean>;
   signOut: () => Promise<void>;
   resetPassword: (email: string) => Promise<boolean>;
-  syncAllFromCloud: () => Promise<void>;
+  syncAllFromCloud: () => Promise<boolean>;
   pushProjectToCloud: (project: ProjectRecord) => Promise<void>;
   initAuth: () => () => void;
 }
 
-let syncInFlight: Promise<void> | null = null;
+let syncInFlight: Promise<boolean> | null = null;
 let lastFullSyncUid: string | null = null;
 let lastFullSyncTime = 0;
 
@@ -99,6 +99,10 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     set({ status: 'loading', error: null });
     try {
       await signOutUser();
+      lastFullSyncUid = null;
+      lastFullSyncTime = 0;
+      const { clearSyncCache } = await import('../firebase/sync');
+      clearSyncCache();
       set({
         user: null,
         status: 'guest',
@@ -107,7 +111,10 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         error: null,
       });
     } catch (err) {
-      set({ error: translateFirebaseError(err) });
+      set({
+        status: get().user ? 'authenticated' : 'guest',
+        error: translateFirebaseError(err),
+      });
     }
   },
 
@@ -128,22 +135,31 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 
   async syncAllFromCloud() {
     const user = get().user;
-    if (!user) return;
+    if (!user) return false;
     const now = Date.now();
     if (syncInFlight) return syncInFlight;
     if (lastFullSyncUid === user.uid && now - lastFullSyncTime < 3000) {
-      return;
+      return true;
     }
-    syncInFlight = (async () => {
+    syncInFlight = (async (): Promise<boolean> => {
       set({ syncStatus: 'syncing', error: null });
       try {
+        const { syncAllWithCloud } = await import('../firebase/sync');
         await syncAllWithCloud(user.uid);
         await useProjectStore.getState().hydrate();
+        const activeProjectId = useProjectStore.getState().activeProjectId;
+        await Promise.all([
+          useRhymeStore.getState().loadRhymeBanks(activeProjectId),
+          useRhymeStore.getState().loadCustomWords(),
+          useAdlibStore.getState().loadLibrary(),
+        ]);
         lastFullSyncUid = user.uid;
         lastFullSyncTime = Date.now();
         set({ syncStatus: 'synced', lastSyncedAt: lastFullSyncTime, error: null });
+        return true;
       } catch (err) {
         set({ syncStatus: 'error', error: translateFirebaseError(err) });
+        return false;
       } finally {
         syncInFlight = null;
       }
@@ -156,6 +172,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     if (!user) return;
     set({ syncStatus: 'syncing' });
     try {
+      const { pushProjectToCloud: pushProjectDoc } = await import('../firebase/sync');
       await pushProjectDoc(user.uid, project);
       set({ syncStatus: 'synced', lastSyncedAt: Date.now() });
     } catch (err) {
@@ -174,7 +191,10 @@ export const useAuthStore = create<AuthState>((set, get) => ({
           set({ user, status: 'authenticated' });
           void get().syncAllFromCloud();
         } else {
-          set({ user: null, status: 'guest', syncStatus: 'idle' });
+          lastFullSyncUid = null;
+          lastFullSyncTime = 0;
+          void import('../firebase/sync').then((m) => m.clearSyncCache());
+          set({ user: null, status: 'guest', syncStatus: 'idle', lastSyncedAt: null });
         }
       });
     } catch {

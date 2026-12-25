@@ -42,9 +42,9 @@ export const AuthSplitShell: React.FC<AuthSplitShellProps> = ({ children, footer
       style={{ background: 'var(--ux-page)', color: 'var(--ux-ink)' }}
     >
       {/* Left column: Editorial Vietnamese Rap & Songwriting Studio Spec Sheet */}
-      <aside className="hidden min-w-0 p-6 lg:flex">
-        <CanvasGridBeamHero className="flex h-full min-h-[calc(100vh-3rem)] w-full flex-col justify-between rounded-[14px] p-8 xl:p-10">
-          <div className="flex h-full flex-col justify-between gap-8">
+      <aside className="hidden min-w-0 p-4 lg:flex">
+        <CanvasGridBeamHero className="flex h-full min-h-[calc(100vh-2rem)] w-full flex-col justify-between rounded-[14px] p-6 xl:p-8">
+          <div className="flex h-full flex-col justify-between gap-5">
             {/* Top Studio Nameplate */}
             <div className="flex items-center justify-between gap-4">
               <div className="inline-flex items-center gap-2.5">
@@ -164,7 +164,7 @@ export const AuthSplitShell: React.FC<AuthSplitShellProps> = ({ children, footer
 
       {/* Right-docked auth column */}
       <section
-        className="flex min-w-0 flex-col justify-between px-4 py-5 sm:px-8 sm:py-6 lg:border-l"
+        className="flex min-w-0 flex-col justify-between px-4 py-3 sm:px-8 sm:py-4 lg:border-l"
         style={{ borderColor: 'var(--ux-line)' }}
       >
         <header className="mx-auto flex w-full max-w-[420px] items-center justify-between gap-3">
@@ -183,7 +183,7 @@ export const AuthSplitShell: React.FC<AuthSplitShellProps> = ({ children, footer
           <ThemeRevealToggle />
         </header>
 
-        <main className="mx-auto my-auto flex w-full max-w-[420px] min-w-0 justify-center py-5">
+        <main className="mx-auto my-auto flex w-full max-w-[420px] min-w-0 justify-center py-2">
           {children}
         </main>
 

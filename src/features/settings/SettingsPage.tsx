@@ -16,6 +16,7 @@ import {
   UserCheck,
 } from 'lucide-react';
 import { DIALECT_LABEL } from '../../shared/defaults';
+import { LIMITS } from '../../shared/limits';
 import {
   DICTIONARY_ATTRIBUTION,
   LEGAL_VERSION,
@@ -82,6 +83,13 @@ export function SettingsPage() {
 
   const handleRestore = async (file: File | null) => {
     if (!file) return;
+    if (file.size > LIMITS.JSON_IMPORT_MAX_BYTES) {
+      showToast(
+        `Tệp sao lưu vượt quá giới hạn ${Math.round(LIMITS.JSON_IMPORT_MAX_BYTES / (1024 * 1024))} MB.`,
+        'danger',
+      );
+      return;
+    }
     try {
       const text = await file.text();
       const summary = await restoreBackupFromText(text, restoreMode);
@@ -108,9 +116,14 @@ export function SettingsPage() {
   };
 
   const handleManualSync = async () => {
-    await syncAllFromCloud();
-    await hydrate();
-    await loadCustomWords();
+    const ok = await syncAllFromCloud();
+    if (!ok) {
+      showToast(
+        useAuthStore.getState().error || 'Đồng bộ với Cloud Firestore thất bại.',
+        'danger',
+      );
+      return;
+    }
     showToast('Đã đồng bộ dữ liệu với Cloud Firestore.', 'ok');
   };
 
@@ -458,7 +471,7 @@ export function SettingsPage() {
                 aria-label="Chế độ khôi phục"
                 value={restoreMode}
                 onChange={(e) => setRestoreMode(e.target.value as RestoreMode)}
-                className="studio-input h-9 w-auto py-0 text-xs"
+                className="studio-input min-h-9 w-auto py-2 leading-normal text-xs"
               >
                 <option value="merge">Khôi phục kiểu Gộp (giữ dữ liệu hiện có)</option>
                 <option value="replace">Khôi phục kiểu Thay thế toàn bộ</option>

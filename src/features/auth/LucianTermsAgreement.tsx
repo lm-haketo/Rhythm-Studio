@@ -22,7 +22,7 @@ const TERMS: TermItem[] = [
     required: true,
     label: 'Chính sách dữ liệu cá nhân (Luật 91/2025/QH15)',
     summary:
-      'Lời bài hát ưu tiên lưu cục bộ trên trình duyệt (IndexedDB). Khi đăng nhập, chỉ thông tin tài khoản cơ bản được xác thực qua Firebase Auth.',
+      'Lời bài hát mặc định lưu cục bộ trên trình duyệt (IndexedDB). Khi đăng nhập, tài khoản được xác thực qua Firebase Auth và bạn có thể chọn đồng bộ văn bản dự án, metadata lên Firestore; tệp âm thanh/beat luôn giữ cục bộ trên thiết bị.',
   },
   {
     id: 'updates',

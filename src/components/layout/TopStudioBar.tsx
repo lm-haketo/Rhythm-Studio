@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { useShallow } from 'zustand/react/shallow';
 import {
   Cloud,
   Disc3,
@@ -28,8 +29,17 @@ import { ThemeRevealToggle } from './ThemeRevealToggle';
 const DIALECTS: Dialect[] = ['north', 'central', 'south'];
 
 export function TopStudioBar() {
-  const activeProject = useProjectStore((s) =>
-    s.projects.find((p) => p.id === s.activeProjectId) ?? null,
+  const activeProject = useProjectStore(
+    useShallow((s) => {
+      const p = s.projects.find((item) => item.id === s.activeProjectId);
+      if (!p) return null;
+      return {
+        id: p.id,
+        title: p.title,
+        dialect: p.dialect,
+        beatGrid: p.beatGrid,
+      };
+    }),
   );
   const saveStatus = useProjectStore((s) => s.saveStatus);
   const updateProject = useProjectStore((s) => s.updateProject);
@@ -55,6 +65,18 @@ export function TopStudioBar() {
   const currentDialect: Dialect = activeProject?.dialect ?? prefs.defaultDialect;
   const experienceMode = prefs.experienceMode ?? 'beginner';
   const beatGrid = activeProject?.beatGrid ?? transport.beatGrid;
+  const saveLabel =
+    saveStatus === 'error'
+      ? 'Lỗi lưu'
+      : saveStatus === 'saving'
+        ? 'Đang lưu...'
+        : 'Đã lưu';
+  const saveTitle =
+    saveStatus === 'error'
+      ? 'Lỗi lưu cục bộ trên thiết bị'
+      : saveStatus === 'saving'
+        ? 'Đang lưu cục bộ trên thiết bị...'
+        : 'Đã lưu cục bộ trên thiết bị';
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
 
   useEffect(() => {
@@ -99,35 +121,35 @@ export function TopStudioBar() {
   };
 
   return (
-    <header className="relative z-20 flex h-[52px] shrink-0 items-center justify-between gap-2 border-b border-line bg-panel px-3">
+    <header className="relative z-20 flex h-[52px] shrink-0 items-center justify-between gap-1.5 border-b border-line bg-panel px-2.5 sm:px-3">
       {/* Trái: Menu mobile + Brand + Tên bài */}
-      <div className="flex min-w-0 items-center gap-2.5">
+      <div className="flex min-w-0 items-center gap-1.5 sm:gap-2">
         <Button
           variant="ghost"
           size="icon"
-          className="md:hidden"
+          className="shrink-0 md:hidden"
           aria-label="Mở thanh điều hướng"
           onClick={() => setMobileSidebarOpen(true)}
         >
           <Menu className="h-4 w-4" aria-hidden="true" />
         </Button>
 
-        <div className="flex items-center gap-2">
-          <div className="flex h-7 w-7 items-center justify-center rounded-lg border border-beat/35 bg-beat/15 text-beat">
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+          <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-beat/35 bg-beat/15 text-beat">
             <Disc3 className="h-4 w-4" aria-hidden="true" />
           </div>
-          <span className="hidden text-sm font-bold tracking-tight text-ink sm:inline">
+          <span className="hidden shrink-0 whitespace-nowrap text-sm font-bold tracking-tight text-ink sm:inline">
             Rhythm Studio
           </span>
         </div>
 
         {activeProject && (
-          <div className="hidden min-w-0 items-center gap-2 sm:flex">
-            <span className="h-4 w-px bg-line" aria-hidden="true" />
+          <div className="hidden min-w-0 items-center gap-1.5 sm:flex">
+            <span className="h-4 w-px shrink-0 bg-line" aria-hidden="true" />
             <button
               type="button"
               onClick={() => setView('workspace')}
-              className="max-w-[130px] truncate rounded-md border border-line bg-elevated px-2 py-0.5 text-xs font-medium text-ink-2 transition-colors duration-150 hover:border-beat/45 hover:bg-hover hover:text-ink active:translate-y-[0.5px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-beat md:max-w-[190px]"
+              className="min-w-0 max-w-[140px] truncate rounded-md border border-line bg-elevated px-2 py-0.5 text-xs font-medium text-ink-2 transition-colors duration-150 hover:border-beat/45 hover:bg-hover hover:text-ink active:translate-y-[0.5px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-beat"
               title={`Mở phòng viết lời: ${activeProject.title}`}
             >
               {activeProject.title}
@@ -137,7 +159,7 @@ export function TopStudioBar() {
       </div>
 
       {/* Giữa: Hardware DAW Transport Console Well */}
-      <div className="studio-well flex items-center gap-1.5 rounded-xl px-2 py-1">
+      <div className="studio-well flex shrink-0 items-center gap-1 rounded-xl px-1.5 py-1 sm:gap-1.5 sm:px-2">
         <button
           type="button"
           onClick={() => void togglePlay()}
@@ -210,7 +232,7 @@ export function TopStudioBar() {
           onClick={() => setMetronome(!prefs.metronomeEnabled)}
           aria-label={prefs.metronomeEnabled ? 'Tắt máy đếm nhịp' : 'Bật máy đếm nhịp'}
           aria-pressed={prefs.metronomeEnabled}
-          className={`flex h-7 items-center gap-1.5 rounded-lg px-2 text-[11px] font-semibold transition-all duration-150 ${
+          className={`flex h-7 shrink-0 items-center gap-1 whitespace-nowrap rounded-lg px-2 text-[11px] font-semibold transition-all duration-150 ${
             prefs.metronomeEnabled
               ? 'border border-beat/40 bg-beat/15 text-beat'
               : 'text-ink-2 hover:bg-hover hover:text-ink'
@@ -226,9 +248,9 @@ export function TopStudioBar() {
       </div>
 
       {/* Phải: Phương ngữ + LED lưu + Nút lưu phiên bản + Sáng/Tối (#219) + Tài khoản + Toggle Right Panel */}
-      <div className="flex items-center gap-1.5">
+      <div className="flex shrink-0 items-center gap-1.5">
         <div
-          className="studio-tab-rail hidden xl:inline-flex"
+          className="studio-tab-rail hidden shrink-0 xl:inline-flex"
           role="group"
           aria-label="Chọn phương ngữ phát âm"
         >
@@ -237,7 +259,7 @@ export function TopStudioBar() {
               key={d}
               type="button"
               onClick={() => handleDialectChange(d)}
-              className={`rounded-md px-2 py-0.5 text-[11px] font-medium transition-all duration-150 ${
+              className={`shrink-0 whitespace-nowrap rounded-md px-1.5 py-0.5 text-[11px] font-medium transition-all duration-150 ${
                 currentDialect === d
                   ? 'border border-line bg-panel font-semibold text-ink shadow-sm'
                   : 'text-ink-3 hover:text-ink-2'
@@ -250,14 +272,10 @@ export function TopStudioBar() {
 
         {activeProject && (
           <span
-            className="hidden h-7 items-center gap-1.5 rounded-md border border-line bg-elevated px-2 text-[11px] font-medium text-ink-3 md:inline-flex"
-            title={
-              saveStatus === 'error'
-                ? 'Lỗi lưu cục bộ trên thiết bị'
-                : saveStatus === 'saving'
-                  ? 'Đang lưu cục bộ trên thiết bị...'
-                  : 'Đã lưu cục bộ trên thiết bị'
-            }
+            role="status"
+            aria-label={saveTitle}
+            className="hidden h-7 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md border border-line bg-elevated px-2 text-[11px] font-medium text-ink-3 md:inline-flex"
+            title={saveTitle}
           >
             <span
               className={`studio-led ${
@@ -269,13 +287,7 @@ export function TopStudioBar() {
               }`}
               aria-hidden="true"
             />
-            <span className="hidden 2xl:inline">
-              {saveStatus === 'error'
-                ? 'Lỗi lưu'
-                : saveStatus === 'saving'
-                  ? 'Đang lưu...'
-                  : 'Đã lưu'}
-            </span>
+            <span className="hidden 2xl:inline">{saveLabel}</span>
           </span>
         )}
 
@@ -285,15 +297,15 @@ export function TopStudioBar() {
           onClick={() => void handleQuickSnapshot()}
           disabled={!activeProject}
           title="Lưu nhanh một mốc phiên bản"
-          className="hidden md:inline-flex"
+          className="hidden shrink-0 whitespace-nowrap md:inline-flex"
         >
-          <History className="h-3.5 w-3.5" aria-hidden="true" />
-          <span className="hidden lg:inline">Lưu bản</span>
+          <History className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+          <span className="hidden whitespace-nowrap lg:inline">Lưu bản</span>
         </Button>
 
         {/* Chế độ trải nghiệm: Người mới / Chuyên nghiệp */}
         <div
-          className="studio-tab-rail hidden lg:inline-flex"
+          className="studio-tab-rail hidden shrink-0 lg:inline-flex"
           role="group"
           aria-label="Chế độ trải nghiệm"
           title="Chuyển đổi giữa giao diện hướng dẫn cho Người mới và giao diện gọn cho Chuyên nghiệp"
@@ -301,7 +313,7 @@ export function TopStudioBar() {
           <button
             type="button"
             onClick={() => updatePrefs({ experienceMode: 'beginner' })}
-            className={`rounded-md px-2 py-0.5 text-[11px] font-medium transition-all duration-150 ${
+            className={`shrink-0 whitespace-nowrap rounded-md px-1.5 py-0.5 text-[11px] font-medium transition-all duration-150 ${
               experienceMode === 'beginner'
                 ? 'border border-line bg-panel font-semibold text-ink shadow-sm'
                 : 'text-ink-3 hover:text-ink-2'
@@ -312,7 +324,7 @@ export function TopStudioBar() {
           <button
             type="button"
             onClick={() => updatePrefs({ experienceMode: 'pro' })}
-            className={`rounded-md px-2 py-0.5 text-[11px] font-medium transition-all duration-150 ${
+            className={`shrink-0 whitespace-nowrap rounded-md px-1.5 py-0.5 text-[11px] font-medium transition-all duration-150 ${
               experienceMode === 'pro'
                 ? 'border border-line bg-panel font-semibold text-ink shadow-sm'
                 : 'text-ink-3 hover:text-ink-2'
@@ -330,14 +342,14 @@ export function TopStudioBar() {
             onClick={() => setView('settings')}
             aria-label={`Tài khoản ${user.displayName || user.email || 'đã đăng nhập'}`}
             title={`Đang đồng bộ: ${user.email || 'Tài khoản'}`}
-            className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-ok/35 bg-ok/10 px-2.5 text-xs font-medium text-ink transition-colors hover:border-ok/60"
+            className="inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-ok/35 bg-ok/10 px-2.5 text-xs font-medium text-ink transition-colors hover:border-ok/60"
           >
             {syncStatus === 'syncing' ? (
-              <Cloud className="h-3.5 w-3.5 animate-pulse text-beat" aria-hidden="true" />
+              <Cloud className="h-3.5 w-3.5 shrink-0 animate-pulse text-beat" aria-hidden="true" />
             ) : (
-              <UserCheck className="h-3.5 w-3.5 text-ok" aria-hidden="true" />
+              <UserCheck className="h-3.5 w-3.5 shrink-0 text-ok" aria-hidden="true" />
             )}
-            <span className="hidden max-w-[96px] truncate sm:inline">
+            <span className="hidden max-w-[96px] truncate whitespace-nowrap sm:inline">
               {user.displayName || user.email?.split('@')[0] || 'Tài khoản'}
             </span>
           </button>
@@ -346,10 +358,10 @@ export function TopStudioBar() {
             href="./signin.html"
             aria-label="Đăng nhập tài khoản"
             data-testid="open-auth-btn"
-            className="inline-flex h-7 items-center gap-1.5 rounded-md border border-line bg-elevated px-2.5 text-xs font-medium text-ink transition-colors hover:bg-hover"
+            className="inline-flex h-7 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md border border-line bg-elevated px-2.5 text-xs font-medium text-ink transition-colors hover:bg-hover"
           >
-            <LogIn className="h-3.5 w-3.5" aria-hidden="true" />
-            <span className="hidden sm:inline">Đăng nhập</span>
+            <LogIn className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <span className="hidden shrink-0 whitespace-nowrap sm:inline">Đăng nhập</span>
           </a>
         )}
 
@@ -380,7 +392,8 @@ export function TopStudioBar() {
         </Button>
       </div>
 
-      {typeof document !== 'undefined' &&
+      {shortcutsOpen &&
+        typeof document !== 'undefined' &&
         createPortal(
           <Modal
             open={shortcutsOpen}

@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import {
   FeatureSlot,
   LeftSidebar,
@@ -64,15 +64,85 @@ export function App() {
     void loadRhymeBanks(activeProject?.id ?? null);
   }, [activeProject?.id, loadRhymeBanks]);
 
-  // Tự đẩy project lên Cloud Firestore (debounced) khi có thay đổi đã lưu cục bộ
+  const pushTimersRef = useRef<Map<string, number>>(new Map());
+
+  // Dọn toàn bộ pending cloud push timers khi đăng xuất hoặc unmount
+  useEffect(() => {
+    const timers = pushTimersRef.current;
+    return () => {
+      for (const id of timers.values()) {
+        window.clearTimeout(id);
+      }
+      timers.clear();
+    };
+  }, [authUser?.uid]);
+
+  // Tự đẩy project lên Cloud Firestore (debounced theo từng project.id) khi có thay đổi đã lưu cục bộ
   useEffect(() => {
     if (!authUser || !activeProject || lastSavedAt === null) return;
     if (activeProject.updatedAt !== lastSavedAt) return;
+    const projectToPush = activeProject;
+    const projectId = projectToPush.id;
+    const timers = pushTimersRef.current;
+    const existing = timers.get(projectId);
+    if (existing !== undefined) {
+      window.clearTimeout(existing);
+    }
     const timer = window.setTimeout(() => {
-      void pushProjectToCloud(activeProject);
+      timers.delete(projectId);
+      void pushProjectToCloud(projectToPush);
     }, 1500);
-    return () => window.clearTimeout(timer);
+    timers.set(projectId, timer);
   }, [authUser, activeProject, lastSavedAt, pushProjectToCloud]);
+
+  // Phím tắt toàn cục: Space (Phát/Tạm dừng) và Ctrl+S / Cmd+S (Lưu phiên bản thủ công)
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      const tag = target?.tagName?.toLowerCase();
+      const isEditable =
+        tag === 'input' ||
+        tag === 'textarea' ||
+        tag === 'select' ||
+        tag === 'button' ||
+        Boolean(target?.isContentEditable);
+
+      if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 's') {
+        e.preventDefault();
+        const project = useProjectStore.getState().getActiveProject();
+        if (!project) return;
+        const label = `Bản lưu ${new Date().toLocaleTimeString('vi-VN', {
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit',
+        })}`;
+        void useProjectStore
+          .getState()
+          .saveVersion('manual', label)
+          .then((snap) => {
+            if (snap) {
+              useUiStore.getState().showToast(`Đã lưu bản nháp "${label}".`, 'ok');
+            }
+          });
+        return;
+      }
+
+      if (
+        e.code === 'Space' &&
+        !e.repeat &&
+        !e.ctrlKey &&
+        !e.metaKey &&
+        !e.altKey &&
+        !isEditable
+      ) {
+        e.preventDefault();
+        void useFlowStore.getState().togglePlay();
+      }
+    };
+
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
 
   return (
     <div className="flex h-full flex-col overflow-hidden bg-canvas text-ink">

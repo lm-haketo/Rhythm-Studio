@@ -2,8 +2,50 @@ rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
-    match /users/{userId}/{document=**} {
-      allow read, write: if request.auth != null && request.auth.uid == userId;
+    function isOwner(userId) {
+      return request.auth != null && request.auth.uid == userId;
+    }
+
+    function isValidDocId(docId) {
+      return docId.matches('^[A-Za-z0-9_-]{1,120}$');
+    }
+
+    match /users/{userId} {
+      match /projects/{docId} {
+        allow list: if isOwner(userId);
+        allow get, delete: if isOwner(userId) && isValidDocId(docId);
+        allow create, update: if isOwner(userId)
+          && isValidDocId(docId)
+          && request.resource.data.id == docId
+          && request.resource.data.updatedAt is int
+          && request.resource.data.title is string
+          && request.resource.data.title.size() <= 200;
+      }
+
+      match /rhymeBanks/{docId} {
+        allow list: if isOwner(userId);
+        allow get, delete: if isOwner(userId) && isValidDocId(docId);
+        allow create, update: if isOwner(userId)
+          && isValidDocId(docId)
+          && request.resource.data.id == docId
+          && request.resource.data.updatedAt is int;
+      }
+
+      match /customLexicon/{docId} {
+        allow list: if isOwner(userId);
+        allow get, delete: if isOwner(userId) && isValidDocId(docId);
+        allow create, update: if isOwner(userId)
+          && isValidDocId(docId)
+          && request.resource.data.id == docId;
+      }
+
+      match /adlibLibrary/{docId} {
+        allow list: if isOwner(userId);
+        allow get, delete: if isOwner(userId) && isValidDocId(docId);
+        allow create, update: if isOwner(userId)
+          && isValidDocId(docId)
+          && request.resource.data.id == docId;
+      }
     }
 
     match /{document=**} {

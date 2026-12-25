@@ -61,9 +61,12 @@ const bool = (v: unknown, fb = false): boolean => (typeof v === 'boolean' ? v : 
 const oneOf = <T extends string>(v: unknown, allowed: readonly T[], fb: T): T =>
   typeof v === 'string' && (allowed as readonly string[]).includes(v) ? (v as T) : fb;
 const arr = (v: unknown, max: number): unknown[] => (Array.isArray(v) ? v.slice(0, max) : []);
+const SAFE_ID_RE = /^[A-Za-z0-9_-]{1,120}$/;
 const id = (v: unknown): string => {
   const s = str(v, 120);
-  if (!s) throw new ImportError('Thiếu mã định danh (id) trong dữ liệu.');
+  if (!s || !SAFE_ID_RE.test(s)) {
+    throw new ImportError('Mã định danh (id) không hợp lệ trong dữ liệu.');
+  }
   return s;
 };
 const TICK_MAX = 384 * 5000;
@@ -254,8 +257,8 @@ export function parseProject(raw: unknown): ProjectRecord {
     theme: str(raw.theme, 500),
     mood: str(raw.mood, 60),
     dialect: oneOf<Dialect>(raw.dialect, DIALECTS, 'north'),
-    createdAt: num(raw.createdAt, 0, 8.64e15, now),
-    updatedAt: num(raw.updatedAt, 0, 8.64e15, now),
+    createdAt: int(raw.createdAt, 0, 8.64e15, now),
+    updatedAt: int(raw.updatedAt, 0, 8.64e15, now),
     beatGrid: parseBeatGrid(raw.beatGrid),
     audioAssetId: raw.audioAssetId ? str(raw.audioAssetId, 120) : undefined,
     musicalKey: raw.musicalKey ? str(raw.musicalKey, LIMITS.MAX_KEY_CHARS) || undefined : undefined,
@@ -296,7 +299,7 @@ export function parseVersion(raw: unknown): VersionSnapshot {
   };
 }
 
-function parseRhymeGroup(raw: unknown): RhymeBankGroup {
+export function parseRhymeGroup(raw: unknown): RhymeBankGroup {
   const r = isRec(raw) ? raw : {};
   return {
     id: id(r.id),
@@ -316,11 +319,11 @@ function parseRhymeGroup(raw: unknown): RhymeBankGroup {
         addedAt: num(x.addedAt, 0, 8.64e15, Date.now()),
       };
     }),
-    updatedAt: num(r.updatedAt, 0, 8.64e15, Date.now()),
+    updatedAt: int(r.updatedAt, 0, 8.64e15, Date.now()),
   };
 }
 
-function parseLexicon(raw: unknown): LexiconEntry {
+export function parseLexicon(raw: unknown): LexiconEntry {
   const r = isRec(raw) ? raw : {};
   const text = str(r.text, 200);
   return {
@@ -340,7 +343,7 @@ function parseLexicon(raw: unknown): LexiconEntry {
   };
 }
 
-function parseAdlibTemplate(raw: unknown): AdlibTemplate {
+export function parseAdlibTemplate(raw: unknown): AdlibTemplate {
   const r = isRec(raw) ? raw : {};
   return {
     id: id(r.id),

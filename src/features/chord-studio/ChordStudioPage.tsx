@@ -519,7 +519,7 @@ export function ChordStudioPage() {
                 )}
               </div>
 
-              <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 md:grid-cols-7 lg:grid-cols-4 xl:grid-cols-7">
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 xl:grid-cols-4 2xl:grid-cols-7">
                 {diatonicChords.map((item) => {
                   const isInspected = inspectedChord === item.chord;
                   return (
@@ -551,12 +551,12 @@ export function ChordStudioPage() {
                         </span>
                       </button>
 
-                      <div className="mt-2 flex items-center gap-1 border-t border-line/70 pt-1.5">
+                      <div className="mt-2 flex flex-wrap items-center gap-1 border-t border-line/70 pt-1.5">
                         <button
                           type="button"
                           onClick={() => addChordToProgression(item.chord)}
                           aria-label={`Thêm ${item.chord} vào vòng`}
-                          className="flex-1 rounded bg-panel px-1 py-0.5 text-[10px] font-medium text-ink-2 hover:bg-hover hover:text-ink"
+                          className="flex-1 whitespace-nowrap rounded bg-panel px-1 py-0.5 text-[10px] font-medium text-ink-2 hover:bg-hover hover:text-ink"
                         >
                           + Vòng
                         </button>
@@ -564,7 +564,7 @@ export function ChordStudioPage() {
                           type="button"
                           onClick={() => void insertChordIntoActiveLine(item.chord)}
                           aria-label={`Chèn ${item.chord} vào lời`}
-                          className="flex-1 rounded bg-panel px-1 py-0.5 text-[10px] font-medium text-amber-700 hover:bg-amber-500/15 dark:text-amber-300"
+                          className="flex-1 whitespace-nowrap rounded bg-panel px-1 py-0.5 text-[10px] font-medium text-amber-700 hover:bg-amber-500/15 dark:text-amber-300"
                         >
                           + Lời
                         </button>
@@ -735,7 +735,12 @@ export function ChordStudioPage() {
                     Bấm vào bất kỳ thẻ hợp âm nào để nghe thử & xem sơ đồ phím/guitar. Bấm vào dòng để chọn vị trí chèn.
                   </p>
                 </div>
-                <Button size="sm" variant="ghost" onClick={() => setView('workspace')}>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  className="shrink-0 whitespace-nowrap"
+                  onClick={() => setView('workspace')}
+                >
                   Mở phòng viết lời
                 </Button>
               </div>

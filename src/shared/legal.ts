@@ -1,5 +1,5 @@
 // Nội dung pháp lý (tiếng Việt) — tham chiếu chuẩn `mhfed/vn-law-check`:
-// Luật Bảo vệ dữ liệu cá nhân số 91/2025/QH15, minh bạch kiến trúc 100% local-first không backend,
+// Luật Bảo vệ dữ liệu cá nhân số 91/2025/QH15, minh bạch chế độ Khách cục bộ và đồng bộ tài khoản tùy chọn,
 // quyền xóa dữ liệu, không "tiếp tục sử dụng là đồng ý".
 
 export interface LegalSection {
@@ -17,14 +17,14 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
     title: '1. Hai chế độ hoạt động: Khách cục bộ & Tài khoản đồng bộ tùy chọn',
     paragraphs: [
       'Chế độ Khách (mặc định, không cần đăng nhập): Rhythm Studio chạy hoàn toàn trên trình duyệt của bạn. Lời rap, ghi chú, adlib, file beat, từ điển cá nhân và cài đặt chỉ được lưu trong IndexedDB và localStorage trên thiết bị này, không gửi dữ liệu ra ngoài.',
-      'Chế độ Local-First (mặc định và duy nhất): ứng dụng chạy 100% trên trình duyệt của bạn, không có máy chủ backend và không thu thập hay gửi dữ liệu ra ngoài.',
+      'Chế độ Tài khoản (tùy chọn): khi bạn chủ động đăng nhập qua Firebase Auth, ứng dụng đồng bộ hóa chỉ dữ liệu văn bản và siêu dữ liệu (dự án, kho vần, từ điển cá nhân, mẫu adlib) với Cloud Firestore của riêng tài khoản bạn. File âm thanh (beat/stem) KHÔNG bao giờ được tải lên đám mây.',
     ],
   },
   {
     id: 'no-send',
     title: '2. Minh bạch xử lý & Bảo vệ file beat',
     paragraphs: [
-      'File beat (MP3/WAV/OGG/M4A) và toàn bộ dự án TUYỆT ĐỐI chỉ lưu cục bộ trong IndexedDB trên thiết bị của bạn và không bao giờ được tải lên máy chủ nào.',
+      'File beat và stem âm thanh (MP3/WAV/OGG/M4A/WebM) TUYỆT ĐỐI chỉ lưu cục bộ trong IndexedDB trên thiết bị của bạn và không bao giờ được tải lên Firebase hay bất kỳ máy chủ nào.',
       'Ứng dụng không gọi API AI đám mây, không quảng cáo, không theo dõi hành vi và không tải phông chữ từ bên thứ ba. Mọi gợi ý vần, flow và adlib chạy 100% bằng thuật toán cục bộ từ từ điển mở.',
     ],
   },
@@ -89,7 +89,7 @@ export const TERMS_SECTIONS: LegalSection[] = [
 ];
 
 export const DISCLAIMER_SHORT =
-  '100% local-first trên thiết bị của bạn — không máy chủ, không đăng nhập, không tải dữ liệu ra ngoài.';
+  'Mặc định lưu cục bộ trên thiết bị · Đồng bộ đám mây tùy chọn (chỉ văn bản/metadata, file âm thanh không bao giờ được tải lên).';
 
 export const DICTIONARY_ATTRIBUTION =
   'Từ điển mở: Wiktionary / Wikipedia tiếng Việt (CC BY-SA 4.0) và cụm từ tự biên soạn (CC0). Xem DATA_LICENSE.md.';

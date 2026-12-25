@@ -86,7 +86,7 @@ export const useProjectStore = create<ProjectState>((set, get) => ({
       selection: null,
       versions: [],
       saveStatus: 'saved',
-      lastSavedAt: Date.now(),
+      lastSavedAt: project.updatedAt,
     });
     return project;
   },

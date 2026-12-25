@@ -1,5 +1,3 @@
-import type { AdlibTemplate } from '../shared/types/adlib';
-import type { LexiconEntry, RhymeBankGroup } from '../shared/types/phonology';
 import type { ProjectRecord } from '../shared/types/project';
 import {
   adlibLibraryRepo,
@@ -7,9 +5,23 @@ import {
   projectsRepo,
   rhymeBankRepo,
 } from '../storage/repos';
+import {
+  parseAdlibTemplate,
+  parseLexicon,
+  parseProject,
+  parseRhymeGroup,
+} from '../storage/validate';
 import { getFirebaseDb } from './config';
 
 const lastSyncedProjectUpdatedAt = new Map<string, number>();
+
+function syncKey(uid: string, projectId: string): string {
+  return `${uid}:${projectId}`;
+}
+
+export function clearSyncCache(): void {
+  lastSyncedProjectUpdatedAt.clear();
+}
 
 /**
  * Firestore không chấp nhận giá trị `undefined` (kể cả trong các field tùy chọn như
@@ -37,7 +49,8 @@ export async function pushProjectToCloud(
   uid: string,
   project: ProjectRecord,
 ): Promise<void> {
-  if (lastSyncedProjectUpdatedAt.get(project.id) === project.updatedAt) {
+  const key = syncKey(uid, project.id);
+  if (lastSyncedProjectUpdatedAt.get(key) === project.updatedAt) {
     return;
   }
   const [{ doc, setDoc }, db] = await Promise.all([
@@ -45,9 +58,10 @@ export async function pushProjectToCloud(
     getFirebaseDb(),
   ]);
   const ref = doc(db, 'users', uid, 'projects', project.id);
-  // KHÔNG bao giờ upload Audio Blob lên Firestore (chỉ đồng bộ metadata/text)
-  await setDoc(ref, stripUndefined(project), { merge: true });
-  lastSyncedProjectUpdatedAt.set(project.id, project.updatedAt);
+  // KHÔNG bao giờ upload Audio Blob lên Firestore (chỉ đồng bộ metadata/text).
+  // Ghi đè toàn bộ ProjectRecord (không merge) để các field tùy chọn đã xóa không hồi sinh.
+  await setDoc(ref, stripUndefined(project));
+  lastSyncedProjectUpdatedAt.set(key, project.updatedAt);
 }
 
 export async function syncAllWithCloud(uid: string): Promise<{
@@ -71,19 +85,24 @@ export async function syncAllWithCloud(uid: string): Promise<{
   const localProjects = await projectsRepo.getAll();
   const localProjMap = new Map(localProjects.map((p) => [p.id, p]));
   const cloudProjSnap = await getDocs(collection(db, 'users', uid, 'projects'));
-  const cloudProjMap = new Map(
-    cloudProjSnap.docs.map((d) => [d.id, d.data() as ProjectRecord]),
-  );
+  const cloudProjMap = new Map<string, ProjectRecord>();
 
   for (const snap of cloudProjSnap.docs) {
-    const cloud = snap.data() as ProjectRecord;
+    let cloud: ProjectRecord;
+    try {
+      cloud = parseProject(snap.data());
+      if (cloud.id !== snap.id) continue;
+    } catch {
+      continue;
+    }
+    cloudProjMap.set(cloud.id, cloud);
     const local = localProjMap.get(cloud.id);
     if (!local || cloud.updatedAt > local.updatedAt) {
       await projectsRepo.put(cloud);
-      lastSyncedProjectUpdatedAt.set(cloud.id, cloud.updatedAt);
+      lastSyncedProjectUpdatedAt.set(syncKey(uid, cloud.id), cloud.updatedAt);
       pulled++;
     } else if (cloud.updatedAt === local.updatedAt) {
-      lastSyncedProjectUpdatedAt.set(cloud.id, cloud.updatedAt);
+      lastSyncedProjectUpdatedAt.set(syncKey(uid, cloud.id), cloud.updatedAt);
     }
   }
   for (const local of localProjects) {
@@ -93,7 +112,7 @@ export async function syncAllWithCloud(uid: string): Promise<{
         ref: doc(db, 'users', uid, 'projects', local.id),
         data: stripUndefined(local) as unknown as Record<string, unknown>,
         onCommitted: () => {
-          lastSyncedProjectUpdatedAt.set(local.id, local.updatedAt);
+          lastSyncedProjectUpdatedAt.set(syncKey(uid, local.id), local.updatedAt);
         },
       });
       pushed++;
@@ -104,12 +123,17 @@ export async function syncAllWithCloud(uid: string): Promise<{
   const localBanks = await rhymeBankRepo.getAll();
   const localBankMap = new Map(localBanks.map((b) => [b.id, b]));
   const cloudBankSnap = await getDocs(collection(db, 'users', uid, 'rhymeBanks'));
-  const cloudBankMap = new Map(
-    cloudBankSnap.docs.map((d) => [d.id, d.data() as RhymeBankGroup]),
-  );
+  const cloudBankMap = new Map<string, ReturnType<typeof parseRhymeGroup>>();
 
   for (const snap of cloudBankSnap.docs) {
-    const cloud = snap.data() as RhymeBankGroup;
+    let cloud: ReturnType<typeof parseRhymeGroup>;
+    try {
+      cloud = parseRhymeGroup(snap.data());
+      if (cloud.id !== snap.id) continue;
+    } catch {
+      continue;
+    }
+    cloudBankMap.set(cloud.id, cloud);
     const local = localBankMap.get(cloud.id);
     if (!local || cloud.updatedAt > local.updatedAt) {
       await rhymeBankRepo.put(cloud);
@@ -131,10 +155,17 @@ export async function syncAllWithCloud(uid: string): Promise<{
   const localLex = await lexiconRepo.getAllCustom();
   const localLexMap = new Map(localLex.map((e) => [e.id, e]));
   const cloudLexSnap = await getDocs(collection(db, 'users', uid, 'customLexicon'));
-  const cloudLexIds = new Set(cloudLexSnap.docs.map((d) => d.id));
+  const cloudLexIds = new Set<string>();
 
   for (const snap of cloudLexSnap.docs) {
-    const cloud = snap.data() as LexiconEntry;
+    let cloud: ReturnType<typeof parseLexicon>;
+    try {
+      cloud = parseLexicon(snap.data());
+      if (cloud.id !== snap.id) continue;
+    } catch {
+      continue;
+    }
+    cloudLexIds.add(cloud.id);
     if (!localLexMap.has(cloud.id)) {
       await lexiconRepo.putCustom(cloud);
       pulled++;
@@ -154,10 +185,17 @@ export async function syncAllWithCloud(uid: string): Promise<{
   const localAdlibs = await adlibLibraryRepo.getAll();
   const localAdlibMap = new Map(localAdlibs.map((a) => [a.id, a]));
   const cloudAdlibSnap = await getDocs(collection(db, 'users', uid, 'adlibLibrary'));
-  const cloudAdlibIds = new Set(cloudAdlibSnap.docs.map((d) => d.id));
+  const cloudAdlibIds = new Set<string>();
 
   for (const snap of cloudAdlibSnap.docs) {
-    const cloud = snap.data() as AdlibTemplate;
+    let cloud: ReturnType<typeof parseAdlibTemplate>;
+    try {
+      cloud = parseAdlibTemplate(snap.data());
+      if (cloud.id !== snap.id) continue;
+    } catch {
+      continue;
+    }
+    cloudAdlibIds.add(cloud.id);
     if (!localAdlibMap.has(cloud.id)) {
       await adlibLibraryRepo.put(cloud);
       pulled++;
@@ -173,13 +211,13 @@ export async function syncAllWithCloud(uid: string): Promise<{
     }
   }
 
-  // Commit batched writes in chunks <= 400 ops
+  // Commit batched writes in chunks <= 400 ops (full-doc overwrite so cleared optional fields do not resurrect)
   const BATCH_LIMIT = 400;
   for (let i = 0; i < pendingWrites.length; i += BATCH_LIMIT) {
     const chunk = pendingWrites.slice(i, i + BATCH_LIMIT);
     const batch = writeBatch(db);
     for (const op of chunk) {
-      batch.set(op.ref, op.data, { merge: true });
+      batch.set(op.ref, op.data);
     }
     await batch.commit();
     for (const op of chunk) {

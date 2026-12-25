@@ -11,7 +11,7 @@ const CSP = [
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob:",
   "font-src 'self' data:",
-  "connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com wss://*.firebaseio.com",
+  "connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com",
   "media-src 'self' blob:",
   "worker-src 'self' blob:",
   "object-src 'none'",
@@ -43,6 +43,8 @@ export default defineConfig({
     target: 'es2022',
     sourcemap: false,
     chunkSizeWarningLimit: 700,
+    assetsInlineLimit: (filePath: string) =>
+      /\.(woff2?|ttf|otf)$/i.test(filePath) ? false : undefined,
     rollupOptions: {
       input: {
         main: 'index.html',
@@ -51,8 +53,15 @@ export default defineConfig({
       },
       output: {
         manualChunks(id) {
+          if (
+            id.includes('node_modules/firebase/firestore') ||
+            id.includes('node_modules/@firebase/firestore') ||
+            id.includes('node_modules/@firebase/webchannel-wrapper')
+          ) {
+            return 'vendor-firebase-firestore';
+          }
           if (id.includes('node_modules/firebase') || id.includes('node_modules/@firebase')) {
-            return 'vendor-firebase';
+            return 'vendor-firebase-auth';
           }
           if (id.includes('node_modules/@dnd-kit')) {
             return 'vendor-dnd-kit';

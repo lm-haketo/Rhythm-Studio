@@ -49,7 +49,7 @@
   position: relative;
   width: 100%;
   max-width: 400px;
-  min-height: 520px;
+  min-height: 460px;
   border-radius: 14px;
   background: var(--ux-surface);
   box-shadow: 0 0 0 1px var(--ux-line), 0 24px 48px -32px var(--ux-shadow-strong);
@@ -81,7 +81,7 @@
 .u062-pane {
   position: absolute;
   inset: 0;
-  padding: 28px 26px 24px;
+  padding: 22px 24px 20px;
   display: flex;
   flex-direction: column;
   transition: transform 0.6s var(--ux-ease), opacity 0.4s;
@@ -120,7 +120,7 @@
 
 .u062-f label {
   display: block;
-  margin-bottom: 6px;
+  margin-bottom: 4px;
   font-size: 12.5px;
   font-weight: 700;
   color: var(--ux-ink-2);
@@ -130,7 +130,7 @@
   position: relative;
   display: flex;
   align-items: center;
-  height: 48px;
+  height: 42px;
   border-radius: 10px;
   background: var(--ux-surface-2);
   box-shadow: inset 0 0 0 1px var(--ux-line);
@@ -380,8 +380,8 @@
 }
 
 .u062-foot {
-  margin-top: 14px;
-  padding-top: 12px;
+  margin-top: 10px;
+  padding-top: 10px;
   border-top: 1px solid var(--ux-line);
   display: flex;
   align-items: center;
@@ -945,7 +945,7 @@
   max-width: 100%;
   min-width: 0;
   overflow: hidden;
-  padding: 10px;
+  padding: 8px;
   border-radius: 10px;
   background: var(--ux-surface-2);
   box-shadow: inset 0 0 0 1px var(--ux-line);
@@ -965,8 +965,8 @@
   align-items: center;
   gap: 8px;
   min-width: 0;
-  height: 36px;
-  padding: 0 8px;
+  min-height: 32px;
+  padding: 4px 8px;
   border-radius: 8px;
   font-size: 12.5px;
   color: var(--ux-ink);
@@ -991,8 +991,8 @@
 }
 
 .u411-all {
-  height: 44px;
-  margin-bottom: 6px;
+  min-height: 38px;
+  margin-bottom: 4px;
   background: var(--ux-surface-3);
   font-size: 13.5px;
   font-weight: 700;
@@ -1119,19 +1119,19 @@
 .u411-nm {
   flex: 1;
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.35;
 }
 
 /* ============================================================================
    #404 Password strength meter
    ============================================================================ */
 .u404-meter {
-  margin-top: 8px;
+  margin-top: 6px;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 4px;
 }
 
 .u404-bars {
@@ -1143,7 +1143,8 @@
 
 .u404-seg {
   border-radius: 999px;
-  background: var(--ux-surface-3);
+  background: var(--ux-line-2);
+  background: light-dark(rgba(20, 20, 25, 0.18), var(--ux-surface-3));
   transition: background-color 0.25s var(--ux-ease);
 }
 
@@ -1229,8 +1230,8 @@
   grid-template: minmax(0, 1fr) / minmax(0, 1fr);
   place-items: center;
   width: 100%;
-  height: 44px;
-  margin-top: 10px;
+  height: 40px;
+  margin-top: 8px;
   border: 0;
   border-radius: 10px;
   background: var(--ux-surface-3);

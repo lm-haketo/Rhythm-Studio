@@ -76,23 +76,23 @@ const SignUpPage: React.FC = () => {
     <AuthSplitShell footerNote="Rhythm Studio · Tuân thủ Luật Bảo vệ dữ liệu cá nhân 91/2025/QH15">
       <div
         data-testid="signup-card"
-        className="w-full min-w-0 overflow-hidden rounded-[14px] p-6 sm:p-7"
+        className="w-full min-w-0 overflow-hidden rounded-[14px] p-5 sm:p-6"
         style={{
           background: 'var(--ux-surface)',
           boxShadow: '0 0 0 1px var(--ux-line), 0 24px 48px -32px var(--ux-shadow-strong)',
         }}
       >
-        <div className="mb-5">
+        <div className="mb-3">
           <span className="u062-logo" aria-hidden="true">
             <Disc3 size={22} />
           </span>
           <h1
-            className="mt-4 mb-1 text-2xl font-extrabold tracking-tight"
+            className="mt-2.5 mb-0.5 text-xl font-extrabold tracking-tight"
             style={{ color: 'var(--ux-ink)' }}
           >
             Tạo tài khoản
           </h1>
-          <p className="text-[13.5px]" style={{ color: 'var(--ux-ink-3)' }}>
+          <p className="text-[13px]" style={{ color: 'var(--ux-ink-3)' }}>
             Đồng bộ project sáng tác giữa các thiết bị với Rhythm Studio
           </p>
         </div>
@@ -114,7 +114,7 @@ const SignUpPage: React.FC = () => {
             </a>
           </div>
         ) : (
-          <div className="space-y-3 min-w-0">
+          <div className="space-y-2.5 min-w-0">
             <div className="u062-f" style={{ marginBottom: 0 }}>
               <label htmlFor="signup-name">Nghệ danh / Tên hiển thị (tùy chọn)</label>
               <div className="u062-box">

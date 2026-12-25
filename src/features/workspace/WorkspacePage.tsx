@@ -1,4 +1,4 @@
-﻿import { useEffect, useMemo, useRef, useState } from 'react';
+﻿import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowDown,
   ArrowRight,
@@ -58,6 +58,71 @@ const SECTION_BADGE_CLASS: Record<string, string> = {
   skit: 'border border-cyan-500/25 bg-cyan-500/[0.12] text-cyan-700 dark:text-cyan-300',
 };
 
+interface LyricLineTextareaProps {
+  lineId: string;
+  barNumber: number;
+  value: string;
+  fontSize: number;
+  rhymeHighlight: boolean;
+  registerRef: (id: string, el: HTMLTextAreaElement | null) => void;
+  onChange: (value: string) => void;
+  onKeyDown: (e: React.KeyboardEvent<HTMLTextAreaElement>) => void;
+  onSelect: (e: React.SyntheticEvent<HTMLTextAreaElement>) => void;
+}
+
+const LyricLineTextarea = memo(function LyricLineTextarea({
+  lineId,
+  barNumber,
+  value,
+  fontSize,
+  rhymeHighlight,
+  registerRef,
+  onChange,
+  onKeyDown,
+  onSelect,
+}: LyricLineTextareaProps) {
+  const localRef = useRef<HTMLTextAreaElement | null>(null);
+  const [width, setWidth] = useState(0);
+
+  useEffect(() => {
+    const el = localRef.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver((entries) => {
+      const nextWidth = Math.round(entries[0]?.contentRect.width ?? 0);
+      setWidth((prev) => (prev === nextWidth ? prev : nextWidth));
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  useLayoutEffect(() => {
+    const el = localRef.current;
+    if (!el) return;
+    el.style.height = 'auto';
+    el.style.height = `${el.scrollHeight}px`;
+  }, [value, fontSize, width]);
+
+  return (
+    <textarea
+      rows={1}
+      ref={(el) => {
+        localRef.current = el;
+        registerRef(lineId, el);
+      }}
+      aria-label={`Bar ${barNumber} lyrics`}
+      style={{ fontSize: `${fontSize}px` }}
+      className={`relative block w-full resize-none overflow-hidden whitespace-pre-wrap break-words bg-transparent py-1.5 leading-[1.8] outline-none placeholder:text-ink-3/45 ${
+        rhymeHighlight && value ? 'text-transparent caret-ink' : 'text-ink'
+      }`}
+      placeholder="Viết câu rap tại đây (nhấn Enter để xuống bar mới)…"
+      value={value}
+      onChange={(e) => onChange(e.target.value)}
+      onKeyDown={onKeyDown}
+      onSelect={onSelect}
+    />
+  );
+});
+
 export function WorkspacePage() {
   const project = useProjectStore((s) => s.getActiveProject());
   const createProject = useProjectStore((s) => s.createProject);
@@ -71,10 +136,11 @@ export function WorkspacePage() {
   const showToast = useUiStore((s) => s.showToast);
   const editorFontSize = useUiStore((s) => s.prefs.editorFontSize);
   const lineRefs = useRef<Record<string, HTMLTextAreaElement | null>>({});
+  const drawerRef = useRef<HTMLElement | null>(null);
+  const hintsRef = useRef<HTMLDivElement | null>(null);
 
   const [drawer, setDrawer] = useState<'none' | 'story' | 'versions'>('none');
   const [diffIds, setDiffIds] = useState<[string, string] | null>(null);
-  const [lastDraft, setLastDraft] = useState('');
   const [rhymeHighlight, setRhymeHighlight] = useState(true);
   const [showChordOverlay, setShowChordOverlay] = useState(true);
   const [showQuickChordBar, setShowQuickChordBar] = useState(false);
@@ -112,17 +178,13 @@ export function WorkspacePage() {
     }, 0);
   }, [activeSection]);
 
+  const projectId = project?.id;
+
   useEffect(() => {
-    if (!project) return;
+    if (!projectId) return;
     const onKeyDown = (e: KeyboardEvent) => {
       const mod = e.ctrlKey || e.metaKey;
-      if (mod && e.key.toLowerCase() === 's') {
-        e.preventDefault();
-        void useProjectStore
-          .getState()
-          .saveVersion('manual', `Snapshot ${new Date().toLocaleTimeString('vi-VN')}`)
-          .then(() => showToast('Đã lưu snapshot phiên bản.', 'ok'));
-      } else if (mod && e.shiftKey && e.key.toLowerCase() === 'r') {
+      if (mod && e.shiftKey && e.key.toLowerCase() === 'r') {
         e.preventDefault();
         setRhymeHighlight((v) => !v);
       } else if (mod && e.shiftKey && e.key.toLowerCase() === 'p') {
@@ -132,15 +194,27 @@ export function WorkspacePage() {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [project, showToast]);
+  }, [projectId]);
 
   useEffect(() => {
-    if (!project) return;
+    if (!projectId) return;
     const timer = window.setTimeout(() => {
       void useProjectStore.getState().saveVersion('auto', 'Tự lưu điểm kiểm tra');
     }, 180_000);
     return () => window.clearTimeout(timer);
-  }, [project]);
+  }, [projectId]);
+
+  useEffect(() => {
+    if (drawer !== 'none') {
+      drawerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+  }, [drawer]);
+
+  useEffect(() => {
+    if (showHints) {
+      hintsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+  }, [showHints]);
 
   if (!project) {
     return (
@@ -219,6 +293,9 @@ export function WorkspacePage() {
       };
     });
     focus(activeSection.id, line.id);
+    window.requestAnimationFrame(() => {
+      lineRefs.current[line.id]?.focus();
+    });
   };
 
   const addSectionTemplate = async (type: LyricSection['type'], barCount: number) => {
@@ -260,6 +337,9 @@ export function WorkspacePage() {
       };
     });
     focus(activeSection.id, copy.id);
+    window.requestAnimationFrame(() => {
+      lineRefs.current[copy.id]?.focus();
+    });
   };
 
   const removeLineAt = async (index: number) => {
@@ -466,7 +546,7 @@ export function WorkspacePage() {
                 className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 font-mono text-xs font-semibold text-amber-700 transition-colors hover:bg-hover dark:text-amber-300"
               >
                 <Music className="h-3 w-3" aria-hidden="true" />
-                <span>{project.musicalKey || 'Giọng'}</span>
+                <span>{project.musicalKey || 'Giọng: Chưa đặt'}</span>
               </button>
               <button
                 type="button"
@@ -635,7 +715,7 @@ export function WorkspacePage() {
 
       {/* Thanh gợi ý sáng tác + mẫu section nhanh */}
       {showHints && (
-        <div className="border-b border-line bg-panel/60 px-4 py-2 text-xs text-ink-2">
+        <div ref={hintsRef} className="border-b border-line bg-panel/60 px-4 py-2 text-xs text-ink-2">
           <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-2.5">
               <span>
@@ -799,26 +879,18 @@ export function WorkspacePage() {
                               )}
                             </div>
                           )}
-                          <textarea
-                            rows={1}
-                            ref={(el) => {
-                              lineRefs.current[line.id] = el;
-                              if (el) {
-                                el.style.height = 'auto';
-                                el.style.height = `${el.scrollHeight}px`;
-                              }
-                            }}
-                            aria-label={`Bar ${line.barStart + 1} lyrics`}
-                            style={{ fontSize: `${editorFontSize}px` }}
-                            className={`relative block w-full resize-none overflow-hidden whitespace-pre-wrap break-words bg-transparent py-1.5 leading-[1.8] outline-none placeholder:text-ink-3/45 ${
-                              rhymeHighlight && line.text ? 'text-transparent caret-ink' : 'text-ink'
-                            }`}
-                            placeholder="Viết câu rap tại đây (nhấn Enter để xuống bar mới)…"
+                          <LyricLineTextarea
+                            lineId={line.id}
+                            barNumber={line.barStart + 1}
                             value={line.text}
-                            onChange={(e) => {
-                              e.currentTarget.style.height = 'auto';
-                              e.currentTarget.style.height = `${e.currentTarget.scrollHeight}px`;
-                              void updateLine(line.id, e.target.value);
+                            fontSize={editorFontSize}
+                            rhymeHighlight={rhymeHighlight}
+                            registerRef={(id, el) => {
+                              if (el) lineRefs.current[id] = el;
+                              else delete lineRefs.current[id];
+                            }}
+                            onChange={(val) => {
+                              void updateLine(line.id, val);
                             }}
                             onKeyDown={(e) => {
                               if (e.key === 'Enter' && !e.shiftKey) {
@@ -909,7 +981,10 @@ export function WorkspacePage() {
 
         {/* Drawer phụ bên phải: Mạch truyện (8-beat) hoặc Lịch sử phiên bản */}
         {drawer !== 'none' && (
-          <aside className="absolute inset-y-0 right-0 z-20 w-[min(340px,92vw)] shrink-0 overflow-y-auto border-l border-line bg-panel p-4 shadow-studio lg:static lg:z-auto lg:w-80 lg:shadow-none">
+          <aside
+            ref={drawerRef}
+            className="absolute inset-y-0 right-0 z-20 w-[min(340px,92vw)] shrink-0 overflow-y-auto border-l border-line bg-panel p-4 shadow-studio lg:static lg:z-auto lg:w-80 lg:shadow-none"
+          >
             {drawer === 'story' && (
               <div>
                 <div className="mb-2 flex items-center justify-between border-b border-line pb-2.5">
@@ -1081,19 +1156,6 @@ export function WorkspacePage() {
         )}
       </div>
 
-      {lastDraft && (
-        <div className="studio-glass fixed bottom-4 right-4 max-w-sm rounded-lg border border-line p-3 shadow-studio">
-          <button
-            type="button"
-            className="float-right text-xs text-ink-3 hover:text-ink"
-            onClick={() => setLastDraft('')}
-          >
-            Đóng
-          </button>
-          <p className="text-xs text-ink-3">Gợi ý nối ý</p>
-          <p className="mt-1 text-sm text-ink">{lastDraft}</p>
-        </div>
-      )}
       {teleprompterOpen && (
         <TeleprompterModal
           title={project.title}
@@ -1175,11 +1237,11 @@ export function ContextualSuggestionsPanel({ onDraft }: { onDraft?: (value: stri
             <Button
               size="sm"
               variant="ghost"
-              onClick={() =>
-                onDraft?.(
-                  `Ý chuyển tiếp (${linkedBeat?.label ?? 'câu sau'}): thử đối lập hình ảnh với "${selected}".`,
-                )
-              }
+              onClick={() => {
+                const draft = `Ý chuyển tiếp (${linkedBeat?.label ?? 'câu sau'}): thử đối lập hình ảnh với "${selected}".`;
+                onDraft?.(draft);
+                useUiStore.getState().showToast(draft, 'info');
+              }}
             >
               Gợi ý nối câu
             </Button>

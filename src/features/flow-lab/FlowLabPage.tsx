@@ -90,19 +90,7 @@ export function FlowLabPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [project?.id, loadProjectStems]);
 
-  // Phím tắt Space để Play/Pause
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      const tag = (e.target as HTMLElement | null)?.tagName;
-      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
-      if (e.code === 'Space') {
-        e.preventDefault();
-        void togglePlay();
-      }
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [togglePlay]);
+  // Đã bỏ phím tắt Space trùng lặp — App.tsx xử lý Play/Pause toàn cục.
 
   const activeSection = useMemo(() => {
     if (!project) return undefined;
@@ -220,25 +208,47 @@ export function FlowLabPage() {
   };
 
   const handleApplyPattern = (patternId: FlowPatternId) => {
-    if (!activeVariation) {
-      if (activeSection) handleLoadSectionToTimeline(activeSection);
+    const ticksPerBar = getTicksPerBar(grid.timeSignature);
+    const hasExistingTokens =
+      Boolean(activeVariation) && (activeVariation?.tokens.length ?? 0) > 0;
+    const baseTokens = hasExistingTokens
+      ? activeVariation!.tokens
+      : activeSection
+        ? buildInitialTokensFromSection(activeSection, ticksPerBar)
+        : [];
+    if (baseTokens.length === 0) {
+      showToast('Hãy thêm lời rap vào section trước khi áp dụng mẫu flow.', 'info');
       return;
     }
     const { tokens, rests } = applyFlowPattern(
-      activeVariation.tokens,
+      baseTokens,
       patternId,
       grid.timeSignature,
       0,
     );
-    ensureSessionAndUpdate((s) => ({
-      ...s,
-      updatedAt: Date.now(),
-      variations: s.variations.map((v) =>
-        v.id === activeVariation.id
-          ? { ...v, patternId, tokens, rests, updatedAt: Date.now() }
-          : v,
-      ),
-    }));
+    ensureSessionAndUpdate((s) => {
+      const targetVarId =
+        s.variations.find((v) => v.id === activeVariation?.id)?.id ??
+        s.activeVariationId;
+      return {
+        ...s,
+        updatedAt: Date.now(),
+        variations: s.variations.map((v) =>
+          v.id === targetVarId
+            ? {
+                ...v,
+                sourceLineIds: hasExistingTokens
+                  ? v.sourceLineIds
+                  : activeSection?.lines.map((l) => l.id) ?? v.sourceLineIds,
+                patternId,
+                tokens,
+                rests,
+                updatedAt: Date.now(),
+              }
+            : v,
+        ),
+      };
+    });
     showToast(`Đã áp dụng mẫu "${FLOW_PATTERN_PRESETS[patternId].nameVi}".`, 'info');
   };
 
