@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import {
+  BottomTransportBar,
   FeatureSlot,
   LeftSidebar,
   LegalModal,
@@ -201,6 +202,7 @@ export function App() {
         <RightPanel />
       </div>
 
+      <BottomTransportBar />
       <MobileNav />
       <LegalModal />
       {authModalOpen && (
