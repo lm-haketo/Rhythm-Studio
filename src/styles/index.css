@@ -309,11 +309,15 @@
   .u226-hero {
     position: relative;
     overflow: hidden;
-    border-radius: 20px;
+    border-radius: 16px;
     background: var(--ux-surface);
     box-shadow: 0 0 0 1px var(--ux-line), 0 24px 48px -32px var(--ux-shadow-strong);
     --mx: -260px;
     --my: -260px;
+  }
+
+  [data-theme='dark'] .u226-hero {
+    background: #07080f;
   }
 
   .u226-gd,
@@ -329,17 +333,17 @@
     background-image:
       linear-gradient(var(--ux-line) 1px, transparent 1px),
       linear-gradient(90deg, var(--ux-line) 1px, transparent 1px);
-    -webkit-mask-image: radial-gradient(80% 75% at 50% 45%, #000, transparent);
-    mask-image: radial-gradient(80% 75% at 50% 45%, #000, transparent);
+    -webkit-mask-image: radial-gradient(75% 70% at 50% 45%, #000, transparent);
+    mask-image: radial-gradient(75% 70% at 50% 45%, #000, transparent);
   }
 
   .u226-gl {
     background-image:
-      linear-gradient(rgb(var(--c-beat) / 0.18) 1px, transparent 1px),
-      linear-gradient(90deg, rgb(var(--c-beat) / 0.18) 1px, transparent 1px);
-    -webkit-mask-image: radial-gradient(120px 120px at var(--mx) var(--my), #000, transparent);
-    mask-image: radial-gradient(120px 120px at var(--mx) var(--my), #000, transparent);
-    transition: opacity 0.35s var(--ux-ease);
+      linear-gradient(rgba(129, 140, 248, 0.55) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(129, 140, 248, 0.55) 1px, transparent 1px);
+    -webkit-mask-image: radial-gradient(110px 110px at var(--mx) var(--my), #000, transparent);
+    mask-image: radial-gradient(110px 110px at var(--mx) var(--my), #000, transparent);
+    transition: opacity 0.4s var(--ux-ease);
   }
 
   .u226-cv {
@@ -353,14 +357,18 @@
   .u226-glow {
     position: absolute;
     left: 50%;
-    top: 42%;
+    top: 44%;
     width: 320px;
     height: 200px;
     margin: -100px 0 0 -160px;
     border-radius: 50%;
-    background: radial-gradient(closest-side, var(--ux-accent-soft), transparent);
-    filter: blur(14px);
+    background: radial-gradient(closest-side, rgba(99, 102, 241, 0.14), transparent);
+    filter: blur(12px);
     pointer-events: none;
+  }
+
+  [data-theme='dark'] .u226-glow {
+    background: radial-gradient(closest-side, rgba(99, 102, 241, 0.28), transparent);
   }
 
   /* Lucian #436 — Animated Delete Confirmation Dialog */
