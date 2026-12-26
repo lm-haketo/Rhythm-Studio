@@ -17,6 +17,7 @@ import {
   Plus,
   SlidersHorizontal,
   Sparkles,
+  Trash2,
 } from 'lucide-react';
 import { useAuthStore } from '../../state/useAuthStore';
 import { useProjectStore } from '../../state/useProjectStore';
@@ -359,7 +360,8 @@ export function WorkspacePage() {
 
   const removeLineAt = async (index: number) => {
     if (!activeSection || activeSection.lines.length <= 1) return;
-    const prevLine = activeSection.lines[Math.max(0, index - 1)];
+    const nextFocusLine =
+      index > 0 ? activeSection.lines[index - 1] : activeSection.lines[1];
     await updateSection(activeSection.id, (s) => {
       const next = s.lines.filter((_, idx) => idx !== index);
       return {
@@ -367,10 +369,10 @@ export function WorkspacePage() {
         lines: next.map((item, idx) => ({ ...item, barStart: idx })),
       };
     });
-    if (prevLine) {
-      focus(activeSection.id, prevLine.id);
+    if (nextFocusLine) {
+      focus(activeSection.id, nextFocusLine.id);
       window.requestAnimationFrame(() => {
-        lineRefs.current[prevLine.id]?.focus();
+        lineRefs.current[nextFocusLine.id]?.focus();
       });
     }
   };
@@ -1078,10 +1080,27 @@ export function WorkspacePage() {
                         </div>
                       </div>
 
-                      {/* Right Margin Syllable Counter */}
-                      <span className="w-12 shrink-0 select-none pr-2 text-right font-mono text-[10px] tabular-nums text-ink-3 sm:w-14 sm:text-[11px]">
-                        {syllableCount > 0 ? `${syllableCount} âm` : ''}
-                      </span>
+                      {/* Right Margin Syllable Counter & Delete Action */}
+                      <div className="flex shrink-0 items-center justify-end gap-1 pr-1.5 sm:pr-2">
+                        <span className="w-10 select-none text-right font-mono text-[10px] tabular-nums text-ink-3 sm:w-12 sm:text-[11px]">
+                          {syllableCount > 0 ? `${syllableCount} âm` : ''}
+                        </span>
+                        {activeSection.lines.length > 1 && (
+                          <button
+                            type="button"
+                            aria-label={`Xóa dòng ${line.barStart + 1}`}
+                            title="Xóa dòng này"
+                            onClick={() => void removeLineAt(i)}
+                            className={`inline-flex h-6 w-6 items-center justify-center rounded-md text-ink-3 transition-all hover:bg-danger/10 hover:text-danger focus-visible:opacity-100 ${
+                              isFocused
+                                ? 'opacity-100'
+                                : 'opacity-50 sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100'
+                            }`}
+                          >
+                            <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                          </button>
+                        )}
+                      </div>
                     </div>
                   );
                 })}
