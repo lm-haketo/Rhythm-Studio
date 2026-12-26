@@ -31,6 +31,7 @@ import { Badge } from '../../components/ui/Badge';
 import { EmptyState } from '../../components/ui/EmptyState';
 import { safeHttpsUrl } from '../../storage/validate';
 import { diffVersionPayloads } from '../../engines/story';
+import { generateSpoonerisms } from '../../engines/phonology';
 import {
   getDiatonicChords,
   playChordPreview,
@@ -1457,6 +1458,7 @@ export function ContextualSuggestionsPanel({ onDraft }: { onDraft?: (value: stri
   const compute = useAdlibStore((s) => s.computeSuggestions);
   const [results, setResults] = useState<string[]>([]);
   const selected = selection?.selectedText ?? '';
+  const spoonerisms = useMemo(() => generateSpoonerisms(selected), [selected]);
   const linkedBeat = project?.storyBeats.find((b) =>
     b.linkedSectionIds.includes(selection?.sectionId ?? ''),
   );
@@ -1530,6 +1532,29 @@ export function ContextualSuggestionsPanel({ onDraft }: { onDraft?: (value: stri
               Flow Lab
             </Button>
           </div>
+          {spoonerisms.length > 0 && (
+            <div className="space-y-1.5 border-t border-line/70 pt-2">
+              <p className="text-[11px] font-medium text-ink-3">Đảo vần nhanh (bấm để chép)</p>
+              <div className="flex flex-wrap gap-1.5">
+                {spoonerisms.map((variant) => (
+                  <button
+                    key={variant.id}
+                    type="button"
+                    title={variant.label}
+                    onClick={() => {
+                      void navigator.clipboard?.writeText(variant.text);
+                      useUiStore
+                        .getState()
+                        .showToast(`Đã sao chép đảo vần "${variant.text}"`, 'ok');
+                    }}
+                    className="rounded-full border border-line bg-well px-2.5 py-1 text-xs font-medium text-ink-2 transition-colors hover:border-ink-3/60 hover:bg-elevated hover:text-ink"
+                  >
+                    {variant.text}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
           {results.length > 0 && (
             <div className="flex flex-wrap gap-1.5">
               {results.map((item) => (

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  ArrowLeftRight,
   AudioLines,
   BookmarkPlus,
   Check,
@@ -15,7 +16,12 @@ import { Button } from '../../components/ui/Button';
 import { useRhymeStore } from '../../state/useRhymeStore';
 import { useProjectStore } from '../../state/useProjectStore';
 import { useUiStore } from '../../state/useUiStore';
-import { analyzePhrase } from '../../engines/phonology';
+import {
+  analyzePhrase,
+  generateSpoonerisms,
+  type SpoonerismPairMode,
+  type SpoonerismVariant,
+} from '../../engines/phonology';
 import type {
   Dialect,
   RhymeMatchResult,
@@ -54,6 +60,19 @@ const TONE_FILTERS: Array<{ value: NonNullable<RhymeSearchFilter['toneFilter']>;
 ];
 
 const EXAMPLE_WORDS = ['đêm', 'giấc mơ', 'giữa đêm đen', 'thành phố', 'lặng lẽ'];
+const SPOONERISM_EXAMPLES = [
+  'đầu tiên',
+  'cá mè',
+  'bánh mì thịt',
+  'giấc mơ',
+  'thành phố',
+  'cá mè một lứa',
+];
+const PAIR_MODE_OPTIONS: Array<{ value: SpoonerismPairMode; label: string }> = [
+  { value: 'outer', label: 'Đầu ↔ Cuối' },
+  { value: 'last_two', label: '2 từ cuối' },
+  { value: 'adjacent_pairs', label: 'Từng cặp' },
+];
 
 export const RHYME_TYPE_META: Record<
   RhymeType,
@@ -333,7 +352,10 @@ export function RhymeFinderPage() {
   const notify = useUiStore((s) => s.showToast);
 
   const [draft, setDraft] = useState(query);
+  const [mode, setMode] = useState<'rhyme' | 'spoonerism'>('rhyme');
+  const [pairMode, setPairMode] = useState<SpoonerismPairMode>('outer');
   const [selected, setSelected] = useState<RhymeMatchResult | null>(null);
+  const [selectedSpoonerismId, setSelectedSpoonerismId] = useState<string | null>(null);
   const [customWord, setCustomWord] = useState('');
   const [meaning, setMeaning] = useState('');
   const [copiedId, setCopiedId] = useState('');
@@ -342,12 +364,22 @@ export function RhymeFinderPage() {
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
   const searchInputRef = useRef<HTMLInputElement>(null);
 
+  const spoonerisms = useMemo(
+    () => generateSpoonerisms(draft, pairMode),
+    [draft, pairMode],
+  );
+  const draftWordCount = useMemo(
+    () => draft.trim().split(/\s+/).filter(Boolean).length,
+    [draft],
+  );
+
   useEffect(() => {
     void init(filter.dialect);
   }, [filter.dialect, init]);
 
   // Debounced search as user types for instant feel
   useEffect(() => {
+    if (mode !== 'rhyme') return;
     const clean = draft.trim();
     if (!clean) return;
     if (clean === query && results.length > 0) return;
@@ -355,7 +387,7 @@ export function RhymeFinderPage() {
       void search(clean);
     }, 180);
     return () => window.clearTimeout(timer);
-  }, [draft, query, results.length, search]);
+  }, [draft, mode, query, results.length, search]);
 
   useEffect(() => {
     setSelected((prev) =>
@@ -447,14 +479,18 @@ export function RhymeFinderPage() {
     notify(`Đã lưu "${r.text}" vào Kho vần.`, 'ok');
   };
 
-  const copyWord = (r: RhymeMatchResult) => {
-    void navigator.clipboard?.writeText(r.text).then(() => {
-      setCopiedId(r.entryId);
+  const copyText = (text: string, id: string) => {
+    void navigator.clipboard?.writeText(text).then(() => {
+      setCopiedId(id);
       window.setTimeout(() => setCopiedId(''), 1200);
     });
   };
 
-  const insertIntoActiveLine = async (r: RhymeMatchResult) => {
+  const copyWord = (r: RhymeMatchResult) => {
+    copyText(r.text, r.entryId);
+  };
+
+  const insertTextIntoActiveLine = async (text: string) => {
     if (!project) {
       notify('Hãy mở một dự án trước khi chèn từ vào lời.', 'warn');
       return;
@@ -466,8 +502,8 @@ export function RhymeFinderPage() {
     if (!targetSec || !targetLine) return;
 
     const nextText = targetLine.text.trimEnd()
-      ? `${targetLine.text.trimEnd()} ${r.text}`
-      : r.text;
+      ? `${targetLine.text.trimEnd()} ${text}`
+      : text;
     await mutateProject((p) => ({
       ...p,
       sections: p.sections.map((s) =>
@@ -481,7 +517,46 @@ export function RhymeFinderPage() {
           : s,
       ),
     }));
-    notify(`Đã chèn "${r.text}" vào dòng ${targetLine.barStart + 1}.`, 'ok');
+    notify(`Đã chèn "${text}" vào dòng ${targetLine.barStart + 1}.`, 'ok');
+  };
+
+  const insertIntoActiveLine = async (r: RhymeMatchResult) => {
+    await insertTextIntoActiveLine(r.text);
+  };
+
+  const addSpoonerismToBank = async (variant: SpoonerismVariant) => {
+    const anchor = draft.trim() || variant.text;
+    const existing = banks.find(
+      (b) => b.projectId === (project?.id ?? null) && b.anchorWord === anchor,
+    );
+    const item = {
+      id: `rb-${Date.now()}`,
+      text: variant.text,
+      rhymeTypes: ['near' as RhymeType],
+      phoneticScore: 95,
+      addedAt: Date.now(),
+    };
+    await saveBank(
+      existing
+        ? { ...existing, items: [...existing.items, item] }
+        : {
+            id: `rbg-${Date.now()}`,
+            projectId: project?.id ?? null,
+            title: `Đảo vần: ${anchor}`,
+            anchorWord: anchor,
+            dialect: filter.dialect,
+            items: [item],
+            updatedAt: Date.now(),
+          },
+    );
+    notify(`Đã lưu "${variant.text}" vào Kho vần.`, 'ok');
+  };
+
+  const searchRhymesForVariant = (text: string) => {
+    setDraft(text);
+    setQuery(text);
+    setMode('rhyme');
+    void search(text);
   };
 
   const grouped = useMemo(() => {
@@ -535,18 +610,54 @@ export function RhymeFinderPage() {
             Rhyme Finder · Ngữ âm 3 miền
           </p>
           <h1 className="mt-1 text-2xl font-bold tracking-tight text-ink">
-            Tìm vần tiếng Việt
+            {mode === 'rhyme' ? 'Tìm vần tiếng Việt' : 'Đảo vần (Nói lái)'}
           </h1>
         </div>
-        <div className="flex items-center gap-3">
-          <button
-            type="button"
-            onClick={() => setShowLegend((v) => !v)}
-            className="inline-flex items-center gap-1.5 rounded-full border border-line bg-panel px-2.5 py-1 text-xs text-ink-2 transition-colors hover:bg-elevated hover:text-ink"
+        <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
+          <div
+            className="inline-flex items-center rounded-full border border-line bg-well p-0.5 text-xs"
+            role="tablist"
+            aria-label="Chế độ công cụ vần"
           >
-            <HelpCircle className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Các loại vần</span>
-          </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={mode === 'rhyme'}
+              onClick={() => setMode('rhyme')}
+              className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-medium transition-colors ${
+                mode === 'rhyme'
+                  ? 'bg-ink text-canvas'
+                  : 'text-ink-2 hover:text-ink'
+              }`}
+            >
+              <Search className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Tìm vần</span>
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={mode === 'spoonerism'}
+              onClick={() => setMode('spoonerism')}
+              className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-medium transition-colors ${
+                mode === 'spoonerism'
+                  ? 'bg-ink text-canvas'
+                  : 'text-ink-2 hover:text-ink'
+              }`}
+            >
+              <ArrowLeftRight className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Đảo vần</span>
+            </button>
+          </div>
+          {mode === 'rhyme' && (
+            <button
+              type="button"
+              onClick={() => setShowLegend((v) => !v)}
+              className="inline-flex items-center gap-1.5 rounded-full border border-line bg-panel px-2.5 py-1 text-xs text-ink-2 transition-colors hover:bg-elevated hover:text-ink"
+            >
+              <HelpCircle className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Các loại vần</span>
+            </button>
+          )}
           <span className="font-mono text-xs tabular-nums text-ink-3">
             {stats
               ? `${stats.builtinCount.toLocaleString('vi-VN')} mục từ cục bộ`
@@ -580,15 +691,21 @@ export function RhymeFinderPage() {
         <form
           onSubmit={(e) => {
             e.preventDefault();
-            run();
+            if (mode === 'rhyme') run();
           }}
           className="flex gap-2"
         >
           <label className="sr-only" htmlFor="rhyme-query">
-            Từ hoặc cụm từ cần tìm vần
+            {mode === 'rhyme'
+              ? 'Từ hoặc cụm từ cần tìm vần'
+              : 'Cụm từ cần đảo vần (tối thiểu 2 từ)'}
           </label>
           <div className="flex min-w-0 flex-1 items-center gap-2.5 rounded-xl border border-line bg-well px-3 sm:gap-3 sm:px-3.5">
-            <Search className="h-4 w-4 shrink-0 text-ink-3" aria-hidden="true" />
+            {mode === 'rhyme' ? (
+              <Search className="h-4 w-4 shrink-0 text-ink-3" aria-hidden="true" />
+            ) : (
+              <ArrowLeftRight className="h-4 w-4 shrink-0 text-ink-3" aria-hidden="true" />
+            )}
             <input
               ref={searchInputRef}
               id="rhyme-query"
@@ -597,32 +714,114 @@ export function RhymeFinderPage() {
                 setDraft(e.target.value);
                 setQuery(e.target.value);
               }}
-              placeholder="Nhập từ hoặc cụm từ (nhấn / để tìm nhanh)…"
+              placeholder={
+                mode === 'rhyme'
+                  ? 'Nhập từ hoặc cụm từ (nhấn / để tìm nhanh)…'
+                  : 'Nhập cụm 2 từ trở lên để đảo vần (vd: đầu tiên, bánh mì thịt)…'
+              }
               className="h-11 min-w-0 flex-1 bg-transparent text-sm text-ink outline-none placeholder:text-ink-3"
             />
           </div>
-          <Button type="submit" variant="primary" className="h-11 shrink-0 rounded-xl px-4 sm:px-5">
-            Dò vần
-          </Button>
+          {mode === 'rhyme' ? (
+            <Button type="submit" variant="primary" className="h-11 shrink-0 rounded-xl px-4 sm:px-5">
+              Dò vần
+            </Button>
+          ) : (
+            <Button
+              type="button"
+              variant="secondary"
+              disabled={!draft}
+              onClick={() => {
+                setDraft('');
+                setQuery('');
+                searchInputRef.current?.focus();
+              }}
+              className="h-11 shrink-0 rounded-xl px-4 sm:px-5"
+            >
+              Xóa
+            </Button>
+          )}
         </form>
 
-        {/* Mobile Filter Toggle */}
-        <div className="flex items-center justify-between gap-2 md:hidden">
-          <button
-            type="button"
-            aria-expanded={mobileFiltersOpen}
-            onClick={() => setMobileFiltersOpen((v) => !v)}
-            className="inline-flex min-w-0 items-center gap-1.5 rounded-lg border border-line bg-well px-2.5 py-1.5 text-xs font-medium text-ink-2 transition-colors hover:bg-hover hover:text-ink"
-          >
-            <SlidersHorizontal className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-            <span className="shrink-0">Bộ lọc</span>
-            <span className="truncate font-mono text-[11px] text-ink-3">
-              · {activeFilterSummary}
+        {/* Inline quick spoonerism strip inside Rhyme Finder */}
+        {mode === 'rhyme' && spoonerisms.length > 0 && (
+          <div className="flex flex-wrap items-center gap-2 border-t border-line/70 pt-2.5 text-xs">
+            <span className="inline-flex shrink-0 items-center gap-1 font-medium text-ink-3">
+              <ArrowLeftRight className="h-3.5 w-3.5" aria-hidden="true" />
+              Đảo vần nhanh:
             </span>
-          </button>
-        </div>
+            {spoonerisms.slice(0, 3).map((v) => (
+              <button
+                key={v.id}
+                type="button"
+                title={v.label}
+                onClick={() => {
+                  copyText(v.text, v.id);
+                  notify(`Đã sao chép "${v.text}"`, 'ok');
+                }}
+                className="rounded-full border border-line bg-well px-2.5 py-1 font-medium text-ink-2 transition-colors hover:border-ink-3/60 hover:bg-elevated hover:text-ink"
+              >
+                {v.text}
+              </button>
+            ))}
+            <button
+              type="button"
+              onClick={() => setMode('spoonerism')}
+              className="ml-auto font-medium text-ink-2 underline-offset-2 hover:text-ink hover:underline"
+            >
+              Xem tất cả →
+            </button>
+          </div>
+        )}
+
+        {/* Pair mode bar in Spoonerism mode for 3+ word phrases */}
+        {mode === 'spoonerism' && draftWordCount >= 3 && (
+          <div
+            className="flex flex-wrap items-center gap-2 border-t border-line/70 pt-2.5 text-xs"
+            role="group"
+            aria-label="Chọn cặp âm tiết để đảo"
+          >
+            <span className="text-ink-3">Cặp đảo:</span>
+            {PAIR_MODE_OPTIONS.map((opt) => {
+              const active = pairMode === opt.value;
+              return (
+                <button
+                  key={opt.value}
+                  type="button"
+                  onClick={() => setPairMode(opt.value)}
+                  className={`rounded-full px-2.5 py-1 transition-colors ${
+                    active
+                      ? 'bg-ink font-medium text-canvas'
+                      : 'border border-line bg-well text-ink-2 hover:bg-hover hover:text-ink'
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              );
+            })}
+          </div>
+        )}
+
+        {/* Mobile Filter Toggle */}
+        {mode === 'rhyme' && (
+          <div className="flex items-center justify-between gap-2 md:hidden">
+            <button
+              type="button"
+              aria-expanded={mobileFiltersOpen}
+              onClick={() => setMobileFiltersOpen((v) => !v)}
+              className="inline-flex min-w-0 items-center gap-1.5 rounded-lg border border-line bg-well px-2.5 py-1.5 text-xs font-medium text-ink-2 transition-colors hover:bg-hover hover:text-ink"
+            >
+              <SlidersHorizontal className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span className="shrink-0">Bộ lọc</span>
+              <span className="truncate font-mono text-[11px] text-ink-3">
+                · {activeFilterSummary}
+              </span>
+            </button>
+          </div>
+        )}
 
         {/* Inline Filter Rail */}
+        {mode === 'rhyme' && (
         <div
           className={
             mobileFiltersOpen
@@ -721,10 +920,136 @@ export function RhymeFinderPage() {
             />
           </label>
         </div>
+        )}
       </section>
 
       {/* Kết quả dạng Chip/Lưới gọn + Inspector bên phải */}
       <div className="grid min-w-0 gap-5 lg:grid-cols-[minmax(0,1.5fr)_320px]">
+        {mode === 'spoonerism' ? (
+          <section className="min-w-0 space-y-4">
+            <div className="flex items-center justify-between">
+              <h2 className="font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-ink-3">
+                Biến thể đảo vần ({spoonerisms.length})
+              </h2>
+              {draftWordCount >= 3 && (
+                <span className="font-mono text-[11px] text-ink-3">
+                  {PAIR_MODE_OPTIONS.find((o) => o.value === pairMode)?.label}
+                </span>
+              )}
+            </div>
+
+            {spoonerisms.length === 0 ? (
+              <div className="rounded-2xl border border-line bg-panel p-5">
+                <p className="text-sm text-ink-2">
+                  Nhập cụm từ tiếng Việt từ 2 từ trở lên để tạo biến thể nói lái / đảo vần (tự xử lý chính tả c/k, g/gh, ng/ngh, gi, qu, iê/yê và dấu thanh vần khép).
+                </p>
+                <div className="mt-3 flex flex-nowrap items-center gap-2 overflow-x-auto no-scrollbar [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:flex-wrap">
+                  <span className="inline-flex shrink-0 items-center gap-1 text-xs text-ink-3">
+                    <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                    Thử nhanh:
+                  </span>
+                  {SPOONERISM_EXAMPLES.map((phrase) => (
+                    <button
+                      key={phrase}
+                      type="button"
+                      onClick={() => {
+                        setDraft(phrase);
+                        setQuery(phrase);
+                        setSelectedSpoonerismId(null);
+                      }}
+                      className="shrink-0 whitespace-nowrap rounded-full border border-line bg-elevated px-3 py-1 text-xs font-medium text-ink-2 transition-colors hover:border-ink-3/60 hover:text-ink"
+                    >
+                      {phrase}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ) : (
+              <div className="grid gap-3 sm:grid-cols-2">
+                {spoonerisms.map((variant) => {
+                  const isActive = selectedSpoonerismId === variant.id;
+                  return (
+                    <article
+                      key={variant.id}
+                      onClick={() => {
+                        setSelectedSpoonerismId(variant.id);
+                        void inspect(variant.text, filter.dialect);
+                      }}
+                      className={`cursor-pointer rounded-2xl border p-4 transition-all duration-150 ${
+                        isActive
+                          ? 'border-ink/45 bg-elevated'
+                          : 'border-line bg-panel hover:border-ink-3/60 hover:bg-elevated/70'
+                      }`}
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="rounded-full border border-line bg-well px-2.5 py-0.5 text-[11px] font-medium text-ink-2">
+                          {variant.label}
+                        </span>
+                        {variant.toneAdjusted && (
+                          <span className="rounded-full bg-beat/10 px-2 py-0.5 font-mono text-[10px] text-beat">
+                            đã chỉnh thanh vần khép
+                          </span>
+                        )}
+                      </div>
+                      <p className="mt-3 text-xl font-bold tracking-tight text-ink">
+                        {variant.text}
+                      </p>
+                      <p className="mt-1 font-mono text-xs text-ink-3">
+                        {variant.formula}
+                      </p>
+                      <p className="mt-1.5 text-[11px] leading-relaxed text-ink-3">
+                        {variant.description}
+                      </p>
+                      <div
+                        className="mt-3 flex flex-wrap items-center gap-1.5 border-t border-line/70 pt-3"
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        <Button
+                          size="sm"
+                          variant="secondary"
+                          onClick={() => copyText(variant.text, variant.id)}
+                        >
+                          {copiedId === variant.id ? (
+                            <Check className="h-3.5 w-3.5 text-ok" aria-hidden="true" />
+                          ) : (
+                            <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                          )}
+                          <span>{copiedId === variant.id ? 'Đã chép' : 'Sao chép'}</span>
+                        </Button>
+                        {project && (
+                          <Button
+                            size="sm"
+                            variant="secondary"
+                            onClick={() => void insertTextIntoActiveLine(variant.text)}
+                          >
+                            <CornerDownLeft className="h-3.5 w-3.5" aria-hidden="true" />
+                            <span>Chèn vào lời</span>
+                          </Button>
+                        )}
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          onClick={() => searchRhymesForVariant(variant.text)}
+                        >
+                          <Search className="h-3.5 w-3.5" aria-hidden="true" />
+                          <span>Tìm vần</span>
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          onClick={() => void addSpoonerismToBank(variant)}
+                        >
+                          <BookmarkPlus className="h-3.5 w-3.5" aria-hidden="true" />
+                          <span>Lưu</span>
+                        </Button>
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+            )}
+          </section>
+        ) : (
         <section className="min-w-0 space-y-5">
           <div className="flex items-center justify-between">
             <h2 className="font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-ink-3">
@@ -841,10 +1166,11 @@ export function RhymeFinderPage() {
             </div>
           )}
         </section>
+        )}
 
         {/* Cột phải: Chi tiết từ đang chọn + Phân tích âm tiết + Thêm từ cá nhân */}
         <aside className="min-w-0 space-y-4">
-          {selected && (
+          {mode === 'rhyme' && selected && (
             <section className="rounded-2xl border border-line bg-panel p-4">
               <div className="flex items-start justify-between gap-2">
                 <div>
