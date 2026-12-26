@@ -3,12 +3,12 @@ import { getAuth, type Auth } from 'firebase/auth';
 import type { Firestore } from 'firebase/firestore';
 
 const DEFAULT_CONFIG = {
-  apiKey: import.meta.env.VITE_FIREBASE_API_KEY || 'AIzaSyDivadlw3u7g3s_isUTb3NSTs92ob1FA1k',
-  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN || 'rhythm-studio-vn.firebaseapp.com',
-  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID || 'rhythm-studio-vn',
-  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET || 'rhythm-studio-vn.firebasestorage.app',
-  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID || '365859329864',
-  appId: import.meta.env.VITE_FIREBASE_APP_ID || '1:365859329864:web:b7339406509b3458aa857d',
+  apiKey: import.meta.env.VITE_FIREBASE_API_KEY || '',
+  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN || '',
+  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID || '',
+  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET || '',
+  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID || '',
+  appId: import.meta.env.VITE_FIREBASE_APP_ID || '',
 };
 
 let cachedApp: FirebaseApp | null = null;
