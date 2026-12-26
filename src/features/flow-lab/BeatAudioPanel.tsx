@@ -166,7 +166,7 @@ export function BeatAudioPanel({ grid }: { grid: BeatGridConfig }) {
               Trống nền có sẵn (Beat Maker Lite)
             </span>
             <span className="text-[11px] text-ink-3 hidden sm:inline">
-              — Bấm Play để rap ngay, không cần tải file MP3
+              — Bấm Play để thử nhịp ngay, không cần tải file MP3
             </span>
           </div>
           <label className="flex items-center gap-2 text-[11px] text-ink-2">

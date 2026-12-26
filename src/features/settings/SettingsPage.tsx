@@ -315,7 +315,7 @@ export function SettingsPage() {
               >
                 <p className="text-xs font-semibold">Người mới</p>
                 <p className="mt-0.5 text-[11px] text-ink-3">
-                  Kèm gợi ý từng bước và mẫu bài rap dựng sẵn.
+                  Kèm gợi ý từng bước và mẫu bài hát dựng sẵn.
                 </p>
               </button>
               <button

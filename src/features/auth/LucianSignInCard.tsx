@@ -164,7 +164,7 @@ export const LucianSignInCard: React.FC<LucianSignInCardProps> = ({
                 setLocalError(null);
                 onClearError?.();
               }}
-              placeholder="rapper@example.com"
+              placeholder="artist@example.com"
               autoComplete="username"
               spellCheck={false}
             />

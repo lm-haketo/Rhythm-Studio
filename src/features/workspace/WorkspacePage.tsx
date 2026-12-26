@@ -118,7 +118,7 @@ const LyricLineTextarea = memo(function LyricLineTextarea({
       className={`relative block w-full resize-none overflow-hidden whitespace-pre-wrap break-words bg-transparent py-1.5 leading-[1.8] outline-none placeholder:text-ink-3/45 ${
         rhymeHighlight && value ? 'text-transparent caret-ink' : 'text-ink'
       }`}
-      placeholder="Viết câu rap tại đây (nhấn Enter để xuống bar mới)…"
+      placeholder="Viết lời bài hát tại đây (nhấn Enter để xuống bar mới)…"
       value={value}
       onChange={(e) => onChange(e.target.value)}
       onKeyDown={onKeyDown}

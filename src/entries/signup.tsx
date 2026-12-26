@@ -145,7 +145,7 @@ const SignUpPage: React.FC = () => {
                     setLocalError(null);
                     clearError();
                   }}
-                  placeholder="rapper@example.com"
+                  placeholder="artist@example.com"
                   autoComplete="email"
                   spellCheck={false}
                   required

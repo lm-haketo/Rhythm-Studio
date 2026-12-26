@@ -164,7 +164,7 @@ export function AdlibStudioPage() {
     const target =
       allLines.find((item) => item.line.id === effectiveTargetLineId) ?? allLines[0];
     if (!target) {
-      setMessage('Hãy thêm section và dòng rap trước khi đặt adlib.');
+      setMessage('Hãy thêm section và dòng lời trước khi đặt adlib.');
       return;
     }
     const now = Date.now();
@@ -401,7 +401,7 @@ export function AdlibStudioPage() {
                   <Search className="h-3.5 w-3.5 text-ink-3" aria-hidden="true" />
                   <input
                     type="search"
-                    aria-label="Tìm adlib hoặc câu rap"
+                    aria-label="Tìm adlib hoặc câu lời"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="Tìm adlib…"
@@ -421,7 +421,7 @@ export function AdlibStudioPage() {
                     <div key={entry.id} className="space-y-1.5 px-3.5 py-3 sm:px-4">
                       {refLine && (
                         <p className="truncate font-mono text-[11px] text-ink-3">
-                          Câu rap: “{refLine}”
+                          Câu lời: “{refLine}”
                         </p>
                       )}
                       <div className="grid grid-cols-[44px_minmax(0,1fr)] items-center gap-2 text-sm sm:grid-cols-[56px_minmax(0,1fr)_110px_auto]">

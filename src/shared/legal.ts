@@ -16,7 +16,7 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
     id: 'local',
     title: '1. Hai chế độ hoạt động: Khách cục bộ & Tài khoản đồng bộ tùy chọn',
     paragraphs: [
-      'Chế độ Khách (mặc định, không cần đăng nhập): Rhythm Studio chạy hoàn toàn trên trình duyệt của bạn. Lời rap, ghi chú, adlib, file beat, từ điển cá nhân và cài đặt chỉ được lưu trong IndexedDB và localStorage trên thiết bị này, không gửi dữ liệu ra ngoài.',
+      'Chế độ Khách (mặc định, không cần đăng nhập): Rhythm Studio chạy hoàn toàn trên trình duyệt của bạn. Lời bài hát, hợp âm, ghi chú, adlib, file beat, từ điển cá nhân và cài đặt chỉ được lưu trong IndexedDB và localStorage trên thiết bị này, không gửi dữ liệu ra ngoài.',
       'Chế độ Tài khoản (tùy chọn): khi bạn chủ động đăng nhập qua Firebase Auth, ứng dụng đồng bộ hóa chỉ dữ liệu văn bản và siêu dữ liệu (dự án, kho vần, từ điển cá nhân, mẫu adlib) với Cloud Firestore của riêng tài khoản bạn. File âm thanh (beat/stem) KHÔNG bao giờ được tải lên đám mây.',
     ],
   },

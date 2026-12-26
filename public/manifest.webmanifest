@@ -1,7 +1,7 @@
 {
-  "name": "Rhythm Studio — Phòng Sáng Tác Rap Tiếng Việt",
+  "name": "Rhythm Studio — Phòng Sáng Tác Nhạc Tiếng Việt",
   "short_name": "Rhythm Studio",
-  "description": "Phòng sáng tác rap tiếng Việt 100% local-first: tìm vần chuẩn ngữ âm 3 miền, flow lab, adlib studio.",
+  "description": "Phòng sáng tác nhạc tiếng Việt 100% local-first: viết lời, hợp âm, tìm vần 3 miền, flow lab, adlib studio.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

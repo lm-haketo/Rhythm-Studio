@@ -220,7 +220,7 @@ export function FlowLabPage() {
         ? buildInitialTokensFromSection(activeSection, ticksPerBar)
         : [];
     if (baseTokens.length === 0) {
-      showToast('Hãy thêm lời rap vào section trước khi áp dụng mẫu flow.', 'info');
+      showToast('Hãy thêm lời bài hát vào section trước khi áp dụng mẫu flow.', 'info');
       return;
     }
     const { tokens, rests } = applyFlowPattern(

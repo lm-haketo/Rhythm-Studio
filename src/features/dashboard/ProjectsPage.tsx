@@ -349,7 +349,7 @@ export function ProjectsPage() {
       <DeleteConfirmDialog
         open={Boolean(pendingDelete)}
         title="Xóa dự án này?"
-        description={`Toàn bộ lời rap, mạch truyện và lịch sử phiên bản của “${pendingDelete?.title ?? ''}” sẽ bị xóa vĩnh viễn.`}
+        description={`Toàn bộ lời bài hát, mạch truyện và lịch sử phiên bản của “${pendingDelete?.title ?? ''}” sẽ bị xóa vĩnh viễn.`}
         confirmLabel="Xóa dự án"
         onConfirm={confirmDelete}
         onClose={() => setPendingDelete(null)}

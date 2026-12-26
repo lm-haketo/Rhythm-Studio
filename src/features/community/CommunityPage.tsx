@@ -448,7 +448,7 @@ export function CommunityPage() {
             Dự án Công khai / Cộng đồng
           </h1>
           <p className="mt-0.5 text-xs text-ink-2">
-            Khám phá bản thảo lời rap được cộng đồng chia sẻ công khai, đọc chi tiết hoặc lưu bản sao về máy.
+            Khám phá các bài hát và bản thảo được cộng đồng chia sẻ công khai, đọc chi tiết hoặc lưu bản sao về máy.
           </p>
         </div>
         <Button

@@ -15,7 +15,7 @@ const TERMS: TermItem[] = [
     required: true,
     label: 'Điều khoản sử dụng Rhythm Studio',
     summary:
-      'Bạn toàn quyền sở hữu lời rap và bản phối tạo ra; không sử dụng nền tảng cho mục đích vi phạm bản quyền hoặc phát tán mã độc.',
+      'Bạn toàn quyền sở hữu lời bài hát và bản phối tạo ra; không sử dụng nền tảng cho mục đích vi phạm bản quyền hoặc phát tán mã độc.',
   },
   {
     id: 'privacy',

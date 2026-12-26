@@ -63,7 +63,7 @@ export const AuthSplitShell: React.FC<AuthSplitShellProps> = ({ children, footer
                   className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em]"
                   style={{ color: 'var(--ux-ink-2)' }}
                 >
-                  Rhythm Studio · Bàn sáng tác Rap Việt
+                  Rhythm Studio · Bàn sáng tác Nhạc Việt
                 </span>
               </div>
               <span
@@ -93,7 +93,7 @@ export const AuthSplitShell: React.FC<AuthSplitShellProps> = ({ children, footer
                   className="text-sm leading-relaxed"
                   style={{ color: 'var(--ux-ink-2)' }}
                 >
-                  Không gian làm việc chuyên biệt cho rapper và người viết nhạc Việt: loại bỏ sự
+                  Không gian làm việc chuyên biệt cho nhạc sĩ, ca sĩ và người viết lời Việt: loại bỏ sự
                   rời rạc giữa sổ tay viết lời, từ điển vần, vòng hợp âm và lưới beat.
                 </p>
               </div>

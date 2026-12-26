@@ -51,7 +51,7 @@ export const FLOW_PATTERN_PRESETS: Record<FlowPatternId, FlowPatternPreset> = {
     nameVi: 'Triplet Flow',
     descriptionVi: 'Chia ba (1/8T — 3 âm tiết/phách), lướt mượt kiểu trap hiện đại.',
     recommendedSubdivision: '1/8T',
-    tipVi: 'Giữ trọng âm nhẹ ở âm đầu mỗi cụm 3 để câu rap cuộn mượt.',
+    tipVi: 'Giữ trọng âm nhẹ ở âm đầu mỗi cụm 3 để câu nhạc cuộn mượt.',
   },
   'pause-break': {
     id: 'pause-break',

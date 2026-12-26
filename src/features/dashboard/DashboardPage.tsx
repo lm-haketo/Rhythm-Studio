@@ -176,7 +176,7 @@ export function DashboardPage() {
             <div className="space-y-3">
               <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-ink-3">
                 <span className="inline-block h-1.5 w-1.5 rounded-full bg-beat" aria-hidden="true" />
-                <span>Phòng sáng tác Rap & Hòa thanh · Lưu cục bộ</span>
+                <span>Phòng sáng tác Nhạc & Hòa thanh · Lưu cục bộ</span>
               </div>
 
               <h1 className="text-3xl font-bold tracking-[-0.03em] text-ink sm:text-4xl">

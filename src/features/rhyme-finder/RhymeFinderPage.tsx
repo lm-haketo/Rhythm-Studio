@@ -67,7 +67,7 @@ export const RHYME_TYPE_META: Record<
   near: {
     label: 'Vần gần',
     short: 'Vần gần',
-    tip: 'Âm chính hoặc âm cuối gần giống nhau, dễ lướt khi rap.',
+    tip: 'Âm chính hoặc âm cuối gần giống nhau, dễ lướt khi hát hoặc rap.',
   },
   slant: {
     label: 'Vần chệch (Slant)',

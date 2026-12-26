@@ -2,7 +2,7 @@
   "name": "rhythm-studio",
   "private": true,
   "version": "0.1.0",
-  "description": "Rhythm Studio — Phòng sáng tác rap tiếng Việt, local-first, không backend.",
+  "description": "Rhythm Studio — Phòng sáng tác nhạc tiếng Việt, local-first.",
   "license": "MIT",
   "type": "module",
   "scripts": {
