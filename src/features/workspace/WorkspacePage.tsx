@@ -1,13 +1,18 @@
 ﻿import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowDown,
+  ArrowLeft,
   ArrowRight,
   ArrowUp,
   BookOpen,
+  ChevronLeft,
+  ChevronRight,
   Clock3,
   Copy,
+  CopyPlus,
   Download,
   Globe,
+  GripVertical,
   HelpCircle,
   Highlighter,
   Link2,
@@ -150,6 +155,8 @@ export function WorkspacePage() {
   const lineRefs = useRef<Record<string, HTMLTextAreaElement | null>>({});
   const drawerRef = useRef<HTMLElement | null>(null);
   const hintsRef = useRef<HTMLDivElement | null>(null);
+  const sectionNavRef = useRef<HTMLElement | null>(null);
+  const sectionTabRefs = useRef<Record<string, HTMLButtonElement | null>>({});
 
   const [drawer, setDrawer] = useState<'none' | 'story' | 'versions'>('none');
   const [diffIds, setDiffIds] = useState<[string, string] | null>(null);
@@ -164,9 +171,16 @@ export function WorkspacePage() {
   const [publishDemoUrl, setPublishDemoUrl] = useState('');
   const [publishDemoError, setPublishDemoError] = useState<string | null>(null);
   const [unpublishing, setUnpublishing] = useState(false);
+  const [canScrollSectionsLeft, setCanScrollSectionsLeft] = useState(false);
+  const [canScrollSectionsRight, setCanScrollSectionsRight] = useState(false);
+  const [dragSectionId, setDragSectionId] = useState<string | null>(null);
+  const [dragOverSectionId, setDragOverSectionId] = useState<string | null>(null);
 
   const sections = project?.sections ?? [];
   const activeSection = sections.find((s) => s.id === activeSectionId) ?? sections[0];
+  const activeSectionIndex = activeSection
+    ? sections.findIndex((s) => s.id === activeSection.id)
+    : -1;
   const activeLine =
     activeSection?.lines.find((l) => l.id === activeLineId) ?? activeSection?.lines[0];
 
@@ -233,6 +247,40 @@ export function WorkspacePage() {
     }
   }, [showHints]);
 
+  const syncSectionScrollState = () => {
+    const el = sectionNavRef.current;
+    if (!el) {
+      setCanScrollSectionsLeft(false);
+      setCanScrollSectionsRight(false);
+      return;
+    }
+    setCanScrollSectionsLeft(el.scrollLeft > 2);
+    setCanScrollSectionsRight(el.scrollLeft + el.clientWidth < el.scrollWidth - 2);
+  };
+
+  useEffect(() => {
+    const el = sectionNavRef.current;
+    if (!el) return;
+    syncSectionScrollState();
+    if (typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(() => {
+      syncSectionScrollState();
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [projectId, sections.length]);
+
+  useEffect(() => {
+    if (!activeSection?.id) return;
+    sectionTabRefs.current[activeSection.id]?.scrollIntoView?.({
+      behavior: 'smooth',
+      inline: 'nearest',
+      block: 'nearest',
+    });
+    const timer = window.setTimeout(syncSectionScrollState, 180);
+    return () => window.clearTimeout(timer);
+  }, [activeSection?.id]);
+
   if (!project) {
     return (
       <div className="mx-auto max-w-2xl p-6 sm:p-10">
@@ -289,6 +337,83 @@ export function WorkspacePage() {
     };
     await mutate((p) => ({ ...p, sections: [...p.sections, section] }));
     focus(section.id, line.id);
+  };
+
+  const duplicateSection = async (sectionId: string) => {
+    const srcIdx = sections.findIndex((s) => s.id === sectionId);
+    const src = srcIdx >= 0 ? sections[srcIdx] : null;
+    if (!src) return;
+    const clonedLines: LyricLine[] = src.lines.map((l, idx) => ({
+      ...l,
+      id: uid('line'),
+      barStart: idx,
+    }));
+    const clone: LyricSection = {
+      ...src,
+      id: uid('section'),
+      title: `${src.title} (bản sao)`,
+      lines: clonedLines,
+    };
+    await mutate((p) => {
+      const next = [...p.sections];
+      next.splice(srcIdx + 1, 0, clone);
+      return {
+        ...p,
+        sections: next.map((item, idx) => ({ ...item, order: idx })),
+      };
+    });
+    focus(clone.id, clonedLines[0]?.id ?? null);
+    showToast(`Đã nhân bản "${src.title}".`, 'ok');
+  };
+
+  const reorderSections = async (fromIndex: number, toIndex: number) => {
+    if (
+      fromIndex === toIndex ||
+      fromIndex < 0 ||
+      toIndex < 0 ||
+      fromIndex >= sections.length ||
+      toIndex >= sections.length
+    ) {
+      return;
+    }
+    await mutate((p) => {
+      const next = [...p.sections];
+      const [moved] = next.splice(fromIndex, 1);
+      if (!moved) return p;
+      next.splice(toIndex, 0, moved);
+      return {
+        ...p,
+        sections: next.map((item, idx) => ({ ...item, order: idx })),
+      };
+    });
+  };
+
+  const moveActiveSection = async (delta: -1 | 1) => {
+    if (activeSectionIndex < 0) return;
+    await reorderSections(activeSectionIndex, activeSectionIndex + delta);
+  };
+
+  const removeSection = async (sectionId: string) => {
+    if (sections.length <= 1) return;
+    const idx = sections.findIndex((s) => s.id === sectionId);
+    if (idx < 0) return;
+    const target = sections[idx];
+    const nextFocus = idx > 0 ? sections[idx - 1] : sections[idx + 1];
+    await mutate((p) => {
+      const next = p.sections.filter((item) => item.id !== sectionId);
+      return {
+        ...p,
+        sections: next.map((item, order) => ({ ...item, order })),
+      };
+    });
+    if (nextFocus) {
+      focus(nextFocus.id, nextFocus.lines[0]?.id ?? null);
+    }
+    showToast(`Đã xóa đoạn "${target.title}".`, 'ok');
+  };
+
+  const scrollSectionsBy = (delta: number) => {
+    sectionNavRef.current?.scrollBy({ left: delta, behavior: 'smooth' });
   };
 
   const addLineAfter = async (afterIndex?: number) => {
@@ -574,25 +699,87 @@ export function WorkspacePage() {
     <div className="flex h-full min-h-0 flex-col bg-canvas text-ink">
       {/* Studio Workspace Console: Section Strip + Structured Tool Clusters */}
       <div className="border-b border-line bg-panel">
-        {/* Tier 1: Section Navigation Rail */}
-        <div className="flex items-center justify-between gap-2 border-b border-line/70 px-3 py-1.5 sm:px-4">
+        {/* Tier 1: Section Navigation Rail (scrollable + drag-and-drop reorder + clone/move) */}
+        <div className="flex items-center gap-1.5 border-b border-line/70 px-2 py-1.5 sm:px-3">
+          {canScrollSectionsLeft && (
+            <button
+              type="button"
+              aria-label="Cuộn section sang trái"
+              title="Cuộn sang trái"
+              onClick={() => scrollSectionsBy(-220)}
+              className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-line bg-well text-ink-2 transition-colors hover:bg-hover hover:text-ink"
+            >
+              <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+          )}
           <nav
+            ref={sectionNavRef}
             aria-label="Sections"
-            className="flex min-w-0 flex-1 flex-nowrap items-center gap-1 overflow-x-auto no-scrollbar [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            onScroll={syncSectionScrollState}
+            onWheel={(e) => {
+              const el = sectionNavRef.current;
+              if (!el || el.scrollWidth <= el.clientWidth) return;
+              if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+                e.preventDefault();
+                el.scrollLeft += e.deltaY;
+              }
+            }}
+            className="flex min-w-0 flex-1 flex-nowrap items-center gap-1 overflow-x-auto scroll-smooth no-scrollbar [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           >
-            {sections.map((s) => {
+            {sections.map((s, idx) => {
               const isActive = activeSection?.id === s.id;
+              const isDragging = dragSectionId === s.id;
+              const isDragOver = dragOverSectionId === s.id && dragSectionId !== s.id;
               return (
                 <button
                   key={s.id}
+                  ref={(el) => {
+                    if (el) sectionTabRefs.current[s.id] = el;
+                    else delete sectionTabRefs.current[s.id];
+                  }}
                   type="button"
+                  draggable={sections.length > 1}
+                  title="Bấm để mở · Kéo thả để đổi vị trí"
+                  onDragStart={(e) => {
+                    setDragSectionId(s.id);
+                    e.dataTransfer.effectAllowed = 'move';
+                    e.dataTransfer.setData('text/plain', s.id);
+                  }}
+                  onDragOver={(e) => {
+                    if (!dragSectionId || dragSectionId === s.id) return;
+                    e.preventDefault();
+                    e.dataTransfer.dropEffect = 'move';
+                    if (dragOverSectionId !== s.id) setDragOverSectionId(s.id);
+                  }}
+                  onDrop={(e) => {
+                    e.preventDefault();
+                    const draggedId = dragSectionId || e.dataTransfer.getData('text/plain');
+                    const fromIdx = sections.findIndex((item) => item.id === draggedId);
+                    setDragSectionId(null);
+                    setDragOverSectionId(null);
+                    if (fromIdx >= 0 && fromIdx !== idx) {
+                      void reorderSections(fromIdx, idx);
+                    }
+                  }}
+                  onDragEnd={() => {
+                    setDragSectionId(null);
+                    setDragOverSectionId(null);
+                  }}
                   onClick={() => focus(s.id, s.lines[0]?.id)}
-                  className={`relative flex items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-1 text-xs transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-beat ${
+                  className={`group relative flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-1 text-xs transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-beat ${
                     isActive
                       ? 'border border-line bg-elevated font-semibold text-ink'
                       : 'border border-transparent font-medium text-ink-3 hover:bg-hover hover:text-ink-2'
-                  }`}
+                  } ${isDragging ? 'opacity-50' : ''} ${isDragOver ? 'ring-2 ring-beat' : ''}`}
                 >
+                  {sections.length > 1 && (
+                    <GripVertical
+                      className={`h-3 w-3 shrink-0 cursor-grab text-ink-3 transition-opacity ${
+                        isActive ? 'opacity-60' : 'opacity-0 group-hover:opacity-60'
+                      }`}
+                      aria-hidden="true"
+                    />
+                  )}
                   <span
                     className={`rounded px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase leading-none ${
                       SECTION_BADGE_CLASS[s.type] ??
@@ -614,16 +801,75 @@ export function WorkspacePage() {
                 </button>
               );
             })}
+          </nav>
+          {canScrollSectionsRight && (
+            <button
+              type="button"
+              aria-label="Cuộn section sang phải"
+              title="Cuộn sang phải"
+              onClick={() => scrollSectionsBy(220)}
+              className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-line bg-well text-ink-2 transition-colors hover:bg-hover hover:text-ink"
+            >
+              <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+          )}
+          <div className="flex shrink-0 items-center gap-0.5 border-l border-line/70 pl-1.5">
+            {activeSection && sections.length > 1 && (
+              <>
+                <button
+                  type="button"
+                  aria-label="Di chuyển đoạn sang trái"
+                  title="Di chuyển đoạn sang trái"
+                  disabled={activeSectionIndex <= 0}
+                  onClick={() => void moveActiveSection(-1)}
+                  className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-ink-3 transition-colors hover:bg-hover hover:text-ink disabled:cursor-not-allowed disabled:opacity-35"
+                >
+                  <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  aria-label="Di chuyển đoạn sang phải"
+                  title="Di chuyển đoạn sang phải"
+                  disabled={activeSectionIndex >= sections.length - 1}
+                  onClick={() => void moveActiveSection(1)}
+                  className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-ink-3 transition-colors hover:bg-hover hover:text-ink disabled:cursor-not-allowed disabled:opacity-35"
+                >
+                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </button>
+              </>
+            )}
+            {activeSection && (
+              <button
+                type="button"
+                aria-label="Nhân bản đoạn này"
+                title="Nhân bản đoạn này"
+                onClick={() => void duplicateSection(activeSection.id)}
+                className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-ink-3 transition-colors hover:bg-hover hover:text-ink"
+              >
+                <CopyPlus className="h-3.5 w-3.5" aria-hidden="true" />
+              </button>
+            )}
+            {activeSection && sections.length > 1 && (
+              <button
+                type="button"
+                aria-label="Xóa đoạn này"
+                title="Xóa đoạn này"
+                onClick={() => void removeSection(activeSection.id)}
+                className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-ink-3 transition-colors hover:bg-danger/10 hover:text-danger"
+              >
+                <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+              </button>
+            )}
             <button
               type="button"
               aria-label="Thêm section"
               title="Thêm đoạn mới"
               onClick={() => void addSection()}
-              className="shrink-0 rounded-lg border border-transparent p-1.5 text-ink-3 transition-colors hover:border-line hover:bg-hover hover:text-ink"
+              className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-transparent text-ink-3 transition-colors hover:border-line hover:bg-hover hover:text-ink"
             >
               <Plus className="h-3.5 w-3.5" aria-hidden="true" />
             </button>
-          </nav>
+          </div>
         </div>
 
         {/* Tier 2: Compact Primary Action Strip + Collapsible Secondary Tools on Mobile */}
