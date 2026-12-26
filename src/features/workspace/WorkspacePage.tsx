@@ -7,14 +7,17 @@ import {
   Clock3,
   Copy,
   Download,
+  Globe,
   HelpCircle,
   Highlighter,
+  Lock,
   Maximize2,
   Music,
   Plus,
   SlidersHorizontal,
   Sparkles,
 } from 'lucide-react';
+import { useAuthStore } from '../../state/useAuthStore';
 import { useProjectStore } from '../../state/useProjectStore';
 import { useUiStore } from '../../state/useUiStore';
 import { useRhymeStore } from '../../state/useRhymeStore';
@@ -127,6 +130,9 @@ const LyricLineTextarea = memo(function LyricLineTextarea({
 export function WorkspacePage() {
   const project = useProjectStore((s) => s.getActiveProject());
   const createProject = useProjectStore((s) => s.createProject);
+  const setProjectPublicFlag = useProjectStore((s) => s.setProjectPublicFlag);
+  const user = useAuthStore((s) => s.user);
+  const setProjectVisibility = useAuthStore((s) => s.setProjectVisibility);
   const activeSectionId = useProjectStore((s) => s.activeSectionId);
   const activeLineId = useProjectStore((s) => s.activeLineId);
   const mutate = useProjectStore((s) => s.mutateActiveProject);
@@ -149,6 +155,7 @@ export function WorkspacePage() {
   const [mobileToolsOpen, setMobileToolsOpen] = useState(false);
   const [teleprompterOpen, setTeleprompterOpen] = useState(false);
   const [keyPresetsOpen, setKeyPresetsOpen] = useState(false);
+  const [togglingPublic, setTogglingPublic] = useState(false);
 
   const sections = project?.sections ?? [];
   const activeSection = sections.find((s) => s.id === activeSectionId) ?? sections[0];
@@ -455,6 +462,37 @@ export function WorkspacePage() {
     void mutate((p) => ({ ...p, beatGrid: { ...p.beatGrid, bpm: clamped } }));
   };
 
+  const handleTogglePublic = async () => {
+    if (!user) {
+      showToast('Đăng nhập tài khoản để bật chế độ Công khai (Public) trên Cloud DB.', 'warn');
+      return;
+    }
+    if (togglingPublic) return;
+    const nextPublic = !project.isPublic;
+    setTogglingPublic(true);
+    try {
+      const updated = await setProjectPublicFlag(project.id, nextPublic);
+      if (!updated) {
+        showToast('Không thể cập nhật trạng thái dự án.', 'danger');
+        return;
+      }
+      const ok = await setProjectVisibility(updated, nextPublic);
+      if (!ok) {
+        await setProjectPublicFlag(project.id, !nextPublic);
+        showToast('Không thể đồng bộ trạng thái Công khai lên Cloud DB.', 'danger');
+        return;
+      }
+      showToast(
+        nextPublic
+          ? 'Đã công khai dự án — mọi người có thể xem.'
+          : 'Đã chuyển dự án về Riêng tư.',
+        'ok',
+      );
+    } finally {
+      setTogglingPublic(false);
+    }
+  };
+
   const handleQuickInsertChord = async (chord: string) => {
     playChordPreview(chord);
     if (!activeSection || !activeLine) return;
@@ -665,6 +703,30 @@ export function WorkspacePage() {
               <Clock3 className="h-3.5 w-3.5" aria-hidden="true" />
               Phiên bản ({versions.length})
             </Button>
+
+            <button
+              type="button"
+              aria-pressed={Boolean(project.isPublic)}
+              disabled={togglingPublic}
+              onClick={() => void handleTogglePublic()}
+              title={
+                project.isPublic
+                  ? 'Đang Công khai — bấm để chuyển về Riêng tư'
+                  : 'Đang Riêng tư — bấm để công khai lên Cộng đồng'
+              }
+              className={`inline-flex h-8 shrink-0 items-center gap-1 rounded-lg border px-2 text-xs font-semibold transition-colors disabled:opacity-60 ${
+                project.isPublic
+                  ? 'border-emerald-500/35 bg-emerald-500/[0.12] text-emerald-700 hover:bg-emerald-500/20 dark:border-emerald-400/35 dark:text-emerald-300 dark:hover:bg-emerald-400/20'
+                  : 'border-line bg-panel text-ink-3 hover:bg-hover hover:text-ink-2'
+              }`}
+            >
+              {project.isPublic ? (
+                <Globe className="h-3.5 w-3.5" aria-hidden="true" />
+              ) : (
+                <Lock className="h-3.5 w-3.5" aria-hidden="true" />
+              )}
+              <span>{project.isPublic ? 'Công khai' : 'Riêng tư'}</span>
+            </button>
 
             <span className="mx-0.5 hidden h-4 w-px bg-line sm:inline-block" aria-hidden="true" />
 

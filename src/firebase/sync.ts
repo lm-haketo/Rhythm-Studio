@@ -1,4 +1,4 @@
-import type { ProjectRecord } from '../shared/types/project';
+import type { ProjectRecord, PublicProjectRecord } from '../shared/types/project';
 import {
   adlibLibraryRepo,
   lexiconRepo,
@@ -9,6 +9,7 @@ import {
   parseAdlibTemplate,
   parseLexicon,
   parseProject,
+  parsePublicProject,
   parseRhymeGroup,
 } from '../storage/validate';
 import { getFirebaseDb } from './config';
@@ -45,9 +46,90 @@ function stripUndefined<T>(value: T): T {
   return value;
 }
 
+export async function publishProjectToPublic(
+  uid: string,
+  ownerName: string,
+  project: ProjectRecord,
+): Promise<void> {
+  const [{ doc, setDoc }, db] = await Promise.all([
+    import('firebase/firestore'),
+    getFirebaseDb(),
+  ]);
+  const now = Math.round(Date.now());
+  const clean = parsePublicProject({
+    id: project.id,
+    ownerUid: uid,
+    ownerName: (ownerName || '').trim() || 'Nghệ sĩ',
+    title: project.title,
+    theme: project.theme,
+    mood: project.mood,
+    dialect: project.dialect,
+    musicalKey: project.musicalKey,
+    beatGrid: project.beatGrid,
+    sections: project.sections,
+    adlibs: project.adlibs,
+    notes: project.notes,
+    updatedAt: Math.round(project.updatedAt || now),
+    publishedAt: now,
+  });
+  const ref = doc(db, 'publicProjects', clean.id);
+  // KHÔNG bao giờ upload Audio Blob lên Firestore (chỉ đồng bộ metadata/text công khai).
+  await setDoc(ref, stripUndefined(clean));
+}
+
+export async function unpublishProjectFromPublic(projectId: string): Promise<void> {
+  const [{ deleteDoc, doc }, db] = await Promise.all([
+    import('firebase/firestore'),
+    getFirebaseDb(),
+  ]);
+  await deleteDoc(doc(db, 'publicProjects', projectId));
+}
+
+export async function listPublicProjects(maxCount = 30): Promise<PublicProjectRecord[]> {
+  const [{ collection, getDocs, limit, orderBy, query }, db] = await Promise.all([
+    import('firebase/firestore'),
+    getFirebaseDb(),
+  ]);
+  const safeMax = Math.min(100, Math.max(1, Math.round(maxCount)));
+  const q = query(
+    collection(db, 'publicProjects'),
+    orderBy('updatedAt', 'desc'),
+    limit(safeMax),
+  );
+  const querySnap = await getDocs(q);
+  const results: PublicProjectRecord[] = [];
+  for (const snap of querySnap.docs) {
+    try {
+      const parsed = parsePublicProject(snap.data());
+      if (parsed.id === snap.id) {
+        results.push(parsed);
+      }
+    } catch {
+      continue;
+    }
+  }
+  return results;
+}
+
+export async function getPublicProject(projectId: string): Promise<PublicProjectRecord | null> {
+  const [{ doc, getDoc }, db] = await Promise.all([
+    import('firebase/firestore'),
+    getFirebaseDb(),
+  ]);
+  const snap = await getDoc(doc(db, 'publicProjects', projectId));
+  if (!snap.exists()) return null;
+  try {
+    const parsed = parsePublicProject(snap.data());
+    return parsed.id === snap.id ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
 export async function pushProjectToCloud(
   uid: string,
   project: ProjectRecord,
+  ownerName?: string,
 ): Promise<void> {
   const key = syncKey(uid, project.id);
   if (lastSyncedProjectUpdatedAt.get(key) === project.updatedAt) {
@@ -62,6 +144,9 @@ export async function pushProjectToCloud(
   // Ghi đè toàn bộ ProjectRecord (không merge) để các field tùy chọn đã xóa không hồi sinh.
   await setDoc(ref, stripUndefined(project));
   lastSyncedProjectUpdatedAt.set(key, project.updatedAt);
+  if (project.isPublic) {
+    await publishProjectToPublic(uid, ownerName || 'Nghệ sĩ', project);
+  }
 }
 
 export async function syncAllWithCloud(uid: string): Promise<{

@@ -48,6 +48,28 @@ service cloud.firestore {
       }
     }
 
+    match /publicProjects/{projectId} {
+      allow read: if true;
+      allow create: if request.auth != null
+        && isValidDocId(projectId)
+        && request.resource.data.id == projectId
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.title is string
+        && request.resource.data.title.size() <= 200
+        && request.resource.data.updatedAt is int;
+      allow update: if request.auth != null
+        && isValidDocId(projectId)
+        && resource.data.ownerUid == request.auth.uid
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.id == projectId
+        && request.resource.data.title is string
+        && request.resource.data.title.size() <= 200
+        && request.resource.data.updatedAt is int;
+      allow delete: if request.auth != null
+        && isValidDocId(projectId)
+        && resource.data.ownerUid == request.auth.uid;
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }

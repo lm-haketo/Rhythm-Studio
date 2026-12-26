@@ -37,6 +37,7 @@ export interface AuthState {
   resetPassword: (email: string) => Promise<boolean>;
   syncAllFromCloud: () => Promise<boolean>;
   pushProjectToCloud: (project: ProjectRecord) => Promise<void>;
+  setProjectVisibility: (project: ProjectRecord, isPublic: boolean) => Promise<boolean>;
   initAuth: () => () => void;
 }
 
@@ -173,10 +174,37 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     set({ syncStatus: 'syncing' });
     try {
       const { pushProjectToCloud: pushProjectDoc } = await import('../firebase/sync');
-      await pushProjectDoc(user.uid, project);
+      const ownerName = user.displayName || user.email?.split('@')[0] || 'Nghệ sĩ';
+      await pushProjectDoc(user.uid, project, ownerName);
       set({ syncStatus: 'synced', lastSyncedAt: Date.now() });
     } catch (err) {
       set({ syncStatus: 'error', error: translateFirebaseError(err) });
+    }
+  },
+
+  async setProjectVisibility(project, isPublic) {
+    const user = get().user;
+    if (!user) return false;
+    set({ syncStatus: 'syncing' });
+    try {
+      const {
+        publishProjectToPublic,
+        unpublishProjectFromPublic,
+        pushProjectToCloud: pushProjectDoc,
+      } = await import('../firebase/sync');
+      const ownerName = user.displayName || user.email?.split('@')[0] || 'Nghệ sĩ';
+      const updated: ProjectRecord = { ...project, isPublic, updatedAt: Date.now() };
+      if (isPublic) {
+        await publishProjectToPublic(user.uid, ownerName, updated);
+      } else {
+        await unpublishProjectFromPublic(updated.id);
+      }
+      await pushProjectDoc(user.uid, updated, ownerName);
+      set({ syncStatus: 'synced', lastSyncedAt: Date.now(), error: null });
+      return true;
+    } catch (err) {
+      set({ syncStatus: 'error', error: translateFirebaseError(err) });
+      return false;
     }
   },
 

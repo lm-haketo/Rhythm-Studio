@@ -23,6 +23,7 @@ export interface ProjectState {
   updateProject: (patch: Partial<ProjectRecord>) => Promise<void>;
   mutateActiveProject: (updater: (project: ProjectRecord) => ProjectRecord) => Promise<void>;
   deleteProject: (id: string) => Promise<void>;
+  setProjectPublicFlag: (id: string, isPublic: boolean) => Promise<ProjectRecord | null>;
   duplicateProject: (id: string) => Promise<ProjectRecord | null>;
   setActiveFocus: (sectionId: string | null, lineId?: string | null) => void;
   setSelection: (sel: SelectionContext | null) => void;
@@ -133,6 +134,12 @@ export const useProjectStore = create<ProjectState>((set, get) => ({
   },
 
   async deleteProject(id) {
+    const target = get().projects.find((p) => p.id === id);
+    if (target?.isPublic) {
+      void import('../firebase/sync')
+        .then((m) => m.unpublishProjectFromPublic(id))
+        .catch(() => {});
+    }
     await projectsRepo.remove(id);
     const projects = await projectsRepo.getAll();
     const wasActive = get().activeProjectId === id;
@@ -148,6 +155,30 @@ export const useProjectStore = create<ProjectState>((set, get) => ({
       activeLineId: nextActive?.sections[0]?.lines[0]?.id ?? null,
       versions,
     });
+  },
+
+  async setProjectPublicFlag(id, isPublic) {
+    const target = get().projects.find((p) => p.id === id) ?? (await projectsRepo.get(id));
+    if (!target) return null;
+    const next: ProjectRecord = { ...target, isPublic, updatedAt: Date.now() };
+    set((s) => {
+      const exists = s.projects.some((p) => p.id === next.id);
+      const updatedList = exists
+        ? s.projects.map((p) => (p.id === next.id ? next : p))
+        : [...s.projects, next];
+      return {
+        saveStatus: 'saving',
+        projects: updatedList.sort((a, b) => b.updatedAt - a.updatedAt),
+      };
+    });
+    try {
+      await projectsRepo.put(next);
+      set({ saveStatus: 'saved', lastSavedAt: next.updatedAt });
+      return next;
+    } catch {
+      set({ saveStatus: 'error' });
+      return null;
+    }
   },
 
   async duplicateProject(id) {

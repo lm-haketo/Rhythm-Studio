@@ -10,6 +10,7 @@ import type {
   KeyVariantPreset,
   ProjectExportFile,
   ProjectRecord,
+  PublicProjectRecord,
   StemRole,
   StemTrackMeta,
   VersionSnapshot,
@@ -268,12 +269,40 @@ export function parseProject(raw: unknown): ProjectRecord {
     keyVariants: Array.isArray(raw.keyVariants)
       ? arr(raw.keyVariants, LIMITS.MAX_KEY_VARIANTS).map(parseKeyVariant)
       : undefined,
+    isPublic: Boolean(raw.isPublic),
     storyEnabled: bool(raw.storyEnabled, true),
     storyBeats: arr(raw.storyBeats, 40).map(parseBeat),
     sections: arr(raw.sections, LIMITS.MAX_SECTIONS).map(parseSection),
     flowSessions: arr(raw.flowSessions, LIMITS.MAX_FLOW_SESSIONS).map((x) => parseFlowSession(x, pid)),
     adlibs: arr(raw.adlibs, LIMITS.MAX_ADLIBS).map((x) => parseAdlib(x, pid)),
     notes: str(raw.notes, 20000),
+  };
+}
+
+export function parsePublicProject(raw: unknown): PublicProjectRecord {
+  if (!isRec(raw)) throw new ImportError('Dự án công khai không hợp lệ.');
+  const pid = id(raw.id);
+  const ownerUid = str(raw.ownerUid, 128);
+  if (!ownerUid) {
+    throw new ImportError('Thiếu ownerUid trong dự án công khai.');
+  }
+  const now = Date.now();
+  const updatedAt = int(raw.updatedAt, 0, 8.64e15, now);
+  return {
+    id: pid,
+    ownerUid,
+    ownerName: str(raw.ownerName, 120, 'Nghệ sĩ') || 'Nghệ sĩ',
+    title: str(raw.title, 200, 'Bài chưa đặt tên') || 'Bài chưa đặt tên',
+    theme: str(raw.theme, 500),
+    mood: str(raw.mood, 60),
+    dialect: oneOf<Dialect>(raw.dialect, DIALECTS, 'north'),
+    musicalKey: raw.musicalKey ? str(raw.musicalKey, LIMITS.MAX_KEY_CHARS) || undefined : undefined,
+    beatGrid: parseBeatGrid(raw.beatGrid),
+    sections: arr(raw.sections, LIMITS.MAX_SECTIONS).map(parseSection),
+    adlibs: arr(raw.adlibs, LIMITS.MAX_ADLIBS).map((x) => parseAdlib(x, pid)),
+    notes: str(raw.notes, 20000),
+    updatedAt,
+    publishedAt: int(raw.publishedAt, 0, 8.64e15, updatedAt),
   };
 }
 

@@ -8,4 +8,12 @@ export {
   translateFirebaseError,
 } from './auth';
 export type { AuthUser } from './auth';
-export { clearSyncCache, pushProjectToCloud, syncAllWithCloud } from './sync';
+export {
+  clearSyncCache,
+  getPublicProject,
+  listPublicProjects,
+  publishProjectToPublic,
+  pushProjectToCloud,
+  syncAllWithCloud,
+  unpublishProjectFromPublic,
+} from './sync';

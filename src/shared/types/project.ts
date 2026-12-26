@@ -47,12 +47,31 @@ export interface ProjectRecord {
   musicalKey?: string;
   stems?: StemTrackMeta[];
   keyVariants?: KeyVariantPreset[];
+  /** Trạng thái công khai trên Cộng đồng (không bao gồm Audio Blob). */
+  isPublic?: boolean;
   storyEnabled: boolean;
   storyBeats: StoryBeat[];
   sections: LyricSection[];
   flowSessions: FlowSession[];
   adlibs: AdlibEntry[];
   notes: string;
+}
+
+export interface PublicProjectRecord {
+  id: string;
+  ownerUid: string;
+  ownerName: string;
+  title: string;
+  theme: string;
+  mood: string;
+  dialect: Dialect;
+  musicalKey?: string;
+  beatGrid: BeatGridConfig;
+  sections: LyricSection[];
+  adlibs: AdlibEntry[];
+  notes: string;
+  updatedAt: number;
+  publishedAt: number;
 }
 
 export interface AudioBlobRecord {
@@ -93,6 +112,7 @@ export type AppView =
   | 'rhyme-finder'
   | 'flow-lab'
   | 'adlib-studio'
+  | 'community'
   | 'settings';
 
 export type RightPanelTab = 'rhyme-suggestions' | 'word-analysis' | 'rhyme-bank' | 'contextual';

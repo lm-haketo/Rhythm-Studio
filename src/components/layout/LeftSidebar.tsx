@@ -3,6 +3,7 @@ import {
   ChevronLeft,
   ChevronRight,
   FolderKanban,
+  Globe,
   LayoutDashboard,
   Mic2,
   Music2,
@@ -34,6 +35,7 @@ const GROUP_LABEL: Record<NavGroup, string> = {
 const NAV_ITEMS: NavItem[] = [
   { id: 'dashboard', label: 'Tổng quan', icon: LayoutDashboard, group: 'manage' },
   { id: 'projects', label: 'Dự án của tôi', icon: FolderKanban, group: 'manage' },
+  { id: 'community', label: 'Cộng đồng', icon: Globe, group: 'manage' },
   { id: 'workspace', label: 'Phòng viết lời', icon: PenTool, group: 'studio' },
   { id: 'chord-studio', label: 'Hợp âm', icon: Music2, group: 'studio' },
   { id: 'rhyme-finder', label: 'Tìm vần', icon: Sparkles, group: 'studio' },

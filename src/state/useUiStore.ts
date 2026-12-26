@@ -18,12 +18,13 @@ const VALID_VIEWS: readonly AppView[] = [
   'rhyme-finder',
   'flow-lab',
   'adlib-studio',
+  'community',
   'settings',
 ];
 
 function readHashView(): AppView {
   if (typeof window === 'undefined') return 'dashboard';
-  const clean = window.location.hash.replace(/^#\/?/, '').split('?')[0] as AppView;
+  const clean = window.location.hash.replace(/^#\/?/, '').split('?')[0].replace(/\/+$/, '') as AppView;
   return VALID_VIEWS.includes(clean) ? clean : 'dashboard';
 }
 

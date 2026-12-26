@@ -155,6 +155,13 @@ export function App() {
         <main className="min-w-0 flex-1 overflow-y-auto bg-canvas">
           {activeView === 'dashboard' && <DashboardPage />}
           {activeView === 'projects' && <ProjectsPage />}
+          {activeView === 'community' && (
+            <FeatureSlot
+              feature="community"
+              exportName="CommunityPage"
+              fallbackLabel="Dự án công khai"
+            />
+          )}
           {activeView === 'workspace' && (
             <FeatureSlot
               feature="workspace"

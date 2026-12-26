@@ -1,8 +1,10 @@
 import { useState } from 'react';
-import { Copy, Download, FileText, FolderOpen, Plus, Search, Trash2 } from 'lucide-react';
+import { Copy, Download, FileText, FolderOpen, Globe, Lock, Plus, Search, Share2, Trash2 } from 'lucide-react';
 import { DIALECT_LABEL } from '../../shared/defaults';
 import { matchesAnyViField } from '../../shared/utils/viSearch';
+import type { ProjectRecord } from '../../shared/types';
 import { exportLyricsTxt, exportProjectJson } from '../../storage/backup';
+import { useAuthStore } from '../../state/useAuthStore';
 import { useProjectStore } from '../../state/useProjectStore';
 import { useUiStore } from '../../state/useUiStore';
 import { Button, DeleteConfirmDialog, EmptyState } from '../../components/ui';
@@ -28,11 +30,15 @@ export function ProjectsPage() {
   const selectProject = useProjectStore((s) => s.selectProject);
   const deleteProject = useProjectStore((s) => s.deleteProject);
   const duplicateProject = useProjectStore((s) => s.duplicateProject);
+  const setProjectPublicFlag = useProjectStore((s) => s.setProjectPublicFlag);
+  const user = useAuthStore((s) => s.user);
+  const setProjectVisibility = useAuthStore((s) => s.setProjectVisibility);
   const setView = useUiStore((s) => s.setView);
   const showToast = useUiStore((s) => s.showToast);
 
   const [query, setQuery] = useState('');
   const [newOpen, setNewOpen] = useState(false);
+  const [togglingId, setTogglingId] = useState<string | null>(null);
   const [pendingDelete, setPendingDelete] = useState<{ id: string; title: string } | null>(null);
 
   const filtered = projects.filter((p) =>
@@ -42,6 +48,47 @@ export function ProjectsPage() {
   const handleOpen = async (id: string) => {
     await selectProject(id);
     setView('workspace');
+  };
+
+  const handleTogglePublic = async (p: ProjectRecord) => {
+    if (!user) {
+      showToast('Đăng nhập tài khoản để bật chế độ Công khai (Public) trên Cloud DB.', 'warn');
+      return;
+    }
+    if (togglingId === p.id) return;
+    const nextPublic = !p.isPublic;
+    setTogglingId(p.id);
+    try {
+      const updated = await setProjectPublicFlag(p.id, nextPublic);
+      if (!updated) {
+        showToast('Không thể cập nhật trạng thái dự án.', 'danger');
+        return;
+      }
+      const ok = await setProjectVisibility(updated, nextPublic);
+      if (!ok) {
+        await setProjectPublicFlag(p.id, !nextPublic);
+        showToast('Không thể đồng bộ trạng thái Công khai lên Cloud DB.', 'danger');
+        return;
+      }
+      showToast(
+        nextPublic
+          ? 'Đã công khai dự án — mọi người có thể xem.'
+          : 'Đã chuyển dự án về Riêng tư.',
+        'ok',
+      );
+    } finally {
+      setTogglingId(null);
+    }
+  };
+
+  const handleShare = async (p: ProjectRecord) => {
+    const url = `${window.location.origin}${window.location.pathname}#/community?id=${p.id}`;
+    try {
+      await navigator.clipboard.writeText(url);
+      showToast(`Đã sao chép liên kết chia sẻ "${p.title}".`, 'ok');
+    } catch {
+      showToast('Không thể truy cập clipboard.', 'danger');
+    }
   };
 
   const handleDelete = (id: string, title: string) => {
@@ -138,9 +185,9 @@ export function ProjectsPage() {
                   {trackNum}
                 </span>
 
-                {/* Top line: Title + Active badge (+ desktop theme) */}
+                {/* Top line: Title + Active badge + Visibility toggle (+ Share when public) */}
                 <div className="min-w-0">
-                  <div className="flex min-w-0 items-center gap-2">
+                  <div className="flex min-w-0 flex-wrap items-center gap-1.5 sm:gap-2">
                     <span className="hidden font-mono text-xs tabular-nums text-ink-3">
                       {trackNum}
                     </span>
@@ -162,6 +209,41 @@ export function ProjectsPage() {
                       <span className="shrink-0 rounded border border-beat/35 bg-beat/10 px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-beat">
                         Đang mở
                       </span>
+                    )}
+                    <button
+                      type="button"
+                      aria-pressed={Boolean(p.isPublic)}
+                      disabled={togglingId === p.id}
+                      onClick={() => void handleTogglePublic(p)}
+                      title={
+                        p.isPublic
+                          ? 'Đang Công khai — bấm để chuyển về Riêng tư'
+                          : 'Đang Riêng tư — bấm để công khai lên Cộng đồng'
+                      }
+                      className={`inline-flex shrink-0 items-center gap-1 rounded-md border px-1.5 py-0.5 font-mono text-[10px] font-semibold transition-colors disabled:opacity-60 ${
+                        p.isPublic
+                          ? 'border-emerald-500/35 bg-emerald-500/[0.12] text-emerald-700 hover:bg-emerald-500/20 dark:border-emerald-400/35 dark:text-emerald-300 dark:hover:bg-emerald-400/20'
+                          : 'border-line bg-well/80 text-ink-3 hover:bg-hover hover:text-ink-2'
+                      }`}
+                    >
+                      {p.isPublic ? (
+                        <Globe className="h-3 w-3" aria-hidden="true" />
+                      ) : (
+                        <Lock className="h-3 w-3" aria-hidden="true" />
+                      )}
+                      {p.isPublic ? 'Công khai' : 'Riêng tư'}
+                    </button>
+                    {p.isPublic && (
+                      <button
+                        type="button"
+                        aria-label={`Chia sẻ ${p.title}`}
+                        title="Sao chép liên kết chia sẻ"
+                        onClick={() => void handleShare(p)}
+                        className="inline-flex shrink-0 items-center gap-1 rounded-md border border-emerald-500/25 bg-panel px-1.5 py-0.5 font-mono text-[10px] font-medium text-emerald-700 transition-colors hover:bg-emerald-500/10 dark:border-emerald-400/25 dark:text-emerald-300 dark:hover:bg-emerald-400/15"
+                      >
+                        <Share2 className="h-3 w-3" aria-hidden="true" />
+                        Chia sẻ
+                      </button>
                     )}
                   </div>
                   <p className="mt-0.5 hidden truncate text-xs text-ink-2 sm:block">
