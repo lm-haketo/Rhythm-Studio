@@ -113,6 +113,7 @@ export type AppView =
   | 'flow-lab'
   | 'adlib-studio'
   | 'community'
+  | 'profile'
   | 'settings';
 
 export type RightPanelTab = 'rhyme-suggestions' | 'word-analysis' | 'rhyme-bank' | 'contextual';

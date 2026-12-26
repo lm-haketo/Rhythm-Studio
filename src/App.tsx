@@ -197,6 +197,13 @@ export function App() {
               fallbackLabel="Adlib Studio"
             />
           )}
+          {activeView === 'profile' && (
+            <FeatureSlot
+              feature="profile"
+              exportName="ProfilePage"
+              fallbackLabel="Hồ sơ nghệ sĩ"
+            />
+          )}
           {activeView === 'settings' && (
             <FeatureSlot
               feature="settings"

@@ -5,3 +5,6 @@ export * from './EmptyState';
 export * from './MotionPrimitives';
 export * from './CanvasGridBeamHero';
 export * from './DeleteConfirmDialog';
+export * from './MorphActionButton';
+export * from './UploadProgressPanel';
+export * from './AccountMenu';

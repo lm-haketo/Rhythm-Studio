@@ -1,12 +1,41 @@
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useShallow } from 'zustand/react/shallow';
-import { Cloud, Disc3, Keyboard, LogIn, Menu, PanelRight, UserCheck } from 'lucide-react';
+import { Cloud, Disc3, Keyboard, LogIn, Menu, PanelRight } from 'lucide-react';
 import { useAuthStore } from '../../state/useAuthStore';
 import { useProjectStore } from '../../state/useProjectStore';
 import { useUiStore } from '../../state/useUiStore';
-import { Button, Modal } from '../ui';
+import { AccountMenu, Button, Modal } from '../ui';
 import { ThemeRevealToggle } from './ThemeRevealToggle';
+
+const PROFILE_STORAGE_KEY = 'rs_profile_v1';
+
+interface LocalProfileSnippet {
+  displayName?: string;
+  avatarDataUrl: string | null;
+}
+
+function readLocalProfile(): LocalProfileSnippet {
+  if (typeof window === 'undefined') return { avatarDataUrl: null };
+  try {
+    const raw = window.localStorage.getItem(PROFILE_STORAGE_KEY);
+    if (!raw) return { avatarDataUrl: null };
+    const parsed = JSON.parse(raw) as unknown;
+    if (!parsed || typeof parsed !== 'object') return { avatarDataUrl: null };
+    const obj = parsed as Record<string, unknown>;
+    const displayName =
+      typeof obj.displayName === 'string' && obj.displayName.trim().length > 0
+        ? obj.displayName.trim()
+        : undefined;
+    const avatarDataUrl =
+      typeof obj.avatarDataUrl === 'string' && obj.avatarDataUrl.startsWith('data:image/')
+        ? obj.avatarDataUrl
+        : null;
+    return { displayName, avatarDataUrl };
+  } catch {
+    return { avatarDataUrl: null };
+  }
+}
 
 export function TopStudioBar() {
   const activeProject = useProjectStore(
@@ -25,7 +54,20 @@ export function TopStudioBar() {
 
   const user = useAuthStore((s) => s.user);
   const syncStatus = useAuthStore((s) => s.syncStatus);
+  const signOut = useAuthStore((s) => s.signOut);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
+  const [localProfile, setLocalProfile] = useState<LocalProfileSnippet>(() => readLocalProfile());
+
+  useEffect(() => {
+    const refreshProfile = () => setLocalProfile(readLocalProfile());
+    refreshProfile();
+    window.addEventListener('rs-profile-updated', refreshProfile);
+    window.addEventListener('storage', refreshProfile);
+    return () => {
+      window.removeEventListener('rs-profile-updated', refreshProfile);
+      window.removeEventListener('storage', refreshProfile);
+    };
+  }, []);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -85,32 +127,50 @@ export function TopStudioBar() {
         <ThemeRevealToggle />
 
         {user ? (
-          <button
-            type="button"
-            onClick={() => setView('settings')}
-            aria-label={`Tài khoản ${user.displayName || user.email || 'đã đăng nhập'}`}
-            title={`Đang đồng bộ: ${user.email || 'Tài khoản'}`}
-            className="inline-flex h-8 w-8 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-ok/35 bg-ok/10 p-0 text-xs font-medium text-ink transition-colors hover:border-ok/60 sm:w-auto sm:px-2.5"
-          >
-            {syncStatus === 'syncing' ? (
-              <Cloud className="h-3.5 w-3.5 shrink-0 animate-pulse text-beat" aria-hidden="true" />
-            ) : (
-              <UserCheck className="h-3.5 w-3.5 shrink-0 text-ok" aria-hidden="true" />
+          <div className="flex shrink-0 items-center gap-1 sm:gap-1.5">
+            {syncStatus === 'syncing' && (
+              <span
+                className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-beat/30 bg-beat/10"
+                title="Đang đồng bộ Cloud"
+                aria-label="Đang đồng bộ Cloud"
+              >
+                <Cloud className="h-3.5 w-3.5 animate-pulse text-beat" aria-hidden="true" />
+              </span>
             )}
-            <span className="hidden max-w-[110px] truncate whitespace-nowrap sm:inline">
-              {user.displayName || user.email?.split('@')[0] || 'Tài khoản'}
-            </span>
-          </button>
+            <AccountMenu
+              isAuthenticated={true}
+              displayName={
+                localProfile.displayName || user.displayName || user.email?.split('@')[0] || 'Tài khoản'
+              }
+              subtitle={user.email || 'Đã đồng bộ Cloud'}
+              avatarDataUrl={localProfile.avatarDataUrl}
+              onProfile={() => setView('profile')}
+              onSettings={() => setView('settings')}
+              onShortcuts={() => setShortcutsOpen(true)}
+              onSignOut={() => void signOut()}
+            />
+          </div>
         ) : (
-          <a
-            href="./signin.html"
-            aria-label="Đăng nhập tài khoản"
-            data-testid="open-auth-btn"
-            className="inline-flex h-8 w-8 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-line bg-elevated p-0 text-xs font-medium text-ink transition-colors hover:bg-hover sm:w-auto sm:px-2.5"
-          >
-            <LogIn className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-            <span className="hidden shrink-0 whitespace-nowrap sm:inline">Đăng nhập</span>
-          </a>
+          <div className="flex shrink-0 items-center gap-1 sm:gap-1.5">
+            <a
+              href="./signin.html"
+              aria-label="Đăng nhập tài khoản"
+              data-testid="open-auth-btn"
+              className="inline-flex h-8 w-8 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-line bg-elevated p-0 text-xs font-medium text-ink transition-colors hover:bg-hover sm:w-auto sm:px-2.5"
+            >
+              <LogIn className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span className="hidden shrink-0 whitespace-nowrap sm:inline">Đăng nhập</span>
+            </a>
+            <AccountMenu
+              isAuthenticated={false}
+              displayName={localProfile.displayName || 'Khách'}
+              subtitle="Chế độ cục bộ"
+              avatarDataUrl={localProfile.avatarDataUrl}
+              onProfile={() => setView('profile')}
+              onSettings={() => setView('settings')}
+              onShortcuts={() => setShortcutsOpen(true)}
+            />
+          </div>
         )}
 
         <Button

@@ -11,6 +11,7 @@ import {
   Settings,
   ShieldCheck,
   Sparkles,
+  User,
   X,
 } from 'lucide-react';
 import type { AppView } from '../../shared/types/project';
@@ -41,6 +42,7 @@ const NAV_ITEMS: NavItem[] = [
   { id: 'rhyme-finder', label: 'Tìm vần', icon: Sparkles, group: 'studio' },
   { id: 'flow-lab', label: 'Flow Lab', icon: AudioWaveform, group: 'studio' },
   { id: 'adlib-studio', label: 'Adlib Studio', icon: Mic2, group: 'studio' },
+  { id: 'profile', label: 'Hồ sơ', icon: User, group: 'system' },
   { id: 'settings', label: 'Cài đặt', icon: Settings, group: 'system' },
 ];
 

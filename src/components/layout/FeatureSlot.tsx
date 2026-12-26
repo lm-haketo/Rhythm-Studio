@@ -17,6 +17,7 @@ const featureLoaders: Record<Wave2FeatureDir, FeatureLoader> = {
   auth: () => import('../../features/auth/index') as unknown as Promise<FeatureModule>,
   settings: () => import('../../features/settings/index') as unknown as Promise<FeatureModule>,
   community: () => import('../../features/community/index') as unknown as Promise<FeatureModule>,
+  profile: () => import('../../features/profile/index') as unknown as Promise<FeatureModule>,
 };
 
 export type Wave2FeatureDir =
@@ -28,7 +29,8 @@ export type Wave2FeatureDir =
   | 'adlib-studio'
   | 'auth'
   | 'settings'
-  | 'community';
+  | 'community'
+  | 'profile';
 
 class SlotErrorBoundary extends Component<
   { name: string; children: ReactNode },

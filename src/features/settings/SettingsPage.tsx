@@ -5,6 +5,8 @@ import {
   Cloud,
   Database,
   Download,
+  ExternalLink,
+  Github,
   LogIn,
   LogOut,
   Moon,
@@ -619,6 +621,25 @@ export function SettingsPage() {
           </div>
         </div>
       )}
+
+      {/* GitHub / Mã nguồn mở */}
+      <footer className="studio-card flex flex-wrap items-center justify-between gap-2 rounded-2xl px-4 py-3 text-xs text-ink-2 sm:px-5">
+        <div className="flex min-w-0 items-center gap-2">
+          <Github className="h-4 w-4 shrink-0 text-ink-3" aria-hidden="true" />
+          <span className="truncate font-medium text-ink">
+            Mã nguồn mở trên GitHub · lm-haketo/Rhythm-Studio
+          </span>
+        </div>
+        <a
+          href="https://github.com/lm-haketo/Rhythm-Studio"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-line bg-elevated px-3 py-1.5 font-medium text-ink transition-colors hover:border-beat/45 hover:bg-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-beat"
+        >
+          <span>Xem mã nguồn</span>
+          <ExternalLink className="h-3.5 w-3.5 text-ink-3" aria-hidden="true" />
+        </a>
+      </footer>
 
       {/* Modal xác nhận xóa toàn bộ dữ liệu */}
       <Modal

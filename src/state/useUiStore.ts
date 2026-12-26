@@ -19,6 +19,7 @@ const VALID_VIEWS: readonly AppView[] = [
   'flow-lab',
   'adlib-studio',
   'community',
+  'profile',
   'settings',
 ];
 
