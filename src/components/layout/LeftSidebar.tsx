@@ -3,6 +3,7 @@ import {
   ChevronLeft,
   ChevronRight,
   FolderKanban,
+  Github,
   Globe,
   LayoutDashboard,
   Mic2,
@@ -17,6 +18,7 @@ import {
 import type { AppView } from '../../shared/types/project';
 import { useUiStore } from '../../state/useUiStore';
 import { Button } from '../ui';
+import { GITHUB_REPO_URL } from './AppFooter';
 
 type NavGroup = 'manage' | 'studio' | 'system';
 
@@ -129,6 +131,19 @@ function SidebarContent({
       </div>
 
       <div className="border-t border-line p-2">
+        <a
+          href={GITHUB_REPO_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          title="Mã nguồn mở trên GitHub"
+          className={`flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs text-ink-3 transition-colors hover:bg-hover hover:text-ink-2 ${
+            collapsed ? 'justify-center px-0' : ''
+          }`}
+        >
+          <Github className="h-3.5 w-3.5 shrink-0 text-ink-3" aria-hidden="true" />
+          {!collapsed && <span className="truncate">GitHub</span>}
+        </a>
+
         <button
           type="button"
           onClick={() => openLegalModal('privacy')}

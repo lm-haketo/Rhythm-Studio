@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import {
+  AppFooter,
   BottomTransportBar,
   FeatureSlot,
   LeftSidebar,
@@ -153,34 +154,11 @@ export function App() {
         <LeftSidebar />
 
         <main className="min-w-0 flex-1 overflow-y-auto bg-canvas">
-          {activeView === 'dashboard' && <DashboardPage />}
-          {activeView === 'projects' && <ProjectsPage />}
-          {activeView === 'community' && (
-            <FeatureSlot
-              feature="community"
-              exportName="CommunityPage"
-              fallbackLabel="Dự án công khai"
-            />
-          )}
           {activeView === 'workspace' && (
             <FeatureSlot
               feature="workspace"
               exportName="WorkspacePage"
               fallbackLabel="Phòng viết lời & Story Structure"
-            />
-          )}
-          {activeView === 'chord-studio' && (
-            <FeatureSlot
-              feature="chord-studio"
-              exportName="ChordStudioPage"
-              fallbackLabel="Hợp âm & Vòng hòa thanh"
-            />
-          )}
-          {activeView === 'rhyme-finder' && (
-            <FeatureSlot
-              feature="rhyme-finder"
-              exportName="RhymeFinderPage"
-              fallbackLabel="Tìm vần tiếng Việt"
             />
           )}
           {activeView === 'flow-lab' && (
@@ -190,26 +168,56 @@ export function App() {
               fallbackLabel="Flow Lab & Timeline"
             />
           )}
-          {activeView === 'adlib-studio' && (
-            <FeatureSlot
-              feature="adlib-studio"
-              exportName="AdlibStudioPage"
-              fallbackLabel="Adlib Studio"
-            />
-          )}
-          {activeView === 'profile' && (
-            <FeatureSlot
-              feature="profile"
-              exportName="ProfilePage"
-              fallbackLabel="Hồ sơ nghệ sĩ"
-            />
-          )}
-          {activeView === 'settings' && (
-            <FeatureSlot
-              feature="settings"
-              exportName="SettingsPage"
-              fallbackLabel="Cài đặt & Quyền riêng tư"
-            />
+          {activeView !== 'workspace' && activeView !== 'flow-lab' && (
+            <div className="flex min-h-full flex-col">
+              <div className="flex-1">
+                {activeView === 'dashboard' && <DashboardPage />}
+                {activeView === 'projects' && <ProjectsPage />}
+                {activeView === 'community' && (
+                  <FeatureSlot
+                    feature="community"
+                    exportName="CommunityPage"
+                    fallbackLabel="Dự án công khai"
+                  />
+                )}
+                {activeView === 'chord-studio' && (
+                  <FeatureSlot
+                    feature="chord-studio"
+                    exportName="ChordStudioPage"
+                    fallbackLabel="Hợp âm & Vòng hòa thanh"
+                  />
+                )}
+                {activeView === 'rhyme-finder' && (
+                  <FeatureSlot
+                    feature="rhyme-finder"
+                    exportName="RhymeFinderPage"
+                    fallbackLabel="Tìm vần tiếng Việt"
+                  />
+                )}
+                {activeView === 'adlib-studio' && (
+                  <FeatureSlot
+                    feature="adlib-studio"
+                    exportName="AdlibStudioPage"
+                    fallbackLabel="Adlib Studio"
+                  />
+                )}
+                {activeView === 'profile' && (
+                  <FeatureSlot
+                    feature="profile"
+                    exportName="ProfilePage"
+                    fallbackLabel="Hồ sơ nghệ sĩ"
+                  />
+                )}
+                {activeView === 'settings' && (
+                  <FeatureSlot
+                    feature="settings"
+                    exportName="SettingsPage"
+                    fallbackLabel="Cài đặt & Quyền riêng tư"
+                  />
+                )}
+              </div>
+              <AppFooter />
+            </div>
           )}
         </main>
 

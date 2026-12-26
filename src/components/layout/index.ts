@@ -1,6 +1,7 @@
 export * from './FeatureSlot';
 export * from './TopStudioBar';
 export * from './BottomTransportBar';
+export * from './AppFooter';
 export * from './LeftSidebar';
 export * from './RightPanel';
 export * from './MobileNav';
