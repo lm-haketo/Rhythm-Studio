@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Copy, Pause, Play, Plus, Sparkles, Square, Trash2 } from 'lucide-react';
 import { Badge, Button, EmptyState } from '../../components/ui';
 import {
@@ -61,7 +61,10 @@ function buildInitialTokensFromSection(
   return tokens;
 }
 
+type FlowMobileTab = 'timeline' | 'beat' | 'record';
+
 export function FlowLabPage() {
+  const [mobileTab, setMobileTab] = useState<FlowMobileTab>('timeline');
   const project = useProjectStore((s) =>
     s.projects.find((p) => p.id === s.activeProjectId) ?? null,
   );
@@ -330,20 +333,20 @@ export function FlowLabPage() {
   }, [activeVariation, grid]);
 
   return (
-    <div className="p-4 sm:p-6 space-y-5 max-w-7xl mx-auto">
+    <div className="mx-auto min-w-0 max-w-7xl space-y-4 overflow-x-hidden p-3.5 sm:space-y-5 sm:p-6">
       {/* Header & Hardware Transport Pod */}
-      <header className="flex flex-wrap items-center justify-between gap-4">
+      <header className="flex flex-wrap items-center justify-between gap-3 sm:gap-4">
         <div>
           <span className="studio-label block">Phòng Thử Nhịp &amp; Beat</span>
           <h1 className="text-xl font-bold tracking-tight text-ink">
             Flow Lab &amp; Beat Studio
           </h1>
-          <p className="text-xs text-ink-2 mt-0.5">
+          <p className="mt-0.5 text-xs text-ink-2">
             Thử nghiệm nhịp điệu trên lưới beat PPQ=96, so sánh A/B variations và đồng bộ beat local.
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">
           {project.sections.length > 0 && (
             <select
               aria-label="Chọn section"
@@ -391,117 +394,159 @@ export function FlowLabPage() {
         </div>
       </header>
 
-      {/* Beat & Timing Console */}
-      <BeatAudioPanel grid={grid} />
+      {/* Mobile Section Switcher */}
+      <nav
+        aria-label="Chọn khu vực Flow Lab"
+        className="flex items-center gap-1 overflow-x-auto no-scrollbar rounded-xl border border-line bg-well p-1 md:hidden"
+      >
+        {(
+          [
+            ['timeline', 'Timeline'],
+            ['beat', 'Beat & Stems'],
+            ['record', 'Thu âm & Mật độ'],
+          ] as const
+        ).map(([tabId, label]) => {
+          const active = mobileTab === tabId;
+          return (
+            <button
+              key={tabId}
+              type="button"
+              aria-pressed={active}
+              onClick={() => setMobileTab(tabId)}
+              className={`shrink-0 flex-1 whitespace-nowrap rounded-lg px-2.5 py-2 text-xs font-medium transition-colors ${
+                active
+                  ? 'border border-line bg-panel font-semibold text-beat shadow-sm'
+                  : 'text-ink-2 hover:text-ink'
+              }`}
+            >
+              {label}
+            </button>
+          );
+        })}
+      </nav>
 
-      {/* Synced Lyrics + Multitrack Stem Mixer */}
-      <StemMixerPanel project={project} />
+      {/* Beat & Stems Panel Group */}
+      <div className={mobileTab === 'beat' ? 'block space-y-4 sm:space-y-5' : 'hidden md:block md:space-y-5'}>
+        {/* Beat & Timing Console */}
+        <BeatAudioPanel grid={grid} />
 
-      {/* A/B Variations & 6 Flow Pattern Presets */}
-      <section className="studio-card rounded-studio p-5 space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="studio-label mr-1">A/B Variations</span>
-            <div className="studio-tab-rail flex-wrap">
-              {(session?.variations ?? []).map((v) => (
-                <div key={v.id} className="inline-flex items-center">
-                  <button
-                    type="button"
-                    onClick={() =>
-                      ensureSessionAndUpdate((s) => ({ ...s, activeVariationId: v.id }))
-                    }
-                    className={
-                      v.id === activeVariation?.id ? 'studio-tab-active' : 'studio-tab'
-                    }
-                  >
-                    {v.name}
-                  </button>
-                  {(session?.variations.length ?? 0) > 1 && (
+        {/* Synced Lyrics + Multitrack Stem Mixer */}
+        <StemMixerPanel project={project} />
+      </div>
+
+      {/* Timeline Panel Group */}
+      <div className={mobileTab === 'timeline' ? 'block space-y-4 sm:space-y-5' : 'hidden md:block md:space-y-5'}>
+        {/* A/B Variations & 6 Flow Pattern Presets */}
+        <section className="studio-card min-w-0 space-y-3.5 rounded-studio p-3.5 sm:space-y-4 sm:p-5">
+          <div className="flex flex-wrap items-center justify-between gap-2.5 sm:gap-3">
+            <div className="flex min-w-0 max-w-full flex-wrap items-center gap-2">
+              <span className="studio-label mr-1 shrink-0">A/B Variations</span>
+              <div className="studio-tab-rail max-w-full flex-nowrap overflow-x-auto no-scrollbar sm:flex-wrap">
+                {(session?.variations ?? []).map((v) => (
+                  <div key={v.id} className="inline-flex shrink-0 items-center">
                     <button
                       type="button"
-                      aria-label={`Xóa ${v.name}`}
-                      onClick={() => handleDeleteVariation(v.id)}
-                      className="ml-0.5 rounded p-1 text-ink-3 hover:text-danger transition-colors"
+                      onClick={() =>
+                        ensureSessionAndUpdate((s) => ({ ...s, activeVariationId: v.id }))
+                      }
+                      className={`whitespace-nowrap ${
+                        v.id === activeVariation?.id ? 'studio-tab-active' : 'studio-tab'
+                      }`}
                     >
-                      <Trash2 className="h-3 w-3" aria-hidden="true" />
+                      {v.name}
                     </button>
-                  )}
-                </div>
-              ))}
-            </div>
-            <Button variant="secondary" size="sm" onClick={() => handleAddVariation(false)}>
-              <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-              Take mới
-            </Button>
-            {activeVariation && (
-              <Button variant="ghost" size="sm" onClick={() => handleAddVariation(true)}>
-                <Copy className="h-3.5 w-3.5" aria-hidden="true" />
-                Nhân bản để so sánh
+                    {(session?.variations.length ?? 0) > 1 && (
+                      <button
+                        type="button"
+                        aria-label={`Xóa ${v.name}`}
+                        onClick={() => handleDeleteVariation(v.id)}
+                        className="ml-0.5 rounded p-1 text-ink-3 transition-colors hover:text-danger"
+                      >
+                        <Trash2 className="h-3 w-3" aria-hidden="true" />
+                      </button>
+                    )}
+                  </div>
+                ))}
+              </div>
+              <Button variant="secondary" size="sm" onClick={() => handleAddVariation(false)}>
+                <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                Take mới
               </Button>
-            )}
+              {activeVariation && (
+                <Button variant="ghost" size="sm" onClick={() => handleAddVariation(true)}>
+                  <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                  Nhân bản để so sánh
+                </Button>
+              )}
+            </div>
+
+            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+              <Badge tone="neutral" className="font-mono tabular-nums">
+                {variationStats.count} âm
+              </Badge>
+              <Badge tone="info" className="font-mono tabular-nums">
+                {variationStats.avgSyllablesPerSec} âm/s
+              </Badge>
+              <Badge tone="beat" className="font-mono tabular-nums">
+                {variationStats.primaryStresses} nhấn chính
+              </Badge>
+              <Badge tone="ok" className="font-mono tabular-nums">
+                {variationStats.rests} khoảng nghỉ
+              </Badge>
+            </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            <Badge tone="neutral" className="font-mono tabular-nums">
-              {variationStats.count} âm
-            </Badge>
-            <Badge tone="info" className="font-mono tabular-nums">
-              {variationStats.avgSyllablesPerSec} âm/s
-            </Badge>
-            <Badge tone="beat" className="font-mono tabular-nums">
-              {variationStats.primaryStresses} nhấn chính
-            </Badge>
-            <Badge tone="ok" className="font-mono tabular-nums">
-              {variationStats.rests} khoảng nghỉ
-            </Badge>
+          {/* 6 Flow Patterns */}
+          <div className="flex flex-nowrap gap-2 overflow-x-auto no-scrollbar pb-1 sm:grid sm:grid-cols-2 sm:gap-2.5 sm:overflow-visible sm:pb-0 lg:grid-cols-3">
+            {PATTERN_IDS.map((pid) => {
+              const preset = FLOW_PATTERN_PRESETS[pid];
+              const isActive = activeVariation?.patternId === pid;
+              return (
+                <button
+                  key={pid}
+                  type="button"
+                  onClick={() => handleApplyPattern(pid)}
+                  title={preset.tipVi}
+                  className={`studio-card-interactive w-[200px] shrink-0 rounded-xl p-3 text-left sm:w-auto ${
+                    isActive ? 'border-beat/80 ring-1 ring-beat/40' : ''
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-1">
+                    <span className="whitespace-nowrap text-xs font-semibold text-ink sm:whitespace-normal">
+                      {preset.nameVi}
+                    </span>
+                    <Sparkles className="h-3 w-3 shrink-0 text-beat" aria-hidden="true" />
+                  </div>
+                  <p className="mt-1 line-clamp-2 text-[11px] leading-snug text-ink-3">
+                    {preset.descriptionVi}
+                  </p>
+                </button>
+              );
+            })}
           </div>
-        </div>
+        </section>
 
-        {/* 6 Flow Patterns */}
-        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
-          {PATTERN_IDS.map((pid) => {
-            const preset = FLOW_PATTERN_PRESETS[pid];
-            const isActive = activeVariation?.patternId === pid;
-            return (
-              <button
-                key={pid}
-                type="button"
-                onClick={() => handleApplyPattern(pid)}
-                title={preset.tipVi}
-                className={`studio-card-interactive rounded-xl p-3 text-left ${
-                  isActive ? 'border-beat/80 ring-1 ring-beat/40' : ''
-                }`}
-              >
-                <div className="flex items-center justify-between gap-1">
-                  <span className="text-xs font-semibold text-ink">{preset.nameVi}</span>
-                  <Sparkles className="h-3 w-3 text-beat shrink-0" aria-hidden="true" />
-                </div>
-                <p className="mt-1 text-[11px] leading-snug text-ink-3 line-clamp-2">
-                  {preset.descriptionVi}
-                </p>
-              </button>
-            );
-          })}
-        </div>
-      </section>
+        {/* Flow Timeline Drag & Drop */}
+        <FlowTimelineGrid
+          grid={grid}
+          tokens={activeVariation?.tokens ?? []}
+          rests={activeVariation?.rests ?? []}
+          onUpdateVariation={handleUpdateTokensRests}
+        />
+      </div>
 
-      {/* Flow Timeline Drag & Drop */}
-      <FlowTimelineGrid
-        grid={grid}
-        tokens={activeVariation?.tokens ?? []}
-        rests={activeVariation?.rests ?? []}
-        onUpdateVariation={handleUpdateTokensRests}
-      />
+      {/* Mic Recorder & Density Panel Group */}
+      <div className={mobileTab === 'record' ? 'block space-y-4 sm:space-y-5' : 'hidden md:block md:space-y-5'}>
+        {/* Local-only Mic Scratch Recorder */}
+        <MicScratchRecorder />
 
-      {/* Local-only Mic Scratch Recorder */}
-      <MicScratchRecorder />
-
-      {/* Density Analysis */}
-      <DensityPanel
-        section={activeSection}
-        grid={grid}
-        onLoadSectionToTimeline={handleLoadSectionToTimeline}
-      />
+        {/* Density Analysis */}
+        <DensityPanel
+          section={activeSection}
+          grid={grid}
+          onLoadSectionToTimeline={handleLoadSectionToTimeline}
+        />
+      </div>
     </div>
   );
 }

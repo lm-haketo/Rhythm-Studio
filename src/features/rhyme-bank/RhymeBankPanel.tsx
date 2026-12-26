@@ -80,7 +80,7 @@ export function RhymeBankPanel() {
 
   if (!banks.length) {
     return (
-      <section className="studio-card rounded-2xl p-4">
+      <section className="studio-card rounded-2xl p-3 sm:p-4">
         <h2 className="flex items-center gap-2 font-semibold">
           <Bookmark className="h-4 w-4 text-beat" aria-hidden="true" />
           Kho vần (Rhyme Bank)
@@ -119,7 +119,7 @@ export function RhymeBankPanel() {
       </header>
 
       {filteredBanks.map((group) => (
-        <article key={group.id} className="studio-card rounded-2xl p-4">
+        <article key={group.id} className="studio-card rounded-2xl p-3 sm:p-4">
           <header className="flex items-start justify-between gap-3">
             <div className="min-w-0">
               <p className="studio-label">Âm neo</p>
@@ -169,11 +169,11 @@ export function RhymeBankPanel() {
             )}
           </header>
 
-          <ul className="mt-4 grid min-w-0 grid-cols-1 gap-2">
+          <ul className="mt-3 grid min-w-0 grid-cols-1 gap-2 sm:mt-4">
             {group.items.map((item) => (
               <li
                 key={item.id}
-                className="studio-well group flex min-w-0 items-center justify-between gap-2 rounded-xl px-3 py-2.5"
+                className="studio-well group flex min-w-0 items-center justify-between gap-2 rounded-xl px-3 py-2"
               >
                 <div className="min-w-0">
                   <span className="block truncate text-sm font-medium text-ink">
@@ -192,7 +192,7 @@ export function RhymeBankPanel() {
                       onClick={() => void insertIntoActiveLine(item.text)}
                       title="Chèn vào lời"
                       aria-label={`Chèn ${item.text} vào lời`}
-                      className="rounded p-1 text-ink-3 hover:bg-panel hover:text-ink"
+                      className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-ink-3 transition-colors hover:bg-panel hover:text-ink"
                     >
                       <CornerDownLeft className="h-3.5 w-3.5" aria-hidden="true" />
                     </button>
@@ -202,7 +202,7 @@ export function RhymeBankPanel() {
                     onClick={() => copyWord(item.id, item.text)}
                     title="Sao chép"
                     aria-label={`Sao chép ${item.text}`}
-                    className="rounded p-1 text-ink-3 hover:bg-panel hover:text-ink"
+                    className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-ink-3 transition-colors hover:bg-panel hover:text-ink"
                   >
                     {copiedId === item.id ? (
                       <Check className="h-3.5 w-3.5 text-ok" aria-hidden="true" />

@@ -12,6 +12,7 @@ import {
   Maximize2,
   Music,
   Plus,
+  SlidersHorizontal,
   Sparkles,
 } from 'lucide-react';
 import { useProjectStore } from '../../state/useProjectStore';
@@ -145,6 +146,7 @@ export function WorkspacePage() {
   const [showChordOverlay, setShowChordOverlay] = useState(true);
   const [showQuickChordBar, setShowQuickChordBar] = useState(false);
   const [showHints, setShowHints] = useState(false);
+  const [mobileToolsOpen, setMobileToolsOpen] = useState(false);
   const [teleprompterOpen, setTeleprompterOpen] = useState(false);
   const [keyPresetsOpen, setKeyPresetsOpen] = useState(false);
 
@@ -485,7 +487,7 @@ export function WorkspacePage() {
         <div className="flex items-center justify-between gap-2 border-b border-line/70 px-3 py-1.5 sm:px-4">
           <nav
             aria-label="Sections"
-            className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            className="flex min-w-0 flex-1 flex-nowrap items-center gap-1 overflow-x-auto no-scrollbar [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           >
             {sections.map((s) => {
               const isActive = activeSection?.id === s.id;
@@ -533,21 +535,76 @@ export function WorkspacePage() {
           </nav>
         </div>
 
-        {/* Tier 2: Grouped Studio Controls (Harmony · Editor Craft · Structure & Export) */}
-        <div className="flex flex-wrap items-center justify-between gap-2 bg-well/45 px-3 py-1.5 sm:px-4">
-          {/* Left clusters: Key/Harmony + Editor Toggles */}
-          <div className="flex flex-wrap items-center gap-1.5">
-            {/* Cluster 1: Key & Harmony */}
+        {/* Tier 2: Compact Primary Action Strip + Collapsible Secondary Tools on Mobile */}
+        <div className="flex flex-col gap-1.5 bg-well/45 px-2.5 py-1.5 sm:px-4 md:flex-row md:flex-wrap md:items-center md:justify-between md:gap-2">
+          {/* Primary Action Strip (always visible) */}
+          <div className="flex flex-wrap items-center gap-1 sm:gap-1.5">
+            <button
+              type="button"
+              onClick={() => setKeyPresetsOpen(true)}
+              title="Quản lý giọng bài & preset chuyển giọng"
+              className="inline-flex h-8 items-center gap-1 rounded-lg border border-line bg-panel px-2 font-mono text-xs font-semibold text-amber-700 transition-colors hover:bg-hover dark:text-amber-300"
+            >
+              <Music className="h-3 w-3 shrink-0" aria-hidden="true" />
+              <span className="max-w-[92px] truncate sm:max-w-none">
+                {project.musicalKey || 'Giọng'}
+              </span>
+            </button>
+
+            <Button
+              size="sm"
+              variant={rhymeHighlight ? 'secondary' : 'ghost'}
+              aria-pressed={rhymeHighlight}
+              title="Tô màu vần (Ctrl+Shift+R)"
+              onClick={() => setRhymeHighlight((v) => !v)}
+            >
+              <Highlighter className="h-3.5 w-3.5" aria-hidden="true" />
+              Vần
+            </Button>
+
+            <Button
+              size="sm"
+              variant="ghost"
+              title="Chế độ Sân khấu / Teleprompter (Ctrl+Shift+P)"
+              onClick={() => setTeleprompterOpen(true)}
+            >
+              <Maximize2 className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Sân khấu</span>
+              <span className="sr-only"> Teleprompter</span>
+            </Button>
+
+            <Button
+              size="sm"
+              variant={drawer === 'story' ? 'secondary' : 'ghost'}
+              aria-pressed={drawer === 'story'}
+              onClick={() => setDrawer((d) => (d === 'story' ? 'none' : 'story'))}
+            >
+              <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
+              Mạch truyện
+            </Button>
+
+            <Button
+              size="sm"
+              variant={mobileToolsOpen ? 'secondary' : 'ghost'}
+              aria-expanded={mobileToolsOpen}
+              onClick={() => setMobileToolsOpen((v) => !v)}
+              className="ml-auto md:hidden"
+            >
+              <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
+              Công cụ
+            </Button>
+          </div>
+
+          {/* Secondary Controls: collapsed on < md behind "Công cụ", always visible on md+ */}
+          <div
+            className={
+              mobileToolsOpen
+                ? 'flex flex-wrap items-center gap-1.5 border-t border-line/60 pt-1.5 md:border-t-0 md:pt-0'
+                : 'hidden md:flex md:flex-wrap md:items-center md:gap-1.5'
+            }
+          >
+            {/* Transpose controls */}
             <div className="flex items-center gap-0.5 rounded-lg border border-line bg-panel px-1 py-0.5">
-              <button
-                type="button"
-                onClick={() => setKeyPresetsOpen(true)}
-                title="Quản lý giọng bài & preset chuyển giọng"
-                className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 font-mono text-xs font-semibold text-amber-700 transition-colors hover:bg-hover dark:text-amber-300"
-              >
-                <Music className="h-3 w-3" aria-hidden="true" />
-                <span>{project.musicalKey || 'Giọng: Chưa đặt'}</span>
-              </button>
               <button
                 type="button"
                 aria-label="Hạ giọng toàn bài 1 bán cung"
@@ -589,19 +646,6 @@ export function WorkspacePage() {
               Thanh hợp âm
             </Button>
 
-            <span className="mx-0.5 hidden h-4 w-px bg-line sm:inline-block" aria-hidden="true" />
-
-            {/* Cluster 2: Lyric Craft Overlays */}
-            <Button
-              size="sm"
-              variant={rhymeHighlight ? 'secondary' : 'ghost'}
-              aria-pressed={rhymeHighlight}
-              title="Tô màu vần (Ctrl+Shift+R)"
-              onClick={() => setRhymeHighlight((v) => !v)}
-            >
-              <Highlighter className="h-3.5 w-3.5" aria-hidden="true" />
-              Vần
-            </Button>
             <Button
               size="sm"
               variant={showHints ? 'secondary' : 'ghost'}
@@ -611,28 +655,7 @@ export function WorkspacePage() {
               <HelpCircle className="h-3.5 w-3.5" aria-hidden="true" />
               Gợi ý
             </Button>
-            <Button
-              size="sm"
-              variant="ghost"
-              title="Chế độ Teleprompter (Ctrl+Shift+P)"
-              onClick={() => setTeleprompterOpen(true)}
-            >
-              <Maximize2 className="h-3.5 w-3.5" aria-hidden="true" />
-              Teleprompter
-            </Button>
-          </div>
 
-          {/* Right clusters: Story/Versions + Export */}
-          <div className="flex flex-wrap items-center gap-1.5">
-            <Button
-              size="sm"
-              variant={drawer === 'story' ? 'secondary' : 'ghost'}
-              aria-pressed={drawer === 'story'}
-              onClick={() => setDrawer((d) => (d === 'story' ? 'none' : 'story'))}
-            >
-              <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
-              Mạch truyện
-            </Button>
             <Button
               size="sm"
               variant={drawer === 'versions' ? 'secondary' : 'ghost'}
@@ -756,7 +779,7 @@ export function WorkspacePage() {
 
       {/* Studio Lyric Manuscript Sheet + Optional Contextual Drawer */}
       <div className="relative flex min-h-0 flex-1 overflow-hidden">
-        <section className="min-w-0 flex-1 overflow-y-auto px-4 py-6 sm:px-8 lg:px-14">
+        <section className="min-w-0 flex-1 overflow-y-auto px-2.5 py-3 sm:px-5 sm:py-4 lg:px-14">
           {!activeSection ? (
             <div className="py-12 text-center text-sm text-ink-3">Chưa có section nào.</div>
           ) : (
@@ -845,7 +868,7 @@ export function WorkspacePage() {
 
                       {/* Manuscript Bar-Number Gutter */}
                       <span
-                        className={`w-9 shrink-0 select-none border-r border-line/70 py-1.5 pr-2.5 text-right font-mono text-[11px] tabular-nums transition-colors sm:w-11 sm:pr-3 ${
+                        className={`w-6 shrink-0 select-none border-r border-line/70 py-1.5 pr-1.5 text-right font-mono text-[10px] tabular-nums transition-colors sm:w-8 sm:pr-2 sm:text-[11px] ${
                           isFocused
                             ? 'font-semibold text-beat'
                             : 'text-ink-3 group-hover:text-ink-2'
@@ -855,7 +878,7 @@ export function WorkspacePage() {
                       </span>
 
                       {/* Lyric Column */}
-                      <div className="min-w-0 flex-1 pl-3 pr-2 sm:pl-4">
+                      <div className="min-w-0 flex-1 pl-2 pr-1.5 sm:pl-4 sm:pr-2">
                         {lineHasChords && (
                           <div className="pt-1 text-xs leading-snug text-ink-2">
                             <ChordInlineText text={line.text} compact />

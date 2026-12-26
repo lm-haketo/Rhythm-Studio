@@ -220,8 +220,8 @@ export function AdlibStudioPage() {
   };
 
   return (
-    <div className="mx-auto max-w-6xl space-y-5 p-4 md:p-6">
-      <header className="flex flex-wrap items-end justify-between gap-3 border-b border-line pb-4">
+    <div className="mx-auto max-w-6xl space-y-4 p-3.5 sm:space-y-5 sm:p-6">
+      <header className="flex flex-wrap items-end justify-between gap-3 border-b border-line pb-3 sm:pb-4">
         <div>
           <p className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-ink-3">
             Adlib Studio · {project.title}
@@ -259,7 +259,7 @@ export function AdlibStudioPage() {
       </header>
 
       {/* Density Meter Bar */}
-      <div className="rounded-xl border border-line bg-panel px-4 py-3">
+      <div className="rounded-xl border border-line bg-panel px-3.5 py-2.5 sm:px-4 sm:py-3">
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
           <div className="flex items-center gap-2">
             <span
@@ -306,14 +306,18 @@ export function AdlibStudioPage() {
         </div>
       )}
 
-      <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_320px]">
+      <div className="grid gap-4 sm:gap-5 xl:grid-cols-[minmax(0,1fr)_320px]">
         <section className="min-w-0 space-y-4">
           {/* Chip lọc 7 nhóm với LED dot indicator */}
-          <div className="flex flex-wrap gap-1.5" role="group" aria-label="Lọc loại adlib">
+          <div
+            className="flex flex-nowrap gap-1.5 overflow-x-auto no-scrollbar pb-0.5 sm:flex-wrap sm:overflow-visible sm:pb-0"
+            role="group"
+            aria-label="Lọc loại adlib"
+          >
             <button
               type="button"
               aria-pressed={filter === 'all'}
-              className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs transition-all duration-150 motion-reduce:transition-none ${
+              className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-xs transition-all duration-150 motion-reduce:transition-none ${
                 filter === 'all'
                   ? 'bg-ink font-medium text-canvas shadow-sm'
                   : 'border border-line bg-panel text-ink-2 hover:border-ink-3 hover:text-ink'
@@ -327,7 +331,7 @@ export function AdlibStudioPage() {
                 key={c}
                 type="button"
                 aria-pressed={filter === c}
-                className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs transition-all duration-150 motion-reduce:transition-none ${
+                className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-xs transition-all duration-150 motion-reduce:transition-none ${
                   filter === c
                     ? 'bg-elevated font-medium text-ink ring-1 ring-line'
                     : 'border border-line bg-panel text-ink-3 hover:border-ink-3 hover:text-ink-2'
@@ -345,7 +349,7 @@ export function AdlibStudioPage() {
           </div>
 
           {/* Gợi ý cục bộ kèm lý do */}
-          <div className="rounded-2xl border border-line bg-panel p-4">
+          <div className="rounded-2xl border border-line bg-panel p-3.5 sm:p-4">
             <h2 className="mb-2.5 text-sm font-semibold text-ink">Gợi ý theo nội dung lyrics</h2>
             {suggestions.length ? (
               <ul className="space-y-2">
@@ -414,13 +418,13 @@ export function AdlibStudioPage() {
                 {visibleEntries.map((entry) => {
                   const refLine = lineLookup.get(entry.lineId);
                   return (
-                    <div key={entry.id} className="space-y-1.5 px-4 py-3">
+                    <div key={entry.id} className="space-y-1.5 px-3.5 py-3 sm:px-4">
                       {refLine && (
                         <p className="truncate font-mono text-[11px] text-ink-3">
                           Câu rap: “{refLine}”
                         </p>
                       )}
-                      <div className="grid grid-cols-[56px_minmax(0,1fr)_110px_auto] items-center gap-2 text-sm">
+                      <div className="grid grid-cols-[44px_minmax(0,1fr)] items-center gap-2 text-sm sm:grid-cols-[56px_minmax(0,1fr)_110px_auto]">
                         <span className="font-mono text-xs tabular-nums text-ink-3">
                           {Math.floor(entry.startTick / ticksPerBar) + 1}.
                           {Math.floor((entry.startTick % ticksPerBar) / ticksPerBeat) + 1}
@@ -435,39 +439,41 @@ export function AdlibStudioPage() {
                               .updateAdlibInProject(entry.id, { text: e.target.value })
                           }
                         />
-                        <select
-                          aria-label="Loại adlib"
-                          className={`rounded-lg border bg-elevated px-2 py-1 text-[11px] ${COLORS[entry.category]}`}
-                          value={entry.category}
-                          onChange={(e) =>
-                            void useAdlibStore.getState().updateAdlibInProject(entry.id, {
-                              category: e.target.value as AdlibCategory,
-                            })
-                          }
-                        >
-                          {CATEGORIES.map((c) => (
-                            <option key={c} value={c}>
-                              {ADLIB_CATEGORY_LABEL[c]}
-                            </option>
-                          ))}
-                        </select>
-                        <div className="flex gap-1">
-                          <Button
-                            size="sm"
-                            variant="ghost"
-                            aria-label="Lưu mẫu vào thư viện"
-                            onClick={() => void saveAsTemplate(entry)}
+                        <div className="col-span-2 flex items-center justify-between gap-2 sm:contents">
+                          <select
+                            aria-label="Loại adlib"
+                            className={`rounded-lg border bg-elevated px-2 py-1 text-[11px] ${COLORS[entry.category]}`}
+                            value={entry.category}
+                            onChange={(e) =>
+                              void useAdlibStore.getState().updateAdlibInProject(entry.id, {
+                                category: e.target.value as AdlibCategory,
+                              })
+                            }
                           >
-                            Lưu mẫu
-                          </Button>
-                          <Button
-                            size="icon"
-                            variant="ghost"
-                            aria-label="Xóa adlib"
-                            onClick={() => void removeEntry(entry.id)}
-                          >
-                            <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                          </Button>
+                            {CATEGORIES.map((c) => (
+                              <option key={c} value={c}>
+                                {ADLIB_CATEGORY_LABEL[c]}
+                              </option>
+                            ))}
+                          </select>
+                          <div className="flex shrink-0 gap-1">
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              aria-label="Lưu mẫu vào thư viện"
+                              onClick={() => void saveAsTemplate(entry)}
+                            >
+                              Lưu mẫu
+                            </Button>
+                            <Button
+                              size="icon"
+                              variant="ghost"
+                              aria-label="Xóa adlib"
+                              onClick={() => void removeEntry(entry.id)}
+                            >
+                              <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                            </Button>
+                          </div>
                         </div>
                       </div>
                     </div>
@@ -482,13 +488,13 @@ export function AdlibStudioPage() {
           </div>
         </section>
 
-        <aside className="overflow-hidden rounded-2xl border border-line bg-panel divide-y divide-line self-start">
-          <section className="p-4">
+        <aside className="min-w-0 self-start divide-y divide-line overflow-hidden rounded-2xl border border-line bg-panel">
+          <section className="p-3.5 sm:p-4">
             <h2 className="mb-1.5 text-sm font-semibold text-ink">Bộ Adlib Khởi Đầu (1-click)</h2>
             <p className="mb-2.5 text-[11px] text-ink-3">
               Bấm để chèn nhanh vào bar đang chọn:
             </p>
-            <div className="flex flex-wrap gap-1.5">
+            <div className="flex flex-nowrap gap-1.5 overflow-x-auto no-scrollbar pb-0.5 sm:flex-wrap sm:overflow-visible sm:pb-0">
               {STARTER_ADLIB_PACKS.map((pack) => {
                 const isInserted = lastInsertedPack === pack.text;
                 return (
@@ -497,12 +503,12 @@ export function AdlibStudioPage() {
                     type="button"
                     onClick={() => void addQuickAdlib(pack.text, pack.category)}
                     style={COLOR_STYLE[pack.category]}
-                    className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-medium transition-all duration-150 active:scale-95 motion-reduce:transition-none ${
+                    className={`inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border px-2.5 py-1 text-xs font-medium transition-all duration-150 active:scale-95 motion-reduce:transition-none ${
                       isInserted ? 'bg-elevated ring-1 ring-ok/60' : 'bg-well hover:bg-elevated'
                     } ${COLORS[pack.category]}`}
                   >
                     <span
-                      className="h-1.5 w-1.5 rounded-full"
+                      className="h-1.5 w-1.5 shrink-0 rounded-full"
                       style={{ backgroundColor: COLOR_STYLE[pack.category].color }}
                       aria-hidden="true"
                     />
@@ -513,7 +519,7 @@ export function AdlibStudioPage() {
             </div>
           </section>
 
-          <section className="p-4">
+          <section className="p-3.5 sm:p-4">
             <h2 className="mb-3 text-sm font-semibold text-ink">Thêm thủ công</h2>
             {allLines.length > 0 && (
               <label className="mb-2.5 block text-xs text-ink-2">

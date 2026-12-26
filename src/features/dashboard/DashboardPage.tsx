@@ -167,7 +167,7 @@ export function DashboardPage() {
   const recent = projects.slice(0, 6);
 
   return (
-    <div className="mx-auto max-w-5xl space-y-9 px-4 py-6 sm:px-6 sm:py-8">
+    <div className="mx-auto max-w-5xl space-y-6 px-3.5 py-5 sm:space-y-9 sm:px-6 sm:py-8">
       {/* Zone 1: Asymmetric Studio Desk Masthead */}
       <CanvasGridBeamHero>
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.35fr_0.85fr] lg:items-stretch">
@@ -192,16 +192,19 @@ export function DashboardPage() {
             </div>
 
             <div className="space-y-3">
-              <div className="flex flex-wrap items-center gap-2.5">
-                <MagneticArrowButton onClick={() => setNewOpen(true)}>
+              <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center sm:gap-2.5">
+                <MagneticArrowButton
+                  onClick={() => setNewOpen(true)}
+                  className="w-full gap-1.5 whitespace-nowrap px-2.5 text-xs sm:w-auto sm:gap-2 sm:px-4 sm:text-sm"
+                >
                   Tạo dự án mới
                 </MagneticArrowButton>
                 <Button
                   variant="secondary"
                   onClick={() => importRef.current?.click()}
-                  className="h-10 rounded-lg px-3.5"
+                  className="h-10 w-full gap-1.5 whitespace-nowrap rounded-lg px-2.5 text-xs sm:w-auto sm:gap-2 sm:px-3.5 sm:text-sm"
                 >
-                  <FileUp className="h-4 w-4" aria-hidden="true" />
+                  <FileUp className="h-4 w-4 shrink-0" aria-hidden="true" />
                   Nhập JSON
                 </Button>
                 <input
@@ -362,7 +365,7 @@ export function DashboardPage() {
                 key={room.view}
                 type="button"
                 onClick={() => setView(room.view)}
-                className="group grid w-full grid-cols-[2rem_minmax(0,1fr)_auto] items-center gap-3 px-2 py-3.5 text-left transition-colors duration-150 hover:bg-hover/55 sm:grid-cols-[2.5rem_13.5rem_minmax(0,1fr)_auto] sm:px-3"
+                className="group grid w-full grid-cols-[2rem_minmax(0,1fr)_auto] items-center gap-3 px-2 py-3 text-left transition-colors duration-150 hover:bg-hover/55 sm:grid-cols-[2.5rem_13.5rem_minmax(0,1fr)_auto] sm:px-3 sm:py-3.5"
               >
                 <span className="font-mono text-xs font-medium tabular-nums text-ink-3 transition-colors group-hover:text-beat">
                   {room.index}
@@ -376,9 +379,6 @@ export function DashboardPage() {
                     />
                     <span className="truncate">{room.title}</span>
                   </span>
-                  <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-ink-2 sm:hidden">
-                    {room.desc}
-                  </p>
                 </div>
 
                 <p className="hidden min-w-0 truncate text-xs text-ink-2 sm:block">

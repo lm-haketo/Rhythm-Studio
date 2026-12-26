@@ -8,6 +8,7 @@ import {
   HelpCircle,
   Plus,
   Search,
+  SlidersHorizontal,
   Sparkles,
 } from 'lucide-react';
 import { Button } from '../../components/ui/Button';
@@ -338,6 +339,7 @@ export function RhymeFinderPage() {
   const [copiedId, setCopiedId] = useState('');
   const [showAddForm, setShowAddForm] = useState(false);
   const [showLegend, setShowLegend] = useState(false);
+  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
   const searchInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -514,6 +516,15 @@ export function RhymeFinderPage() {
   }, [results]);
 
   const currentLimit = filter.limit ?? 200;
+  const activeFilterSummary = useMemo(() => {
+    const dialectLabel =
+      DIALECT_OPTIONS.find((o) => o.value === filter.dialect)?.label ?? 'Bắc';
+    const syllableLabel =
+      SYLLABLE_FILTERS.find((o) => o.value === (filter.syllableCount ?? 'any'))?.label ??
+      'Tất cả';
+    const minScore = filter.minScore ?? 55;
+    return `${dialectLabel} · ${syllableLabel} · >=${minScore}%`;
+  }, [filter.dialect, filter.syllableCount, filter.minScore]);
 
   return (
     <div className="mx-auto min-w-0 max-w-6xl space-y-6 overflow-x-hidden p-4 md:p-6">
@@ -571,12 +582,12 @@ export function RhymeFinderPage() {
             e.preventDefault();
             run();
           }}
-          className="flex flex-col gap-2.5 sm:flex-row"
+          className="flex gap-2"
         >
           <label className="sr-only" htmlFor="rhyme-query">
             Từ hoặc cụm từ cần tìm vần
           </label>
-          <div className="flex min-w-0 flex-1 items-center gap-3 rounded-xl border border-line bg-well px-3.5">
+          <div className="flex min-w-0 flex-1 items-center gap-2.5 rounded-xl border border-line bg-well px-3 sm:gap-3 sm:px-3.5">
             <Search className="h-4 w-4 shrink-0 text-ink-3" aria-hidden="true" />
             <input
               ref={searchInputRef}
@@ -590,13 +601,35 @@ export function RhymeFinderPage() {
               className="h-11 min-w-0 flex-1 bg-transparent text-sm text-ink outline-none placeholder:text-ink-3"
             />
           </div>
-          <Button type="submit" variant="primary" className="h-11 rounded-xl px-5">
+          <Button type="submit" variant="primary" className="h-11 shrink-0 rounded-xl px-4 sm:px-5">
             Dò vần
           </Button>
         </form>
 
+        {/* Mobile Filter Toggle */}
+        <div className="flex items-center justify-between gap-2 md:hidden">
+          <button
+            type="button"
+            aria-expanded={mobileFiltersOpen}
+            onClick={() => setMobileFiltersOpen((v) => !v)}
+            className="inline-flex min-w-0 items-center gap-1.5 rounded-lg border border-line bg-well px-2.5 py-1.5 text-xs font-medium text-ink-2 transition-colors hover:bg-hover hover:text-ink"
+          >
+            <SlidersHorizontal className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <span className="shrink-0">Bộ lọc</span>
+            <span className="truncate font-mono text-[11px] text-ink-3">
+              · {activeFilterSummary}
+            </span>
+          </button>
+        </div>
+
         {/* Inline Filter Rail */}
-        <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2 border-t border-line/70 pt-2.5 text-xs">
+        <div
+          className={
+            mobileFiltersOpen
+              ? 'flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2 border-t border-line/70 pt-2.5 text-xs'
+              : 'hidden min-w-0 flex-wrap items-center gap-x-3 gap-y-2 border-t border-line/70 pt-2.5 text-xs md:flex'
+          }
+        >
           <div
             className="flex flex-wrap items-center gap-1 rounded-full border border-line bg-well p-0.5"
             role="group"
@@ -709,8 +742,8 @@ export function RhymeFinderPage() {
                   ? 'Chưa có kết quả khớp bộ lọc hiện tại. Thử hạ điểm tối thiểu hoặc chọn “Tất cả” độ dài.'
                   : 'Nhập từ ở thanh tìm kiếm phía trên hoặc bấm thử một từ mẫu bên dưới:'}
               </p>
-              <div className="mt-3 flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center gap-1 text-xs text-ink-3">
+              <div className="mt-3 flex flex-nowrap items-center gap-2 overflow-x-auto no-scrollbar [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:flex-wrap">
+                <span className="inline-flex shrink-0 items-center gap-1 text-xs text-ink-3">
                   <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
                   Thử nhanh:
                 </span>
@@ -719,7 +752,7 @@ export function RhymeFinderPage() {
                     key={word}
                     type="button"
                     onClick={() => tryExample(word)}
-                    className="rounded-full border border-line bg-elevated px-3 py-1 text-xs font-medium text-ink-2 transition-colors hover:border-ink-3/60 hover:text-ink"
+                    className="shrink-0 whitespace-nowrap rounded-full border border-line bg-elevated px-3 py-1 text-xs font-medium text-ink-2 transition-colors hover:border-ink-3/60 hover:text-ink"
                   >
                     {word}
                   </button>

@@ -34,7 +34,7 @@ function RightPanelInner({ onClose }: { onClose?: () => void }) {
   };
 
   return (
-    <div className="flex h-full flex-col bg-panel">
+    <div className="flex h-full min-h-0 flex-1 flex-col bg-panel">
       <div className="flex items-stretch justify-between border-b border-line bg-well/60 px-1.5">
         <div
           className="grid min-w-0 flex-1 grid-cols-4"
@@ -57,7 +57,7 @@ function RightPanelInner({ onClose }: { onClose?: () => void }) {
                 tabIndex={active ? 0 : -1}
                 onClick={() => setActiveRightTab(t.id)}
                 title={t.label}
-                className={`relative flex min-w-0 items-center justify-center gap-1 px-1 py-2.5 text-[11px] transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-beat ${
+                className={`relative flex min-h-[36px] min-w-0 items-center justify-center gap-1 px-1 py-2 text-[11px] transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-beat sm:py-2.5 ${
                   active
                     ? 'font-semibold text-ink'
                     : 'font-medium text-ink-3 hover:bg-hover/50 hover:text-ink-2'
@@ -151,7 +151,8 @@ export function RightPanel() {
             if (e.target === e.currentTarget) setMobileOpen(false);
           }}
         >
-          <div className="h-[80vh] w-full overflow-hidden rounded-t-xl border-t border-line bg-panel shadow-studio sm:h-full sm:w-[376px] sm:rounded-none sm:border-l sm:border-t-0">
+          <div className="flex h-[82dvh] w-full flex-col overflow-hidden rounded-t-xl border-t border-line bg-panel shadow-studio sm:h-full sm:w-[376px] sm:rounded-none sm:border-l sm:border-t-0">
+            <div className="mx-auto my-2 h-1 w-9 shrink-0 rounded-full bg-line sm:hidden" aria-hidden="true" />
             <RightPanelInner onClose={() => setMobileOpen(false)} />
           </div>
         </div>

@@ -1,4 +1,4 @@
-import { AudioWaveform, LayoutDashboard, Mic2, Music2, PenTool, Sparkles } from 'lucide-react';
+import { AudioWaveform, LayoutDashboard, Music2, PenTool, Sparkles } from 'lucide-react';
 import type { AppView } from '../../shared/types/project';
 import { useUiStore } from '../../state/useUiStore';
 
@@ -8,7 +8,6 @@ const ITEMS: Array<{ id: AppView; label: string; icon: typeof PenTool }> = [
   { id: 'chord-studio', label: 'Hợp âm', icon: Music2 },
   { id: 'rhyme-finder', label: 'Tìm vần', icon: Sparkles },
   { id: 'flow-lab', label: 'Flow', icon: AudioWaveform },
-  { id: 'adlib-studio', label: 'Adlib', icon: Mic2 },
 ];
 
 export function MobileNav() {
@@ -18,7 +17,7 @@ export function MobileNav() {
   return (
     <nav
       aria-label="Điều hướng nhanh trên di động"
-      className="flex h-[56px] w-full shrink-0 items-stretch justify-between overflow-x-hidden border-t border-line bg-panel px-1 md:hidden"
+      className="flex w-full shrink-0 items-stretch justify-between overflow-x-hidden border-t border-line bg-panel px-1 md:hidden"
       style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
     >
       {ITEMS.map((item) => {
@@ -30,13 +29,13 @@ export function MobileNav() {
             type="button"
             onClick={() => setView(item.id)}
             aria-current={active ? 'page' : undefined}
-            className={`relative flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 px-0.5 py-1.5 text-[10px] transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-beat ${
+            className={`relative flex min-h-[56px] min-w-0 flex-1 flex-col items-center justify-center gap-0.5 px-1 py-1.5 text-[10px] transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-beat ${
               active ? 'font-semibold text-ink' : 'font-medium text-ink-3 hover:text-ink-2'
             }`}
           >
             {active && (
               <span
-                className="absolute top-0 h-[2px] w-6 rounded-b bg-beat"
+                className="absolute top-0 h-[2px] w-8 rounded-b bg-beat"
                 aria-hidden="true"
               />
             )}

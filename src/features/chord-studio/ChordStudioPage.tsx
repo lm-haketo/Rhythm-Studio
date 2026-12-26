@@ -374,9 +374,9 @@ export function ChordStudioPage() {
   return (
     <div className="flex h-full min-h-0 min-w-0 flex-col overflow-x-hidden bg-canvas text-ink">
       {/* Top Key, Transpose, Capo & Stage Bar */}
-      <header className="border-b border-line bg-panel/70 px-4 py-3 sm:px-6">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-2.5">
+      <header className="border-b border-line bg-panel/70 px-3.5 py-2.5 sm:px-6 sm:py-3">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2.5 sm:gap-3">
+          <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">
             <div className="flex items-center gap-2">
               <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-amber-500/35 bg-amber-500/15 text-amber-600 dark:text-amber-300">
                 <Music2 className="h-4 w-4" aria-hidden="true" />
@@ -443,10 +443,11 @@ export function ChordStudioPage() {
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-1.5">
             <Button
               size="sm"
               variant="secondary"
+              className="whitespace-nowrap"
               onClick={() => setKeyPresetsOpen(true)}
             >
               <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
@@ -455,6 +456,7 @@ export function ChordStudioPage() {
             <Button
               size="sm"
               variant="secondary"
+              className="whitespace-nowrap"
               onClick={() => setTeleprompterOpen(true)}
             >
               <Maximize2 className="h-3.5 w-3.5" aria-hidden="true" />
@@ -465,8 +467,8 @@ export function ChordStudioPage() {
 
         {/* Capo Calculator chips */}
         {capoSuggestions.length > 0 && (
-          <div className="mx-auto mt-2.5 flex max-w-6xl flex-wrap items-center gap-1.5">
-            <span className="inline-flex items-center gap-1 text-[11px] font-medium text-ink-3">
+          <div className="mx-auto mt-2 flex max-w-6xl flex-nowrap items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5 sm:mt-2.5 sm:flex-wrap sm:overflow-visible sm:pb-0">
+            <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-[11px] font-medium text-ink-3">
               <Guitar className="h-3.5 w-3.5 text-amber-500" aria-hidden="true" />
               Capo:
             </span>
@@ -481,7 +483,7 @@ export function ChordStudioPage() {
                     setSelectedCapoFret(active ? null : s.capoFret);
                     inspectAndPlay(s.playKey);
                   }}
-                  className={`rounded-lg border px-2 py-0.5 font-mono text-[11px] transition-colors ${
+                  className={`shrink-0 whitespace-nowrap rounded-lg border px-2 py-0.5 font-mono text-[11px] transition-colors ${
                     active
                       ? 'border-amber-500/60 bg-amber-500/20 font-semibold text-amber-800 dark:text-amber-200'
                       : 'border-line bg-well text-ink-2 hover:bg-hover hover:text-ink'
@@ -496,12 +498,12 @@ export function ChordStudioPage() {
       </header>
 
       {/* Main Content */}
-      <div className="min-h-0 flex-1 overflow-y-auto px-4 py-5 sm:px-6">
-        <div className="mx-auto grid min-w-0 max-w-6xl grid-cols-1 gap-5 lg:grid-cols-12">
+      <div className="min-h-0 flex-1 overflow-y-auto px-3.5 py-4 sm:px-6 sm:py-5">
+        <div className="mx-auto grid min-w-0 max-w-6xl grid-cols-1 gap-4 sm:gap-5 lg:grid-cols-12">
           {/* Left / Main Column: Diatonic Palette + Progression Builder + Live Sheet */}
-          <div className="min-w-0 space-y-5 lg:col-span-7">
+          <div className="min-w-0 space-y-4 sm:space-y-5 lg:col-span-7">
             {/* Diatonic Chord Palette */}
-            <section className="rounded-2xl border border-line bg-panel p-4">
+            <section className="rounded-2xl border border-line bg-panel p-3.5 sm:p-4">
               <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <h2 className="text-sm font-semibold text-ink">
@@ -576,7 +578,7 @@ export function ChordStudioPage() {
             </section>
 
             {/* Progression Builder & Loop Player */}
-            <section className="rounded-2xl border border-line bg-panel p-4">
+            <section className="rounded-2xl border border-line bg-panel p-3.5 sm:p-4">
               <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <h2 className="text-sm font-semibold text-ink">
@@ -626,14 +628,14 @@ export function ChordStudioPage() {
               </div>
 
               {/* Preset chips */}
-              <div className="mb-3 flex flex-wrap gap-1.5">
+              <div className="mb-3 flex flex-nowrap gap-1.5 overflow-x-auto no-scrollbar pb-0.5 sm:flex-wrap sm:overflow-visible sm:pb-0">
                 {CHORD_PROGRESSIONS.map((preset) => (
                   <button
                     key={preset.id}
                     type="button"
                     title={preset.vibe}
                     onClick={() => loadPresetProgression(preset.id)}
-                    className="rounded-lg border border-line bg-well px-2.5 py-1 text-xs font-medium text-ink-2 transition-colors hover:border-amber-500/45 hover:bg-hover hover:text-ink"
+                    className="shrink-0 whitespace-nowrap rounded-lg border border-line bg-well px-2.5 py-1 text-xs font-medium text-ink-2 transition-colors hover:border-amber-500/45 hover:bg-hover hover:text-ink"
                   >
                     {preset.name}
                   </button>
@@ -725,7 +727,7 @@ export function ChordStudioPage() {
             </section>
 
             {/* Live Song Chord Sheet Preview */}
-            <section className="rounded-2xl border border-line bg-panel p-4">
+            <section className="rounded-2xl border border-line bg-panel p-3.5 sm:p-4">
               <div className="mb-3 flex items-center justify-between gap-2">
                 <div>
                   <h2 className="text-sm font-semibold text-ink">
@@ -819,7 +821,7 @@ export function ChordStudioPage() {
 
           {/* Right Column: Chord Diagram Inspector */}
           <aside className="lg:col-span-5">
-            <div className="sticky top-4 space-y-4 rounded-2xl border border-line bg-panel p-4">
+            <div className="sticky top-4 space-y-4 rounded-2xl border border-line bg-panel p-3.5 sm:p-4">
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
                   <Music className="h-4 w-4 text-amber-500" aria-hidden="true" />

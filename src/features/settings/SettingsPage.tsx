@@ -135,7 +135,7 @@ export function SettingsPage() {
   const formatMb = (bytes: number) => `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
 
   return (
-    <div className="mx-auto max-w-4xl space-y-5 p-4 sm:p-6">
+    <div className="mx-auto max-w-4xl space-y-4 p-3.5 sm:space-y-5 sm:p-6">
       <div>
         <p className="studio-label">Hệ thống & Quyền riêng tư</p>
         <h1 className="mt-0.5 text-xl font-bold tracking-tight text-ink">Cài đặt & Quyền riêng tư</h1>
@@ -146,7 +146,7 @@ export function SettingsPage() {
 
       {/* Tabs */}
       <div
-        className="studio-tab-rail flex flex-wrap"
+        className="studio-tab-rail flex w-full flex-nowrap overflow-x-auto no-scrollbar sm:inline-flex sm:w-auto sm:flex-wrap"
         role="tablist"
         aria-label="Danh mục cài đặt"
         onKeyDown={(e) => {
@@ -183,7 +183,7 @@ export function SettingsPage() {
             aria-controls={`settings-panel-${t.id}`}
             tabIndex={tab === t.id ? 0 : -1}
             onClick={() => setTab(t.id)}
-            className={tab === t.id ? 'studio-tab-active' : 'studio-tab'}
+            className={`shrink-0 whitespace-nowrap ${tab === t.id ? 'studio-tab-active' : 'studio-tab'}`}
           >
             {t.label}
           </button>
@@ -196,7 +196,7 @@ export function SettingsPage() {
           id="settings-panel-general"
           role="tabpanel"
           aria-labelledby="settings-tab-general"
-          className="studio-card space-y-5 rounded-2xl p-5"
+          className="studio-card space-y-4 rounded-2xl p-4 sm:space-y-5 sm:p-5"
         >
           {/* Chọn chế độ Sáng / Tối */}
           <div className="flex flex-col justify-between gap-3 border-b border-line pb-4 sm:flex-row sm:items-center">
@@ -343,7 +343,7 @@ export function SettingsPage() {
           id="settings-panel-account"
           role="tabpanel"
           aria-labelledby="settings-tab-account"
-          className="studio-card space-y-4 rounded-2xl p-5"
+          className="studio-card space-y-4 rounded-2xl p-4 sm:p-5"
         >
           {user ? (
             <>
@@ -434,20 +434,20 @@ export function SettingsPage() {
           aria-labelledby="settings-tab-data"
           className="space-y-4"
         >
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-            <div className="studio-card rounded-2xl p-4">
+          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3">
+            <div className="studio-card rounded-2xl p-3.5 sm:p-4">
               <p className="studio-label">Số dự án</p>
               <p className="mt-1.5 font-mono text-xl font-bold tabular-nums text-ink">
                 {projects.length}
               </p>
             </div>
-            <div className="studio-card rounded-2xl p-4">
+            <div className="studio-card rounded-2xl p-3.5 sm:p-4">
               <p className="studio-label">Từ điển cá nhân</p>
               <p className="mt-1.5 font-mono text-xl font-bold tabular-nums text-info">
                 {customEntries.length}
               </p>
             </div>
-            <div className="studio-card rounded-2xl p-4">
+            <div className="studio-card col-span-2 rounded-2xl p-3.5 sm:col-span-1 sm:p-4">
               <p className="studio-label">Dung lượng Beat cục bộ</p>
               <p className="mt-1.5 font-mono text-xl font-bold tabular-nums text-beat">
                 {formatMb(audioBytes)}
@@ -455,7 +455,7 @@ export function SettingsPage() {
             </div>
           </div>
 
-          <div className="studio-card space-y-3 rounded-2xl p-5">
+          <div className="studio-card space-y-3 rounded-2xl p-4 sm:p-5">
             <h2 className="text-sm font-semibold text-ink">Sao lưu & Khôi phục JSON</h2>
             <p className="text-xs leading-relaxed text-ink-2">
               Tệp sao lưu chứa toàn bộ dự án, lịch sử phiên bản, kho vần, thư viện adlib và từ điển cá nhân.
@@ -463,15 +463,19 @@ export function SettingsPage() {
               chỉ lưu danh mục kiểm chứng (SHA-256) để bạn gắn lại beat khi đổi máy.
             </p>
             <div className="flex flex-wrap items-center gap-2 pt-1">
-              <Button variant="primary" onClick={() => void handleBackup()}>
-                <Download className="h-4 w-4" aria-hidden="true" />
+              <Button
+                variant="primary"
+                className="h-auto min-h-9 py-2 text-xs sm:h-9 sm:py-0 sm:text-sm"
+                onClick={() => void handleBackup()}
+              >
+                <Download className="h-4 w-4 shrink-0" aria-hidden="true" />
                 Xuất sao lưu toàn bộ (.rs-backup.json)
               </Button>
               <select
                 aria-label="Chế độ khôi phục"
                 value={restoreMode}
                 onChange={(e) => setRestoreMode(e.target.value as RestoreMode)}
-                className="studio-input min-h-9 w-auto py-2 leading-normal text-xs"
+                className="studio-input min-h-9 w-full py-2 text-xs leading-normal sm:w-auto"
               >
                 <option value="merge">Khôi phục kiểu Gộp (giữ dữ liệu hiện có)</option>
                 <option value="replace">Khôi phục kiểu Thay thế toàn bộ</option>
@@ -494,7 +498,7 @@ export function SettingsPage() {
           </div>
 
           {/* Xóa toàn bộ dữ liệu (Quyền xóa — Luật BVDLCN 91/2025/QH15) */}
-          <div className="rounded-2xl border border-danger/40 bg-danger/5 p-5">
+          <div className="rounded-2xl border border-danger/40 bg-danger/5 p-4 sm:p-5">
             <div className="flex items-start gap-3">
               <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-danger" aria-hidden="true" />
               <div className="flex-1">
@@ -524,14 +528,14 @@ export function SettingsPage() {
           id="settings-panel-dictionary"
           role="tabpanel"
           aria-labelledby="settings-tab-dictionary"
-          className="studio-card space-y-4 rounded-2xl p-5"
+          className="studio-card space-y-4 rounded-2xl p-4 sm:p-5"
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-sm font-semibold text-ink">Nguồn dữ liệu & Độ bao phủ từ điển</h2>
             <Badge tone="info">CC BY-SA 4.0 + CC0</Badge>
           </div>
           <p className="text-xs leading-relaxed text-ink-2">{DICTIONARY_ATTRIBUTION}</p>
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3">
             <div className="studio-well rounded-xl p-3.5">
               <p className="studio-label">Từ điển tích hợp</p>
               <p className="mt-1.5 font-mono text-base font-bold tabular-nums text-ink">
@@ -544,7 +548,7 @@ export function SettingsPage() {
                 {customEntries.length.toLocaleString('vi-VN')}
               </p>
             </div>
-            <div className="studio-well rounded-xl p-3.5">
+            <div className="studio-well col-span-2 rounded-xl p-3.5 sm:col-span-1">
               <p className="studio-label">Phiên bản dữ liệu</p>
               <p className="mt-1.5 font-mono text-base font-bold text-info">
                 {stats?.schemaVersion ?? 'v1'}
@@ -565,7 +569,7 @@ export function SettingsPage() {
           id="settings-panel-legal"
           role="tabpanel"
           aria-labelledby="settings-tab-legal"
-          className="studio-card space-y-5 rounded-2xl p-5"
+          className="studio-card space-y-4 rounded-2xl p-4 sm:space-y-5 sm:p-5"
         >
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-3.5">
             <div>

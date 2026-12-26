@@ -43,9 +43,9 @@ export function TopStudioBar() {
   }, []);
 
   return (
-    <header className="relative z-20 flex h-[52px] shrink-0 items-center justify-between gap-2 border-b border-line bg-panel px-2.5 sm:px-3.5">
+    <header className="relative z-20 flex h-[48px] shrink-0 items-center justify-between gap-2 border-b border-line bg-panel px-2.5 sm:px-3.5 md:h-[52px]">
       {/* Trái: Menu mobile + Brand + Tên bài */}
-      <div className="flex min-w-0 items-center gap-2">
+      <div className="flex min-w-0 items-center gap-1.5 sm:gap-2">
         <Button
           variant="ghost"
           size="icon"
@@ -60,7 +60,7 @@ export function TopStudioBar() {
           <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-beat/35 bg-beat/15 text-beat">
             <Disc3 className="h-4 w-4" aria-hidden="true" />
           </div>
-          <span className="shrink-0 whitespace-nowrap text-sm font-bold tracking-tight text-ink">
+          <span className="shrink-0 whitespace-nowrap text-[13px] font-bold tracking-tight text-ink sm:text-sm">
             Rhythm Studio
           </span>
         </div>
@@ -81,7 +81,7 @@ export function TopStudioBar() {
       </div>
 
       {/* Phải: Sáng/Tối + Tài khoản + Phím tắt + Toggle Right Panel */}
-      <div className="flex shrink-0 items-center gap-1.5">
+      <div className="flex shrink-0 items-center gap-1 sm:gap-1.5">
         <ThemeRevealToggle />
 
         {user ? (
@@ -90,7 +90,7 @@ export function TopStudioBar() {
             onClick={() => setView('settings')}
             aria-label={`Tài khoản ${user.displayName || user.email || 'đã đăng nhập'}`}
             title={`Đang đồng bộ: ${user.email || 'Tài khoản'}`}
-            className="inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-ok/35 bg-ok/10 px-2.5 text-xs font-medium text-ink transition-colors hover:border-ok/60"
+            className="inline-flex h-8 w-8 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-ok/35 bg-ok/10 p-0 text-xs font-medium text-ink transition-colors hover:border-ok/60 sm:w-auto sm:px-2.5"
           >
             {syncStatus === 'syncing' ? (
               <Cloud className="h-3.5 w-3.5 shrink-0 animate-pulse text-beat" aria-hidden="true" />
@@ -106,7 +106,7 @@ export function TopStudioBar() {
             href="./signin.html"
             aria-label="Đăng nhập tài khoản"
             data-testid="open-auth-btn"
-            className="inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-line bg-elevated px-2.5 text-xs font-medium text-ink transition-colors hover:bg-hover"
+            className="inline-flex h-8 w-8 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-line bg-elevated p-0 text-xs font-medium text-ink transition-colors hover:bg-hover sm:w-auto sm:px-2.5"
           >
             <LogIn className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             <span className="hidden shrink-0 whitespace-nowrap sm:inline">Đăng nhập</span>

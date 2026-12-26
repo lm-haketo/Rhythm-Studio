@@ -56,7 +56,7 @@ export function ProjectsPage() {
   };
 
   return (
-    <div className="mx-auto max-w-5xl space-y-5 p-4 sm:p-6">
+    <div className="mx-auto max-w-5xl space-y-4 p-3.5 sm:space-y-5 sm:p-6">
       <div className="flex flex-col justify-between gap-3 border-b border-line pb-4 sm:flex-row sm:items-end">
         <div className="min-w-0">
           <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-ink-3">
@@ -129,7 +129,7 @@ export function ProjectsPage() {
             return (
               <div
                 key={p.id}
-                className={`flex flex-col gap-2.5 px-4 py-3.5 transition-colors duration-150 hover:bg-hover/50 sm:grid sm:grid-cols-[2.25rem_minmax(0,1.45fr)_minmax(0,1.25fr)_7.75rem_auto] sm:items-center sm:gap-3 ${
+                className={`flex flex-col gap-2 px-3.5 py-3 transition-colors duration-150 hover:bg-hover/50 sm:grid sm:grid-cols-[2.25rem_minmax(0,1.45fr)_minmax(0,1.25fr)_7.75rem_auto] sm:items-center sm:gap-3 sm:px-4 sm:py-3.5 ${
                   isActive ? 'bg-beat/[0.04]' : ''
                 }`}
               >
@@ -138,10 +138,10 @@ export function ProjectsPage() {
                   {trackNum}
                 </span>
 
-                {/* Title + Active LED + Theme */}
+                {/* Top line: Title + Active badge (+ desktop theme) */}
                 <div className="min-w-0">
-                  <div className="flex items-center gap-2 min-w-0">
-                    <span className="font-mono text-xs tabular-nums text-ink-3 sm:hidden">
+                  <div className="flex min-w-0 items-center gap-2">
+                    <span className="hidden font-mono text-xs tabular-nums text-ink-3">
                       {trackNum}
                     </span>
                     {isActive && (
@@ -164,18 +164,21 @@ export function ProjectsPage() {
                       </span>
                     )}
                   </div>
-                  <p className="mt-0.5 truncate text-xs text-ink-2">
+                  <p className="mt-0.5 hidden truncate text-xs text-ink-2 sm:block">
                     {p.theme || `Tông ${p.mood} · ${p.sections.length} phần · ${p.adlibs.length} adlib`}
                   </p>
                 </div>
 
-                {/* Mono Telemetry: BPM · TimeSig · Dialect · Lines */}
-                <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-xs tabular-nums text-ink-2 sm:block sm:truncate">
-                  <span>
+                {/* Second line: Compact mono metadata (BPM · Dialect · Lines) */}
+                <div className="flex items-center justify-between gap-2 font-mono text-[11px] tabular-nums text-ink-2 sm:block sm:truncate sm:text-xs">
+                  <span className="truncate sm:hidden">
+                    {p.beatGrid.bpm} BPM · {dialectShort} · {lineCount} dòng
+                  </span>
+                  <span className="hidden sm:inline">
                     {p.beatGrid.bpm} BPM · {p.beatGrid.timeSignature.numerator}/
                     {p.beatGrid.timeSignature.denominator} · {dialectShort} · {lineCount} dòng
                   </span>
-                  <span className="text-[11px] text-ink-3 sm:hidden">
+                  <span className="shrink-0 text-[10px] text-ink-3 sm:hidden">
                     {formatUpdatedTimestamp(p.updatedAt)}
                   </span>
                 </div>
@@ -185,14 +188,20 @@ export function ProjectsPage() {
                   {formatUpdatedTimestamp(p.updatedAt)}
                 </div>
 
-                {/* Inline Actions */}
-                <div className="flex flex-wrap items-center gap-1.5 sm:justify-end">
-                  <Button variant="primary" size="sm" onClick={() => void handleOpen(p.id)}>
+                {/* Bottom action row */}
+                <div className="flex flex-wrap items-center gap-1.5 pt-0.5 sm:justify-end sm:pt-0">
+                  <Button
+                    variant="primary"
+                    size="sm"
+                    className="shrink-0 whitespace-nowrap"
+                    onClick={() => void handleOpen(p.id)}
+                  >
                     Mở bài
                   </Button>
                   <Button
                     variant="secondary"
                     size="sm"
+                    className="shrink-0 whitespace-nowrap px-2 sm:px-2.5"
                     title="Xuất lời định dạng TXT"
                     onClick={() => {
                       exportLyricsTxt(p, {
@@ -210,6 +219,7 @@ export function ProjectsPage() {
                   <Button
                     variant="secondary"
                     size="sm"
+                    className="shrink-0 whitespace-nowrap px-2 sm:px-2.5"
                     title="Xuất dự án JSON (không gồm audio)"
                     onClick={() => {
                       void exportProjectJson(p.id).then(() =>
@@ -220,29 +230,32 @@ export function ProjectsPage() {
                     <Download className="h-3.5 w-3.5" aria-hidden="true" />
                     JSON
                   </Button>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    aria-label={`Nhân bản ${p.title}`}
-                    title="Nhân bản dự án"
-                    onClick={() => {
-                      void duplicateProject(p.id).then((c) => {
-                        if (c) showToast(`Đã nhân bản thành "${c.title}"`, 'ok');
-                      });
-                    }}
-                  >
-                    <Copy className="h-3.5 w-3.5" aria-hidden="true" />
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    aria-label={`Xóa ${p.title}`}
-                    title="Xóa dự án"
-                    className="hover:text-danger"
-                    onClick={() => handleDelete(p.id, p.title)}
-                  >
-                    <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                  </Button>
+                  <div className="ml-auto flex shrink-0 items-center gap-0.5 sm:ml-0 sm:gap-1.5">
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="h-7 w-7 sm:h-8 sm:w-8"
+                      aria-label={`Nhân bản ${p.title}`}
+                      title="Nhân bản dự án"
+                      onClick={() => {
+                        void duplicateProject(p.id).then((c) => {
+                          if (c) showToast(`Đã nhân bản thành "${c.title}"`, 'ok');
+                        });
+                      }}
+                    >
+                      <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      aria-label={`Xóa ${p.title}`}
+                      title="Xóa dự án"
+                      className="h-7 w-7 hover:text-danger sm:h-8 sm:w-8"
+                      onClick={() => handleDelete(p.id, p.title)}
+                    >
+                      <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                    </Button>
+                  </div>
                 </div>
               </div>
             );
