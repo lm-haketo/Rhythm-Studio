@@ -55,6 +55,19 @@ type Rec = Record<string, unknown>;
 const isRec = (v: unknown): v is Rec => typeof v === 'object' && v !== null && !Array.isArray(v);
 const str = (v: unknown, max: number = LIMITS.MAX_STRING, fb = ''): string =>
   typeof v === 'string' ? nfc(v).slice(0, max) : fb;
+export function safeHttpsUrl(v: unknown): string | undefined {
+  if (typeof v !== 'string') return undefined;
+  const trimmed = v.trim();
+  if (!trimmed || trimmed.length > 300) return undefined;
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol !== 'https:') return undefined;
+    const normalized = parsed.toString();
+    return normalized.length <= 300 ? normalized : undefined;
+  } catch {
+    return undefined;
+  }
+}
 const num = (v: unknown, min: number, max: number, fb: number): number =>
   typeof v === 'number' && Number.isFinite(v) ? Math.min(max, Math.max(min, v)) : fb;
 const int = (v: unknown, min: number, max: number, fb: number): number => Math.round(num(v, min, max, fb));
@@ -270,6 +283,7 @@ export function parseProject(raw: unknown): ProjectRecord {
       ? arr(raw.keyVariants, LIMITS.MAX_KEY_VARIANTS).map(parseKeyVariant)
       : undefined,
     isPublic: Boolean(raw.isPublic),
+    demoUrl: safeHttpsUrl(raw.demoUrl),
     storyEnabled: bool(raw.storyEnabled, true),
     storyBeats: arr(raw.storyBeats, 40).map(parseBeat),
     sections: arr(raw.sections, LIMITS.MAX_SECTIONS).map(parseSection),
@@ -297,6 +311,7 @@ export function parsePublicProject(raw: unknown): PublicProjectRecord {
     mood: str(raw.mood, 60),
     dialect: oneOf<Dialect>(raw.dialect, DIALECTS, 'north'),
     musicalKey: raw.musicalKey ? str(raw.musicalKey, LIMITS.MAX_KEY_CHARS) || undefined : undefined,
+    demoUrl: safeHttpsUrl(raw.demoUrl),
     beatGrid: parseBeatGrid(raw.beatGrid),
     sections: arr(raw.sections, LIMITS.MAX_SECTIONS).map(parseSection),
     adlibs: arr(raw.adlibs, LIMITS.MAX_ADLIBS).map((x) => parseAdlib(x, pid)),

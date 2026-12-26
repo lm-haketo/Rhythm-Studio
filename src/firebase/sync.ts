@@ -65,6 +65,7 @@ export async function publishProjectToPublic(
     mood: project.mood,
     dialect: project.dialect,
     musicalKey: project.musicalKey,
+    ...(project.demoUrl ? { demoUrl: project.demoUrl } : {}),
     beatGrid: project.beatGrid,
     sections: project.sections,
     adlibs: project.adlibs,
@@ -108,6 +109,38 @@ export async function listPublicProjects(maxCount = 30): Promise<PublicProjectRe
       continue;
     }
   }
+  return results;
+}
+
+export async function listPublicProjectsByOwner(
+  ownerUid: string,
+  maxCount = 30,
+): Promise<PublicProjectRecord[]> {
+  const cleanOwnerUid = ownerUid.trim();
+  if (!cleanOwnerUid) return [];
+  const [{ collection, getDocs, limit, query, where }, db] = await Promise.all([
+    import('firebase/firestore'),
+    getFirebaseDb(),
+  ]);
+  const safeMax = Math.min(100, Math.max(1, Math.round(maxCount)));
+  const q = query(
+    collection(db, 'publicProjects'),
+    where('ownerUid', '==', cleanOwnerUid),
+    limit(safeMax),
+  );
+  const querySnap = await getDocs(q);
+  const results: PublicProjectRecord[] = [];
+  for (const snap of querySnap.docs) {
+    try {
+      const parsed = parsePublicProject(snap.data());
+      if (parsed.id === snap.id) {
+        results.push(parsed);
+      }
+    } catch {
+      continue;
+    }
+  }
+  results.sort((a, b) => b.updatedAt - a.updatedAt);
   return results;
 }
 

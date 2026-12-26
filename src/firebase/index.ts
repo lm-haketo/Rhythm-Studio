@@ -12,6 +12,7 @@ export {
   clearSyncCache,
   getPublicProject,
   listPublicProjects,
+  listPublicProjectsByOwner,
   publishProjectToPublic,
   pushProjectToCloud,
   syncAllWithCloud,

@@ -49,6 +49,8 @@ export interface ProjectRecord {
   keyVariants?: KeyVariantPreset[];
   /** Trạng thái công khai trên Cộng đồng (không bao gồm Audio Blob). */
   isPublic?: boolean;
+  /** Liên kết bản demo công khai (chỉ chấp nhận https://). */
+  demoUrl?: string;
   storyEnabled: boolean;
   storyBeats: StoryBeat[];
   sections: LyricSection[];
@@ -66,6 +68,7 @@ export interface PublicProjectRecord {
   mood: string;
   dialect: Dialect;
   musicalKey?: string;
+  demoUrl?: string;
   beatGrid: BeatGridConfig;
   sections: LyricSection[];
   adlibs: AdlibEntry[];

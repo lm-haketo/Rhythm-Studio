@@ -10,6 +10,7 @@ import {
   Globe,
   HelpCircle,
   Highlighter,
+  Link2,
   Lock,
   Maximize2,
   Music,
@@ -23,9 +24,11 @@ import { useUiStore } from '../../state/useUiStore';
 import { useRhymeStore } from '../../state/useRhymeStore';
 import { useAdlibStore } from '../../state/useAdlibStore';
 import { useFlowStore } from '../../state/useFlowStore';
+import { Modal, MorphActionButton } from '../../components/ui';
 import { Button } from '../../components/ui/Button';
 import { Badge } from '../../components/ui/Badge';
 import { EmptyState } from '../../components/ui/EmptyState';
+import { safeHttpsUrl } from '../../storage/validate';
 import { diffVersionPayloads } from '../../engines/story';
 import {
   getDiatonicChords,
@@ -155,7 +158,10 @@ export function WorkspacePage() {
   const [mobileToolsOpen, setMobileToolsOpen] = useState(false);
   const [teleprompterOpen, setTeleprompterOpen] = useState(false);
   const [keyPresetsOpen, setKeyPresetsOpen] = useState(false);
-  const [togglingPublic, setTogglingPublic] = useState(false);
+  const [publishModalOpen, setPublishModalOpen] = useState(false);
+  const [publishDemoUrl, setPublishDemoUrl] = useState('');
+  const [publishDemoError, setPublishDemoError] = useState<string | null>(null);
+  const [unpublishing, setUnpublishing] = useState(false);
 
   const sections = project?.sections ?? [];
   const activeSection = sections.find((s) => s.id === activeSectionId) ?? sections[0];
@@ -462,34 +468,78 @@ export function WorkspacePage() {
     void mutate((p) => ({ ...p, beatGrid: { ...p.beatGrid, bpm: clamped } }));
   };
 
-  const handleTogglePublic = async () => {
-    if (!user) {
-      showToast('Đăng nhập tài khoản để bật chế độ Công khai (Public) trên Cloud DB.', 'warn');
-      return;
+  const openPublishModal = () => {
+    setPublishDemoUrl(project.demoUrl ?? '');
+    setPublishDemoError(null);
+    setPublishModalOpen(true);
+  };
+
+  const shareUrl = `${window.location.origin}${window.location.pathname}#/community?id=${project.id}`;
+
+  const handlePublish = async (): Promise<boolean> => {
+    if (!user) return false;
+    const rawDemo = publishDemoUrl.trim();
+    let cleanDemoUrl: string | undefined;
+    if (rawDemo) {
+      cleanDemoUrl = safeHttpsUrl(rawDemo);
+      if (!cleanDemoUrl) {
+        setPublishDemoError('Link demo không hợp lệ — chỉ chấp nhận URL bắt đầu bằng https:// (tối đa 300 ký tự).');
+        return false;
+      }
     }
-    if (togglingPublic) return;
-    const nextPublic = !project.isPublic;
-    setTogglingPublic(true);
+    setPublishDemoError(null);
+
+    const wasPublic = Boolean(project.isPublic);
+    await mutate((p) => ({ ...p, demoUrl: cleanDemoUrl }));
+    const updated = await setProjectPublicFlag(project.id, true);
+    if (!updated) {
+      showToast('Không thể cập nhật trạng thái dự án.', 'danger');
+      return false;
+    }
+    const payload = { ...updated, demoUrl: cleanDemoUrl };
+    const ok = await setProjectVisibility(payload, true);
+    if (!ok) {
+      await setProjectPublicFlag(project.id, wasPublic);
+      showToast('Không thể đồng bộ bản công khai lên Cloud DB.', 'danger');
+      return false;
+    }
+    setPublishDemoUrl(cleanDemoUrl ?? '');
+    showToast(
+      wasPublic
+        ? 'Đã cập nhật bản công khai trên Cộng đồng.'
+        : 'Đã xuất bản lên Web — mọi người có thể xem qua link chia sẻ.',
+      'ok',
+    );
+    return true;
+  };
+
+  const handleUnpublish = async () => {
+    if (!user || unpublishing || !project.isPublic) return;
+    setUnpublishing(true);
     try {
-      const updated = await setProjectPublicFlag(project.id, nextPublic);
+      const updated = await setProjectPublicFlag(project.id, false);
       if (!updated) {
         showToast('Không thể cập nhật trạng thái dự án.', 'danger');
         return;
       }
-      const ok = await setProjectVisibility(updated, nextPublic);
+      const ok = await setProjectVisibility(updated, false);
       if (!ok) {
-        await setProjectPublicFlag(project.id, !nextPublic);
-        showToast('Không thể đồng bộ trạng thái Công khai lên Cloud DB.', 'danger');
+        await setProjectPublicFlag(project.id, true);
+        showToast('Không thể chuyển về Riêng tư trên Cloud DB.', 'danger');
         return;
       }
-      showToast(
-        nextPublic
-          ? 'Đã công khai dự án — mọi người có thể xem.'
-          : 'Đã chuyển dự án về Riêng tư.',
-        'ok',
-      );
+      showToast('Đã chuyển dự án về Riêng tư.', 'ok');
     } finally {
-      setTogglingPublic(false);
+      setUnpublishing(false);
+    }
+  };
+
+  const handleCopyShareLink = async () => {
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      showToast('Đã sao chép link chia sẻ.', 'ok');
+    } catch {
+      showToast('Không thể truy cập clipboard.', 'danger');
     }
   };
 
@@ -707,14 +757,13 @@ export function WorkspacePage() {
             <button
               type="button"
               aria-pressed={Boolean(project.isPublic)}
-              disabled={togglingPublic}
-              onClick={() => void handleTogglePublic()}
+              onClick={openPublishModal}
               title={
                 project.isPublic
-                  ? 'Đang Công khai — bấm để chuyển về Riêng tư'
-                  : 'Đang Riêng tư — bấm để công khai lên Cộng đồng'
+                  ? 'Đang Công khai — bấm để quản lý bản xuất bản & link chia sẻ'
+                  : 'Đang Riêng tư — bấm để xuất bản lên Web'
               }
-              className={`inline-flex h-8 shrink-0 items-center gap-1 rounded-lg border px-2 text-xs font-semibold transition-colors disabled:opacity-60 ${
+              className={`inline-flex h-8 shrink-0 items-center gap-1 rounded-lg border px-2 text-xs font-semibold transition-colors ${
                 project.isPublic
                   ? 'border-emerald-500/35 bg-emerald-500/[0.12] text-emerald-700 hover:bg-emerald-500/20 dark:border-emerald-400/35 dark:text-emerald-300 dark:hover:bg-emerald-400/20'
                   : 'border-line bg-panel text-ink-3 hover:bg-hover hover:text-ink-2'
@@ -1264,6 +1313,116 @@ export function WorkspacePage() {
         onSaveVariants={handleSaveKeyVariants}
         onApplyPreset={handleApplyKeyPreset}
       />
+      <Modal
+        open={publishModalOpen}
+        onClose={() => setPublishModalOpen(false)}
+        title="Xuất bản lên Web"
+        subtitle="Chia sẻ lời bài hát, hợp âm và BPM lên Cộng đồng miễn phí (audio luôn ở lại trên thiết bị)."
+      >
+        {!user ? (
+          <div className="space-y-4">
+            <p className="text-sm leading-relaxed text-ink-2">
+              Đăng nhập tài khoản để xuất bản bài hát lên Cloud DB miễn phí, lấy link chia sẻ công
+              khai và cập nhật bất kỳ lúc nào. Khách chưa đăng nhập vẫn sáng tác và lưu offline bình
+              thường trên trình duyệt.
+            </p>
+            <div className="flex flex-wrap items-center justify-end gap-2 border-t border-line pt-4">
+              <Button variant="ghost" onClick={() => setPublishModalOpen(false)}>
+                Để sau
+              </Button>
+              <a
+                href="./signin.html"
+                className="inline-flex h-9 items-center justify-center gap-2 rounded-lg bg-beat px-4 text-sm font-semibold text-white transition-colors hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-beat"
+              >
+                Đăng nhập để xuất bản
+              </a>
+            </div>
+          </div>
+        ) : (
+          <div className="space-y-4">
+            <div className="flex items-center justify-between gap-2 rounded-lg border border-line bg-well/60 px-3 py-2.5">
+              <span className="text-xs font-medium text-ink-2">Trạng thái hiện tại</span>
+              <Badge tone={project.isPublic ? 'ok' : 'neutral'}>
+                {project.isPublic ? (
+                  <>
+                    <Globe className="h-3 w-3" aria-hidden="true" />
+                    Công khai
+                  </>
+                ) : (
+                  <>
+                    <Lock className="h-3 w-3" aria-hidden="true" />
+                    Riêng tư
+                  </>
+                )}
+              </Badge>
+            </div>
+
+            <div className="space-y-1.5">
+              <label
+                htmlFor="publish-demo-url"
+                className="block text-xs font-semibold text-ink-2"
+              >
+                Link bản demo (tùy chọn)
+              </label>
+              <input
+                id="publish-demo-url"
+                type="url"
+                inputMode="url"
+                maxLength={300}
+                placeholder="https://youtube.com/... , SoundCloud, Spotify"
+                value={publishDemoUrl}
+                onChange={(e) => {
+                  setPublishDemoUrl(e.target.value);
+                  if (publishDemoError) setPublishDemoError(null);
+                }}
+                className="w-full rounded-lg border border-line bg-well px-3 py-2 text-sm text-ink outline-none placeholder:text-ink-3/65 focus:border-beat"
+              />
+              {publishDemoError ? (
+                <p className="text-xs text-danger" role="alert">
+                  {publishDemoError}
+                </p>
+              ) : (
+                <p className="text-[11px] text-ink-3">
+                  Chỉ chấp nhận liên kết https://. Để trống nếu chỉ chia sẻ lời và hợp âm.
+                </p>
+              )}
+            </div>
+
+            <div className="rounded-lg border border-line bg-well/40 px-3 py-2.5">
+              <div className="mb-1.5 flex items-center justify-between gap-2">
+                <span className="text-xs font-medium text-ink-2">Link chia sẻ</span>
+                <Button size="sm" variant="ghost" onClick={() => void handleCopyShareLink()}>
+                  <Link2 className="h-3.5 w-3.5" aria-hidden="true" />
+                  Sao chép link chia sẻ
+                </Button>
+              </div>
+              <p className="break-all font-mono text-[11px] text-ink-3">{shareUrl}</p>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
+              {project.isPublic ? (
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  disabled={unpublishing}
+                  onClick={() => void handleUnpublish()}
+                >
+                  <Lock className="h-3.5 w-3.5" aria-hidden="true" />
+                  {unpublishing ? 'Đang chuyển…' : 'Chuyển về Riêng tư'}
+                </Button>
+              ) : (
+                <span />
+              )}
+              <MorphActionButton
+                label={project.isPublic ? 'Cập nhật bản công khai' : 'Xuất bản lên Web'}
+                busyLabel={project.isPublic ? 'Đang cập nhật…' : 'Đang xuất bản…'}
+                okLabel={project.isPublic ? 'Đã cập nhật' : 'Đã xuất bản'}
+                onAction={handlePublish}
+              />
+            </div>
+          </div>
+        )}
+      </Modal>
     </div>
   );
 }
