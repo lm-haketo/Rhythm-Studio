@@ -154,7 +154,7 @@ export function TeleprompterModal({
       role="dialog"
       aria-modal="true"
       aria-label="Chế độ sân khấu"
-      className="fixed inset-0 z-50 flex flex-col bg-canvas/[0.92] text-ink backdrop-blur-xl"
+      className="fixed inset-0 z-50 flex flex-col bg-canvas/80 text-ink backdrop-blur-md"
     >
       {/* Subtle stage spotlight behind the teleprompter lyrics */}
       <div
@@ -180,8 +180,8 @@ export function TeleprompterModal({
           data-testid="stage-lyrics-container"
           className={
             splitColumn
-              ? 'mx-auto max-w-6xl space-y-8 rounded-2xl border border-line/70 bg-panel/65 px-5 py-6 shadow-[0_24px_64px_-28px_rgba(0,0,0,0.6)] backdrop-blur-sm sm:px-10 sm:py-9 md:columns-2 md:gap-12'
-              : 'mx-auto max-w-3xl space-y-10 rounded-2xl border border-line/70 bg-panel/65 px-5 py-6 shadow-[0_24px_64px_-28px_rgba(0,0,0,0.6)] backdrop-blur-sm sm:px-10 sm:py-9'
+              ? 'mx-auto max-w-6xl space-y-8 rounded-2xl border border-line/70 bg-panel/55 px-5 py-6 shadow-[0_24px_64px_-28px_rgba(0,0,0,0.6)] backdrop-blur-sm sm:px-10 sm:py-9 md:columns-2 md:gap-12'
+              : 'mx-auto max-w-3xl space-y-10 rounded-2xl border border-line/70 bg-panel/55 px-5 py-6 shadow-[0_24px_64px_-28px_rgba(0,0,0,0.6)] backdrop-blur-sm sm:px-10 sm:py-9'
           }
         >
           {sections.map((sec) => (
