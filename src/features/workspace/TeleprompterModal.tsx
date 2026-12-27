@@ -180,8 +180,8 @@ export function TeleprompterModal({
           data-testid="stage-lyrics-container"
           className={
             splitColumn
-              ? 'mx-auto max-w-6xl space-y-8 rounded-2xl border border-line/70 bg-panel/55 px-5 py-6 shadow-[0_24px_64px_-28px_rgba(0,0,0,0.6)] backdrop-blur-sm sm:px-10 sm:py-9 md:columns-2 md:gap-12'
-              : 'mx-auto max-w-3xl space-y-10 rounded-2xl border border-line/70 bg-panel/55 px-5 py-6 shadow-[0_24px_64px_-28px_rgba(0,0,0,0.6)] backdrop-blur-sm sm:px-10 sm:py-9'
+              ? 'mx-auto max-w-6xl space-y-8 pb-32 md:columns-2 md:gap-12'
+              : 'mx-auto max-w-3xl space-y-10 pb-32'
           }
         >
           {sections.map((sec) => (
